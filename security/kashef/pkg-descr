@@ -1,0 +1,16 @@
+Kashef audits firewall configurations: rule base (shadowed, redundant, overly
+broad rules), hardening (web GUI, SSH, logging, IDS, VPN cryptography), with
+the risk, the exact fix and how to verify it, mapped to CIS, ISO 27001,
+PCI DSS and NIST 800-53.
+
+This plugin prepares a copy of the configuration with every secret removed
+(password hashes, pre-shared and private keys, API keys, OTP seeds, RADIUS,
+LDAP, SNMP and dynamic DNS secrets) and, optionally, host, domain and user
+names pseudonymised. It shows the exact copy and its SHA-256; nothing is sent
+until the administrator has reviewed it and confirmed. The report comes back
+to the firewall and can be deleted from the Kashef server at once.
+
+An API key is needed (free, approved by hand): https://kashef.convergent.tn/api-key
+A self-hosted Kashef server can be used instead.
+
+WWW: https://kashef.convergent.tn

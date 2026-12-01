@@ -1,0 +1,15 @@
+# Profil de documentation, lu par audit_doc.py (dépôt convergent-modele-doc).
+# Il dit quelles exigences du standard s'appliquent à ce dépôt : voir docs/STANDARD.md.
+
+profil = "greffon"          # greffon | application | service | documents | hors-perimetre
+parent = "aucun"          # OPNsense (hors de la liste du standard)
+interface = true      # true si le dépôt dessine un écran : captures et guide exigés
+modele_donnees = false    # true si classes ou tables : diagramme de classes ou E-R exigé
+licence = "BSD-2-Clause"  # identifiant SPDX, identique au fichier LICENSE
+
+# Écart motivé à la politique de licence, ou licence imposée par un projet d'origine :
+licence_motif = "Licence imposée par le dépôt opnsense/plugins, où le greffon doit être publié."
+# Fork d'un projet tiers : son URL. Sa licence s'impose.
+# amont = "https://…"
+# Dossiers que le vérificateur ignore (documentation tierce, gabarits) :
+# exclure = ["dossier/"]

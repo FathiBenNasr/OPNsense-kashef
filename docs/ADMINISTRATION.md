@@ -1,0 +1,70 @@
+# Administration — Kashef pour OPNsense
+
+**Français** · [English](ADMINISTRATION.en.md)
+
+## Installation
+
+Le greffon suit le format du dépôt `opnsense/plugins` (`security/kashef`). Tant qu'il n'y est pas publié :
+
+```sh
+# sur une machine de construction FreeBSD / OPNsense avec l'arbre opnsense/plugins
+cp -R security/kashef /usr/plugins/security/
+cd /usr/plugins/security/kashef
+make package
+# sur le pare-feu
+pkg add os-kashef-0.1.pkg
+```
+
+Après installation, la page **Rapports > Kashef audit** apparaît. Donner le privilège « Reporting: Kashef audit »
+aux seuls administrateurs qui peuvent décider d'envoyer la configuration.
+
+**Désinstallation** : `pkg delete os-kashef`, puis supprimer `/var/db/kashef` (copie, état et rapport locaux). Les
+réglages restent dans `config.xml` sous `OPNsense/kashef` jusqu'à leur suppression dans l'interface.
+
+## Configuration
+
+| Option (`OPNsense/kashef`) | Défaut | Effet |
+|---|---|---|
+| `server` | `https://kashef.convergent.tn` | serveur Kashef ; `https://` obligatoire, sans chemin |
+| `apikey` | — | clé `rs_…` ; obtenue sur `/api-key` du serveur public, ou créée sur votre serveur (`admin.py token`) |
+| `language` | `en` | langue du rapport : `en`, `fr`, `ar` |
+| `identity` | `1` | pseudonymise hôtes, domaine, utilisateurs, courriels, contacts, adresses MAC |
+| `descriptions` | `0` | pseudonymise aussi les descriptions des règles et objets |
+
+Fichiers locaux, tous en `0600` dans `/var/db/kashef` (`0700`) :
+
+| Fichier | Contenu | Durée de vie |
+|---|---|---|
+| `pending.xml` | la copie nettoyée en attente de relecture | supprimée à l'envoi |
+| `state.json` | identifiant de l'analyse, état, note | jusqu'à « Supprimer le rapport » |
+| `report.html` | le rapport | jusqu'à « Supprimer le rapport » |
+
+Actions `configd` : `kashef prepare`, `kashef send <sha256>`, `kashef status`, `kashef delete`.
+
+## Exploitation
+
+Rien ne tourne en arrière-plan : chaque action part d'un clic. L'état de la dernière analyse est dans
+`/var/db/kashef/state.json` ; le journal système d'OPNsense garde les messages `configd` (« Kashef: … »). Une seule
+analyse est suivie à la fois : en préparer une nouvelle remplace la copie en attente.
+
+## Mise à jour
+
+`pkg upgrade os-kashef` (ou via **Système > Firmware > Greffons** une fois publié). Les réglages sont conservés ; une
+copie en attente (`pending.xml`) doit être préparée à nouveau.
+
+## Serveur public : limites
+
+Clé gratuite, approuvée à la main ; 10 analyses par 24 heures ; 5 Mo par copie ; rapports effacés après 7 jours ou
+aussitôt par « Supprimer le rapport ». Avis de confidentialité : https://kashef.convergent.tn/privacy
+
+## Dépannage
+
+| Symptôme | Cause probable | Remède |
+|---|---|---|
+| « no valid API key in the settings » | clé absente ou mal copiée | recoller la clé `rs_…`, enregistrer |
+| « the Kashef server must be an https:// address » | adresse en `http://` | utiliser `https://` |
+| « server answered 401 » | clé révoquée ou d'un autre serveur | demander une nouvelle clé |
+| « server answered 429 » | quota du jour atteint | réessayer le lendemain |
+| « server answered 413 » | copie trop grande (plus de 5 Mo) | retirer des données volumineuses (Zenarmor, journaux) ou utiliser votre serveur |
+| « the prepared copy changed since it was reviewed » | la copie a été préparée à nouveau ou la configuration a changé | préparer, relire, renvoyer |
+| erreur de certificat | le pare-feu ne fait pas confiance au certificat du serveur | vérifier l'heure du pare-feu et la chaîne de certification du serveur |

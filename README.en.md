@@ -1,0 +1,143 @@
+# Kashef for OPNsense
+
+[Français](README.md) · **English**
+
+> OPNsense plugin that has the firewall configuration audited by a [Kashef](https://kashef.convergent.tn) server
+> without handing over its secrets: it prepares a sanitised copy, shows it to you with its SHA-256, sends it only
+> after you confirm, and brings the audit report back to the firewall. For OPNsense administrators who want an
+> independent review of their rules and hardening.
+
+No screenshot yet: it will be taken on a real OPNsense at the first trial (see [docs/captures](docs/captures/README.md)).
+A sample report is online: https://kashef.convergent.tn/sample
+
+| | |
+|---|---|
+| Version | 0.1.0 |
+| Profile | plugin |
+| Parent software | OPNsense |
+| Licence | BSD-2-Clause |
+| Reference repository | `git.convergent.tn/fbennasr/OPNsense-kashef` |
+
+## Features
+
+- A copy of the configuration **without any secret**: password hashes, pre-shared and private keys, API keys, OTP
+  seeds, RADIUS, LDAP, SNMP and dynamic DNS secrets, and the plugin's own API key.
+- Optional **pseudonymisation**: host, domain and user names, e-mail, MAC addresses (and descriptions). Kashef's
+  findings stay the same, checked on the test configuration.
+- **Nothing leaves without you**: the exact copy is shown with its SHA-256; sending needs your confirmation and only
+  accepts the copy with that fingerprint.
+- The audit report **comes back to the firewall** (English, French or Arabic), as a download; score, grade, alerts.
+- **Immediate deletion** of the report on the Kashef server and on the firewall, in one click.
+- Works with the public server (free key, approved by hand) or with your own Kashef server.
+
+## Requirements
+
+| Component | Version | Note |
+|---|---|---|
+| OPNsense | 24.7 or newer | to verify on a real firewall (not tried yet) |
+| Python | 3, OPNsense's | standard library only |
+| Kashef API key | — | https://kashef.convergent.tn/api-key, or a Kashef server of your own |
+
+## Installation
+
+The plugin is not yet published in the OPNsense repositories. To try it, from an `opnsense/plugins` tree:
+
+```sh
+cp -R security/kashef /usr/plugins/security/
+cd /usr/plugins/security/kashef && make package
+pkg add work/pkg/os-kashef-0.1.pkg
+```
+
+Details and removal: [docs/ADMINISTRATION.en.md](docs/ADMINISTRATION.en.md#installation).
+
+## Configuration
+
+| Option | Default | Effect |
+|---|---|---|
+| Kashef server | `https://kashef.convergent.tn` | HTTPS address of the server that analyses the copy |
+| API key | — | the server's `rs_…` key; never sent in the copy |
+| Report language | English | English, French or Arabic |
+| Pseudonymise names | yes | hosts, domain, users, e-mail, contacts, MAC addresses |
+| Pseudonymise descriptions | no | rule and object descriptions (report harder to read) |
+
+Full reference: [docs/ADMINISTRATION.en.md](docs/ADMINISTRATION.en.md#configuration).
+
+## Usage
+
+1. **Reporting > Kashef audit**: enter the API key, save.
+2. **Prepare the copy**: read the sanitised copy and the list of what was removed.
+3. Tick "I have reviewed this copy", then **Send to Kashef**.
+4. Wait for "done", then **Download the report**.
+5. **Delete the report** when you no longer need it (the public server deletes it after 7 days otherwise).
+
+Step-by-step guide: [docs/GUIDE.en.md](docs/GUIDE.en.md).
+
+## Screenshots
+
+None yet: they will be generated on a real OPNsense. See [docs/captures/README.md](docs/captures/README.md).
+
+## Architecture
+
+The page (PHP, OPNsense MVC) calls through `configd` a Python script that sanitises, sends, follows and deletes.
+The Kashef server receives the copy through its REST API (`/api/v1/analyses`).
+
+```mermaid
+flowchart LR
+    admin([Administrator]) -->|web GUI| ui[Kashef audit page]
+    ui -->|configd| script[kashef.py]
+    script -->|reads| conf[(/conf/config.xml)]
+    script -->|sanitised copy, HTTPS + key| kashef[(Kashef server)]
+    kashef -->|HTML report| script
+```
+
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Security
+
+Only users with the "Reporting: Kashef audit" privilege see the page. The script sends only the copy whose SHA-256
+the administrator saw, over HTTPS with certificate verification; the report is served as an attachment under a
+`sandbox` policy: it never runs in the firewall GUI's origin. Details: [docs/SECURITE.md](docs/SECURITE.md).
+Report a vulnerability: [SECURITY.md](SECURITY.md).
+
+## Tests
+
+```sh
+python3 -m unittest discover -s tests
+KASHEF_SRC=/path/to/kashef python3 -m unittest discover -s tests   # with the end-to-end test
+```
+
+The tests cover sanitising (secrets removed, findings kept, consistent pseudonyms, DTDs refused), sending refused
+for another fingerprint, plain HTTP refused, and a full run against a real Kashef server started locally over
+HTTPS. They do not cover the PHP page on a real OPNsense.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| "no valid API key" | key missing or mistyped | paste the `rs_…` key again, save |
+| "server answered 429" | daily quota reached (10 analyses) | try again tomorrow |
+| "the prepared copy changed" | the configuration changed since it was prepared | prepare and review again |
+
+More: [docs/ADMINISTRATION.en.md](docs/ADMINISTRATION.en.md#troubleshooting).
+
+## Documentation
+
+| Document | For |
+|---|---|
+| [User guide](docs/GUIDE.en.md) · [Français](docs/GUIDE.md) | users |
+| [Administration](docs/ADMINISTRATION.en.md) · [Français](docs/ADMINISTRATION.md) | administrators |
+| [Architecture](docs/ARCHITECTURE.md) | developers |
+| [Security](docs/SECURITE.md) | security officer, DPO |
+| [Architecture decisions](docs/adr/) | developers |
+
+## History
+
+Changes of each version: [CHANGELOG.md](CHANGELOG.md).
+
+## Licence
+
+BSD-2-Clause, the licence of the `opnsense/plugins` repository — full text in [LICENSE](LICENSE).
+
+## Author
+
+Convergent Cloud Computing — contact@convergent.tn

@@ -1,0 +1,66 @@
+"""End to end against a real Kashef server run locally over TLS (self-signed certificate trusted through SSL_CERT_FILE).
+Skipped unless KASHEF_SRC points to a Kashef source tree (its app/ directory) and Flask is installed."""
+import importlib.util
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+
+SRC = os.environ.get("KASHEF_SRC")
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPT = os.path.join(os.path.dirname(HERE), "security", "kashef", "src", "opnsense", "scripts", "OPNsense", "Kashef", "kashef.py")
+
+
+@unittest.skipUnless(SRC and os.path.isdir(os.path.join(SRC or "", "app")), "KASHEF_SRC not set")
+class EndToEnd(unittest.TestCase):
+    def test_prepare_send_status_delete(self):
+        d = tempfile.mkdtemp()
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", f"{d}/key.pem", "-out",
+                        f"{d}/cert.pem", "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"],
+                       check=True, capture_output=True)
+        os.environ.update(KASHEF_DATA=f"{d}/data", KASHEF_STIG_FETCH="0", SSL_CERT_FILE=f"{d}/cert.pem")
+        sys.path.insert(0, os.path.join(SRC, "app"))
+        import store
+        import web
+        from werkzeug.serving import make_server
+        store.init()
+        _, key, _ = store.create_token("community test", "community:kr_test", scopes="community")
+        srv = make_server("localhost", 0, web.app, threaded=True, ssl_context=(f"{d}/cert.pem", f"{d}/key.pem"))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        spec = importlib.util.spec_from_file_location("kashef_plugin_e2e", SCRIPT)
+        k = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(k)
+        k.STATE_DIR = f"{d}/state"
+        k.PENDING, k.STATE, k.REPORT = (os.path.join(k.STATE_DIR, n) for n in ("pending.xml", "state.json", "report.html"))
+        with open(os.path.join(SRC, "tests", "fixtures", "opn_small.xml"), encoding="utf-8") as fh:
+            conf = fh.read().replace("</opnsense>", f"<OPNsense><kashef><server>https://localhost:{srv.server_port}</server>"
+                                                    f"<apikey>{key}</apikey><language>fr</language><identity>1</identity>"
+                                                    "</kashef></OPNsense></opnsense>")
+        k.CONFIG = f"{d}/config.xml"
+        with open(k.CONFIG, "w", encoding="utf-8") as fh:
+            fh.write(conf)
+        try:
+            p = k.prepare()
+            self.assertNotIn(key, p["preview"])                       # the plugin's own key never leaves
+            with self.assertRaises(ValueError):
+                k.send("0" * 64)
+            st = k.send(p["sha256"])
+            self.assertFalse(os.path.exists(k.PENDING))
+            for _ in range(120):
+                st = k.status()
+                if st["status"] in ("done", "failed"):
+                    break
+                time.sleep(1)
+            self.assertEqual(st["status"], "done", st)
+            self.assertGreater(os.path.getsize(k.REPORT), 1000)
+            k.delete()
+            self.assertEqual(os.listdir(k.STATE_DIR), [])
+        finally:
+            srv.shutdown()
+
+
+if __name__ == "__main__":
+    unittest.main()

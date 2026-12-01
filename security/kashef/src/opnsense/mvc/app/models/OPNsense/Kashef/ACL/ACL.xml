@@ -1,0 +1,9 @@
+<acl>
+    <page-reporting-kashef>
+        <name>Reporting: Kashef audit</name>
+        <patterns>
+            <pattern>ui/kashef/*</pattern>
+            <pattern>api/kashef/*</pattern>
+        </patterns>
+    </page-reporting-kashef>
+</acl>

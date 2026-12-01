@@ -1,0 +1,97 @@
+<?php
+
+/*
+/*
+ * Copyright (C) 2026 Convergent Cloud Computing
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice,
+ *    this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES,
+ * INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY
+ * AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ * AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY,
+ * OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ * POSSIBILITY OF SUCH DAMAGE.
+ */
+
+namespace OPNsense\Kashef\Api;
+
+use OPNsense\Base\ApiControllerBase;
+use OPNsense\Core\Backend;
+
+/**
+ * prepare: sanitised copy of the configuration, shown to the administrator with its SHA-256
+ * send:    sends that copy, only if the SHA-256 given is the one shown (nothing else can leave)
+ * status:  follows the analysis on the Kashef server, fetches the HTML report
+ * report:  downloads the report (attachment, sandboxed: it never runs inside the web GUI's origin)
+ * delete:  deletes the analysis on the server and the local copies
+ */
+class ServiceController extends ApiControllerBase
+{
+    private function run($action, $params = [])
+    {
+        $out = (new Backend())->configdpRun('kashef ' . $action, $params);
+        $data = json_decode(trim($out), true);
+        return is_array($data) ? $data : ['error' => 'no answer from the backend'];
+    }
+
+    public function prepareAction()
+    {
+        if (!$this->request->isPost()) {
+            return ['error' => 'POST required'];
+        }
+        return $this->run('prepare');
+    }
+
+    public function sendAction()
+    {
+        if (!$this->request->isPost()) {
+            return ['error' => 'POST required'];
+        }
+        $sha = (string)$this->request->getPost('sha256');
+        if (!preg_match('/^[0-9a-f]{64}$/', $sha) || $this->request->getPost('reviewed') !== '1') {
+            return ['error' => 'review the prepared copy and confirm before sending'];
+        }
+        return $this->run('send', [$sha]);
+    }
+
+    public function statusAction()
+    {
+        return $this->run('status');
+    }
+
+    public function deleteAction()
+    {
+        if (!$this->request->isPost()) {
+            return ['error' => 'POST required'];
+        }
+        return $this->run('delete');
+    }
+
+    public function reportAction()
+    {
+        $file = '/var/db/kashef/report.html';
+        if (!is_file($file)) {
+            return ['error' => 'no report yet'];
+        }
+        $this->response->setRawHeader('Content-Type: text/html; charset=utf-8');
+        $this->response->setRawHeader('Content-Disposition: attachment; filename="kashef-report.html"');
+        $this->response->setRawHeader('Content-Security-Policy: sandbox allow-scripts allow-popups');
+        $this->response->setRawHeader('X-Content-Type-Options: nosniff');
+        $this->response->setContent(file_get_contents($file));
+        return $this->response;
+    }
+}

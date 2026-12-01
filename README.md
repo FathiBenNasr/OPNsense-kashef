@@ -1,0 +1,144 @@
+# Kashef pour OPNsense
+
+**Français** · [English](README.en.md)
+
+> Greffon OPNsense qui fait auditer la configuration du pare-feu par un serveur [Kashef](https://kashef.convergent.tn)
+> sans livrer ses secrets : il prépare une copie nettoyée, vous la montre avec son empreinte SHA-256, ne l'envoie
+> qu'après votre confirmation, puis rapporte le rapport d'audit sur le pare-feu. Pour les administrateurs OPNsense
+> qui veulent un avis indépendant sur leurs règles et leur durcissement.
+
+Pas encore de capture : elle sera prise sur un OPNsense réel au premier essai (voir [docs/captures](docs/captures/README.md)).
+Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
+
+| | |
+|---|---|
+| Version | 0.1.0 |
+| Profil | greffon |
+| Logiciel parent | OPNsense |
+| Licence | BSD-2-Clause |
+| Dépôt de référence | `git.convergent.tn/fbennasr/OPNsense-kashef` |
+
+## Fonctionnalités
+
+- Copie de la configuration **sans aucun secret** : empreintes de mots de passe, clés pré-partagées et privées, clés
+  d'API, graines OTP, secrets RADIUS, LDAP, SNMP, DNS dynamique, et la clé d'API du greffon lui-même.
+- **Pseudonymisation** au choix : noms d'hôte, de domaine, d'utilisateurs, courriels, adresses MAC (et descriptions).
+  Les constats de Kashef restent identiques, vérifié sur la configuration d'essai.
+- **Rien ne part sans vous** : la copie exacte s'affiche avec son SHA-256 ; l'envoi exige votre confirmation et
+  n'accepte que la copie de cette empreinte.
+- Rapport d'audit **rapporté sur le pare-feu** (anglais, français ou arabe), téléchargeable ; note, lettre, alertes.
+- **Suppression immédiate** du rapport sur le serveur Kashef et sur le pare-feu, d'un clic.
+- Fonctionne avec le serveur public (clé gratuite, approuvée à la main) ou avec votre propre serveur Kashef.
+
+## Prérequis
+
+| Composant | Version | Remarque |
+|---|---|---|
+| OPNsense | 24.7 ou plus récent | à vérifier sur un pare-feu réel (non essayé à ce jour) |
+| Python | 3, celui d'OPNsense | bibliothèque standard seulement |
+| Clé d'API Kashef | — | https://kashef.convergent.tn/api-key, ou un serveur Kashef à vous |
+
+## Installation
+
+Le greffon n'est pas encore publié dans les dépôts OPNsense. Pour l'essayer, depuis un arbre `opnsense/plugins` :
+
+```sh
+cp -R security/kashef /usr/plugins/security/
+cd /usr/plugins/security/kashef && make package
+pkg add work/pkg/os-kashef-0.1.pkg
+```
+
+Détail et désinstallation : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#installation).
+
+## Configuration
+
+| Option | Défaut | Effet |
+|---|---|---|
+| Serveur Kashef | `https://kashef.convergent.tn` | adresse HTTPS du serveur qui analyse la copie |
+| Clé d'API | — | clé `rs_…` du serveur ; jamais envoyée dans la copie |
+| Langue du rapport | anglais | anglais, français ou arabe |
+| Pseudonymiser les noms | oui | hôtes, domaine, utilisateurs, courriels, contacts, adresses MAC |
+| Pseudonymiser les descriptions | non | descriptions des règles et objets (rapport moins lisible) |
+
+Référence complète : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#configuration).
+
+## Utilisation
+
+1. **Rapports > Kashef audit** : saisir la clé d'API, enregistrer.
+2. **Préparer la copie** : lire la copie nettoyée et la liste de ce qui a été retiré.
+3. Cocher « J'ai relu cette copie », puis **Envoyer à Kashef**.
+4. Attendre « done », puis **Télécharger le rapport**.
+5. **Supprimer le rapport** quand vous n'en avez plus besoin (sinon le serveur public l'efface après 7 jours).
+
+Guide pas à pas : [docs/GUIDE.md](docs/GUIDE.md).
+
+## Captures
+
+Aucune capture pour l'instant : elles seront engendrées sur un OPNsense réel. Voir
+[docs/captures/README.md](docs/captures/README.md).
+
+## Architecture
+
+L'interface (PHP, MVC d'OPNsense) appelle par `configd` un script Python qui nettoie, envoie, suit et supprime. Le
+serveur Kashef reçoit la copie par son API REST (`/api/v1/analyses`).
+
+```mermaid
+flowchart LR
+    admin([Administrateur]) -->|interface web| ui[Page Kashef audit]
+    ui -->|configd| script[kashef.py]
+    script -->|lit| conf[(/conf/config.xml)]
+    script -->|copie nettoyée, HTTPS + clé| kashef[(Serveur Kashef)]
+    kashef -->|rapport HTML| script
+```
+
+Détail : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Sécurité
+
+Seuls les utilisateurs ayant le privilège « Reporting: Kashef audit » voient la page. Le script n'envoie que la
+copie dont l'administrateur a vu le SHA-256, en HTTPS avec vérification du certificat ; le rapport téléchargé est
+servi en pièce jointe, sous une politique `sandbox` : il ne s'exécute jamais dans l'origine de l'interface du
+pare-feu. Détail : [docs/SECURITE.md](docs/SECURITE.md). Signaler une vulnérabilité : [SECURITY.md](SECURITY.md).
+
+## Tests
+
+```sh
+python3 -m unittest discover -s tests
+KASHEF_SRC=/chemin/vers/kashef python3 -m unittest discover -s tests   # avec l'essai de bout en bout
+```
+
+Les tests couvrent le nettoyage (secrets retirés, constats conservés, pseudonymes cohérents, refus des DTD),
+l'envoi refusé pour une autre empreinte, le refus du HTTP, et un parcours complet contre un vrai serveur Kashef
+lancé en local en HTTPS. Ils ne couvrent pas l'interface PHP sur un OPNsense réel.
+
+## Dépannage
+
+| Symptôme | Cause probable | Remède |
+|---|---|---|
+| « no valid API key » | clé absente ou mal copiée | recoller la clé `rs_…`, enregistrer |
+| « server answered 429 » | quota du jour atteint (10 analyses) | réessayer demain |
+| « the prepared copy changed » | la configuration a changé depuis la préparation | préparer et relire à nouveau |
+
+Plus de cas : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#dépannage).
+
+## Documentation
+
+| Document | Pour qui |
+|---|---|
+| [Guide d'utilisation](docs/GUIDE.md) · [English](docs/GUIDE.en.md) | utilisateurs |
+| [Administration](docs/ADMINISTRATION.md) · [English](docs/ADMINISTRATION.en.md) | administrateurs, exploitation |
+| [Architecture](docs/ARCHITECTURE.md) | développeurs |
+| [Sécurité](docs/SECURITE.md) | responsable sécurité, DPO |
+| [Décisions d'architecture](docs/adr/) | développeurs |
+
+## Historique
+
+Les changements de chaque version : [CHANGELOG.md](CHANGELOG.md).
+
+## Licence
+
+BSD-2-Clause, celle du dépôt `opnsense/plugins` — texte complet dans [LICENSE](LICENSE).
+
+## Auteur
+
+Convergent Cloud Computing — contact@convergent.tn

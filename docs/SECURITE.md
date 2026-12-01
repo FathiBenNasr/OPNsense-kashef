@@ -1,0 +1,37 @@
+# Sécurité — Kashef pour OPNsense
+
+## Qui peut faire quoi
+
+| Acteur | Peut | Ne peut pas |
+|---|---|---|
+| Utilisateur avec « Reporting: Kashef audit » | préparer, relire, envoyer, télécharger, supprimer | envoyer une copie autre que celle relue |
+| Autre utilisateur de l'interface | rien sur cette page | — |
+| Serveur Kashef | recevoir la copie nettoyée, renvoyer état et rapport | joindre le pare-feu (aucun port ouvert, aucun rappel) |
+
+## Points d'entrée
+
+| Point d'entrée | Authentification | Contrôle |
+|---|---|---|
+| `/ui/kashef/` | session OPNsense + privilège | ACL `page-reporting-kashef` |
+| `/api/kashef/service/prepare`, `send`, `delete` | session ou clé d'API OPNsense + privilège | POST exigé ; `send` exige `reviewed=1` et un SHA-256 de 64 caractères hexadécimaux |
+| `/api/kashef/service/status`, `report` | idem | `report` : pièce jointe, `Content-Security-Policy: sandbox`, `nosniff` |
+| `configd kashef *` | root local | paramètre unique validé (SHA-256) |
+
+## Données personnelles et secrets
+
+- **Secrets retirés avant toute écriture** : empreintes de mots de passe, graines OTP, clés d'API (sous-arbre
+  `apikeys`), clés privées (`prv`, `privkey`), clés pré-partagées, secrets RADIUS / LDAP / SNMP / DNS dynamique, clés
+  OpenVPN, et la clé du greffon. Communautés `public` / `private` conservées : ce sont des constats.
+- **Données personnelles** : noms d'utilisateurs, courriels, contacts, adresses MAC et noms d'hôtes pseudonymisés par
+  défaut. Les adresses IP et les descriptions restent (descriptions pseudonymisables).
+- **Transport** : HTTPS avec vérification du certificat (contexte par défaut de Python), `https://` imposé ; rien
+  d'autre ne sort (pas de télémétrie, pas de mise à jour automatique).
+- **XML** : refus des DTD et entités (attaques par expansion d'entités).
+- **Côté serveur public** : copie analysée puis non conservée, rapport effacé après 7 jours ou à la demande, clé
+  isolée dans son propre locataire. https://kashef.convergent.tn/privacy
+
+## Risques résiduels
+
+- Un nom d'élément inconnu porteur d'un secret (greffon tiers) passerait : la copie est montrée pour cette raison.
+- Le plan d'adressage IP part tel quel.
+- Le rapport contient la topologie analysée : à traiter comme document confidentiel.

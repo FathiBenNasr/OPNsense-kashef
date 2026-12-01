@@ -1,0 +1,31 @@
+<form>
+    <field>
+        <id>kashef.server</id>
+        <label>Kashef server</label>
+        <type>text</type>
+        <help>The Kashef server that analyses the copy (https only). A self-hosted Kashef server works the same way.</help>
+    </field>
+    <field>
+        <id>kashef.apikey</id>
+        <label>API key</label>
+        <type>password</type>
+        <help>Request a free key at https://kashef.convergent.tn/api-key (approved by hand).</help>
+    </field>
+    <field>
+        <id>kashef.language</id>
+        <label>Report language</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>kashef.identity</id>
+        <label>Pseudonymise names</label>
+        <type>checkbox</type>
+        <help>Replace host, domain and user names, e-mail and contact fields and MAC addresses by consistent pseudonyms. The findings do not change.</help>
+    </field>
+    <field>
+        <id>kashef.descriptions</id>
+        <label>Pseudonymise descriptions</label>
+        <type>checkbox</type>
+        <help>Also replace rule and object descriptions (the report becomes harder to read).</help>
+    </field>
+</form>

@@ -1,0 +1,34 @@
+<model>
+    <mount>//OPNsense/kashef</mount>
+    <description>Kashef configuration audit</description>
+    <version>0.1.0</version>
+    <items>
+        <server type="UrlField">
+            <Required>Y</Required>
+            <Default>https://kashef.convergent.tn</Default>
+            <Mask>/^https:\/\/[A-Za-z0-9.-]+(:[0-9]{1,5})?\/?$/</Mask>
+            <ValidationMessage>An https:// address without a path, e.g. https://kashef.convergent.tn</ValidationMessage>
+        </server>
+        <apikey type="TextField">
+            <Mask>/^(rs_[A-Za-z0-9_-]{30,80})?$/</Mask>
+            <ValidationMessage>A Kashef API key starts with rs_ (request one at https://kashef.convergent.tn/api-key)</ValidationMessage>
+        </apikey>
+        <language type="OptionField">
+            <Required>Y</Required>
+            <Default>en</Default>
+            <OptionValues>
+                <en>English</en>
+                <fr>Français</fr>
+                <ar>العربية</ar>
+            </OptionValues>
+        </language>
+        <identity type="BooleanField">
+            <Required>Y</Required>
+            <Default>1</Default>
+        </identity>
+        <descriptions type="BooleanField">
+            <Required>Y</Required>
+            <Default>0</Default>
+        </descriptions>
+    </items>
+</model>
