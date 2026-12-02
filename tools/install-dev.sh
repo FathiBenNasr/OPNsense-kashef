@@ -25,6 +25,8 @@ else
     chmod 0755 "$DST/scripts/OPNsense/Kashef/kashef.py"
     echo "Installed: $(echo "$FILES" | wc -l | tr -d ' ') files."
 fi
-rm -f /tmp/opnsense_menu_cache.xml /tmp/opnsense_acl_cache.json
+# menu and ACL caches: /var/lib/php/tmp on current releases, /tmp on older ones
+rm -f /var/lib/php/tmp/opnsense_menu_cache.xml /var/lib/php/tmp/opnsense_acl_cache.json \
+      /tmp/opnsense_menu_cache.xml /tmp/opnsense_acl_cache.json
 service configd restart
-echo "Done. Reload the web GUI: Reporting > Kashef audit."
+echo "Done. Reload the web GUI: Reporting > Kashef audit (or open https://<firewall>/ui/kashef/)."

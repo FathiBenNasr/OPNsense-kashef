@@ -4,6 +4,14 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.2.1] — 2026-12-02
+
+### Corrigé
+
+- Installation d'essai (`tools/install-dev.sh`) : les caches du menu et des droits sont aussi vidés dans
+  `/var/lib/php/tmp`, leur emplacement sur les versions récentes d'OPNsense ; sans cela l'entrée
+  « Reporting > Kashef audit » n'apparaissait pas après l'installation.
+
 ## [0.2.0] — 2026-12-02
 
 ### Modifié
