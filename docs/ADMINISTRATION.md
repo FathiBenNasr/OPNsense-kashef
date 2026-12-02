@@ -18,6 +18,9 @@ pkg add os-kashef-0.1.pkg
 Après installation, la page **Rapports > Kashef audit** apparaît. Donner le privilège « Reporting: Kashef audit »
 aux seuls administrateurs qui peuvent décider d'envoyer la configuration.
 
+**Essai sans paquet** (pare-feu de test) : copier le dépôt sur le pare-feu, puis en root
+`sh tools/install-dev.sh` ; retrait par `sh tools/install-dev.sh remove`.
+
 **Désinstallation** : `pkg delete os-kashef`, puis supprimer `/var/db/kashef` (copie, état et rapport locaux). Les
 réglages restent dans `config.xml` sous `OPNsense/kashef` jusqu'à leur suppression dans l'interface.
 

@@ -18,6 +18,9 @@ pkg add os-kashef-0.1.pkg
 After installation the page **Reporting > Kashef audit** appears. Give the "Reporting: Kashef audit" privilege only
 to administrators allowed to decide to send the configuration.
 
+**Trial without a package** (test firewall): copy the repository to the firewall, then as root
+`sh tools/install-dev.sh`; remove with `sh tools/install-dev.sh remove`.
+
 **Removal**: `pkg delete os-kashef`, then delete `/var/db/kashef` (local copy, state and report). The settings stay
 in `config.xml` under `OPNsense/kashef` until removed in the GUI.
 
