@@ -4,6 +4,20 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.3.0] — 2026-12-02
+
+### Ajouté
+
+- **Demande de clé d'API depuis la page du greffon** : adresse de l'administrateur du pare-feu préremplie, nom,
+  organisation, consentement. Kashef envoie un lien de confirmation à l'adresse ; après approbation par
+  l'administrateur de Kashef, la page récupère la clé et l'enregistre elle-même dans les réglages. La clé ne
+  s'affiche jamais et ne passe par aucun courriel ; le greffon garde un secret de suivi (fichier 0600) dont le
+  serveur ne connaît que l'empreinte. Nécessite Kashef 1.86.0.
+- **Page en allemand et en français** : les textes de la page et du formulaire suivent la langue de l'interface
+  d'OPNsense (System > Settings > General), en anglais sinon.
+- **Rapport en allemand** : choix « Deutsch » dans la langue du rapport (le serveur Kashef rédige en anglais tant
+  que sa traduction allemande n'est pas publiée).
+
 ## [0.2.2] — 2026-12-02
 
 ### Corrigé

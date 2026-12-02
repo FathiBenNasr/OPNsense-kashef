@@ -6,6 +6,10 @@ server once the administrator has reviewed it, follow the analysis, fetch the re
     kashef.py send <sha256>      sends pending.xml, only if its SHA-256 is the one the administrator reviewed
     kashef.py status             follows the analysis; fetches the HTML report when it is ready
     kashef.py delete             deletes the analysis on the server and every local file
+    kashef.py info               administrator e-mail and host name (to prefill the key request), request state
+    kashef.py keyrequest E N O   asks the Kashef server for a community key (base64url e-mail, name, organisation)
+    kashef.py keystatus          follows the key request; once approved, the key is kept in apikey.pending (0600)
+    kashef.py keydone            forgets the request and the pending key (the GUI saved it in the settings)
 
 Nothing leaves the firewall except on `send`, and `send` only sends the exact bytes shown by `prepare` (same
 SHA-256). Secrets are removed before anything is written: password hashes, pre-shared keys, private keys, API
@@ -31,6 +35,9 @@ STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
 STATE = os.path.join(STATE_DIR, "state.json")
 REPORT = os.path.join(STATE_DIR, "report.pdf")
+KEYREQ = os.path.join(STATE_DIR, "keyreq.json")
+KEYPENDING = os.path.join(STATE_DIR, "apikey.pending")
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$")
 MAX_BYTES = 5 * 1024 * 1024
 PLACEHOLDER = "*removed-by-kashef-plugin*"
 
@@ -157,6 +164,92 @@ def _request(cfg, method, path, body=None, headers=None, raw=False):
     return data if raw else (json.loads(data) if data else {})
 
 
+def _public(cfg, method, path, body=None, headers=None):
+    """A call that needs no API key (the key request itself)."""
+    if not cfg["server"].startswith("https://"):
+        raise ValueError("the Kashef server must be an https:// address")
+    req = urllib.request.Request(cfg["server"] + path, data=body, method=method,
+                                 headers={"User-Agent": "os-kashef", **(headers or {})})
+    with urllib.request.urlopen(req, timeout=60, context=ssl.create_default_context()) as r:
+        data = r.read(1024 * 1024)
+    return json.loads(data) if data else {}
+
+
+def _b64(s):
+    import base64
+    s = (s or "").strip()
+    try:
+        return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4)).decode("utf-8").strip()
+    except (ValueError, UnicodeDecodeError):
+        raise ValueError("invalid parameter")
+
+
+# ------------------------------------------------------------------ community key, requested from the firewall
+def info(path=None):
+    """The e-mail address of the first administrator that has one (root first), and the host name."""
+    r = ET.parse(path or CONFIG).getroot()
+    users = r.findall("system/user")
+    users.sort(key=lambda u: (u.findtext("name") != "root", u.findtext("scope") != "system"))
+    email = next((u.findtext("email").strip() for u in users if (u.findtext("email") or "").strip()), "")
+    out = {"email": email if EMAIL_RE.match(email) else "", "hostname": (r.findtext("system/hostname") or "").strip(),
+           "has_key": bool(re.match(r"^rs_[A-Za-z0-9_-]{30,80}$", settings(path)["apikey"]))}
+    try:
+        with open(KEYREQ, encoding="utf-8") as fh:
+            out["request"] = {"id": json.load(fh)["id"]}
+    except (OSError, ValueError, KeyError):
+        pass
+    return out
+
+
+def keyrequest(email, name, org, path=None):
+    cfg = settings(path)
+    email, name, org = _b64(email), _b64(name), _b64(org)
+    if not EMAIL_RE.match(email):
+        raise ValueError("invalid e-mail address")
+    if not name or len(name) > 100 or len(org) > 120:
+        raise ValueError("name (1 to 100 characters) and organisation (at most 120) required")
+    poll = secrets.token_urlsafe(48)                       # stays on this firewall; the server keeps its hash
+    body = {"email": email, "name": name, "org": org, "consent": True, "poll_key": poll, "source": "opnsense-plugin",
+            "lang": cfg["language"], "purpose": "OPNsense plugin on " + (info(path)["hostname"] or "a firewall")}
+    res = _public(cfg, "POST", "/api/v1/key-requests", json.dumps(body).encode(), {"Content-Type": "application/json"})
+    _write(KEYREQ, json.dumps({"id": res["id"], "poll_key": poll, "server": cfg["server"]}))
+    return {"status": res.get("status", "unverified"), "id": res["id"], "verify_hours": res.get("verify_hours")}
+
+
+def keystatus(path=None):
+    cfg = settings(path)
+    if os.path.exists(KEYPENDING):
+        with open(KEYPENDING, encoding="utf-8") as fh:
+            return {"status": "issued", "key": fh.read().strip()}
+    try:
+        with open(KEYREQ, encoding="utf-8") as fh:
+            rq = json.load(fh)
+    except (OSError, ValueError):
+        return {"status": "none"}
+    if rq.get("server") != cfg["server"]:
+        raise ValueError("the Kashef server changed since the request: request a key again")
+    if not re.match(r"^kr_[0-9a-f]{16}$", rq.get("id", "")):
+        raise ValueError("corrupted request state")
+    res = _public(cfg, "GET", f"/api/v1/key-requests/{rq['id']}", headers={"Authorization": "Poll " + rq["poll_key"]})
+    st = res.get("status", "unknown")
+    if st == "issued" and re.match(r"^rs_[A-Za-z0-9_-]{30,80}$", res.get("key", "")):
+        _write(KEYPENDING, res["key"])                     # kept until the GUI has saved it in the settings
+        os.remove(KEYREQ)
+        return {"status": "issued", "key": res["key"]}
+    if st in ("rejected", "expired", "claimed"):
+        os.remove(KEYREQ)
+    return {"status": st, "id": rq["id"]}
+
+
+def keydone():
+    for p in (KEYREQ, KEYPENDING):
+        try:
+            os.remove(p)
+        except FileNotFoundError:
+            pass
+    return {"status": "done"}
+
+
 # ------------------------------------------------------------------ actions
 def prepare():
     cfg = settings()
@@ -235,10 +328,24 @@ def main(argv):
             out = status()
         elif argv[:1] == ["delete"]:
             out = delete()
+        elif argv[:1] == ["info"]:
+            out = info()
+        elif argv[:1] == ["keyrequest"] and len(argv) == 4:
+            out = keyrequest(*argv[1:])
+        elif argv[:1] == ["keystatus"]:
+            out = keystatus()
+        elif argv[:1] == ["keydone"]:
+            out = keydone()
         else:
-            out = {"error": "usage: kashef.py prepare | send <sha256> | status | delete"}
+            out = {"error": "usage: kashef.py prepare | send <sha256> | status | delete | info | keyrequest E N O | "
+                            "keystatus | keydone"}
     except urllib.error.HTTPError as e:
-        out = {"error": f"server answered {e.code}", "detail": e.read(2000).decode("utf-8", "replace")}
+        detail = e.read(2000).decode("utf-8", "replace")
+        try:
+            code = json.loads(detail).get("error")              # e.g. rate_limited, mail_unavailable
+        except ValueError:
+            code = None
+        out = {"error": f"server answered {e.code}", "detail": detail, "code": code}
     except (OSError, ValueError, ET.ParseError) as e:
         out = {"error": str(e)}
     print(json.dumps(out))

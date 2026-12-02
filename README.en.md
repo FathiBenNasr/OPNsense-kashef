@@ -36,7 +36,7 @@ A sample report is online: https://kashef.convergent.tn/sample
 |---|---|---|
 | OPNsense | 24.7 or newer | to verify on a real firewall (not tried yet) |
 | Python | 3, OPNsense's | standard library only |
-| Kashef API key | — | https://kashef.convergent.tn/api-key, or a Kashef server of your own |
+| Kashef API key | — | requested from the plugin page (confirmation link by e-mail, then approval), or https://kashef.convergent.tn/api-key, or a Kashef server of your own |
 
 ## Installation
 

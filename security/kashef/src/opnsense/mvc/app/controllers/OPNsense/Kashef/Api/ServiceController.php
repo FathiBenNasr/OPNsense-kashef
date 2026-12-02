@@ -81,6 +81,58 @@ class ServiceController extends ApiControllerBase
         return $this->run('delete');
     }
 
+    public function infoAction()
+    {
+        return $this->run('info');
+    }
+
+    /**
+     * Asks the Kashef server for a community key. The values reach the backend base64url-encoded: configd passes
+     * them as plain arguments, so only [A-Za-z0-9_-] ever crosses that boundary.
+     */
+    public function keyrequestAction()
+    {
+        if (!$this->request->isPost()) {
+            return ['error' => 'POST required'];
+        }
+        if ($this->request->getPost('consent') !== '1') {
+            return ['error' => 'consent required'];
+        }
+        $enc = function ($v) {
+            return rtrim(strtr(base64_encode(trim((string)$v)), '+/', '-_'), '=');
+        };
+        $email = (string)$this->request->getPost('email');
+        $name = (string)$this->request->getPost('name');
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $name === '' || strlen($name) > 100) {
+            return ['error' => 'e-mail address and name required'];
+        }
+        return $this->run('keyrequest', [$enc($email), $enc($name), $enc($this->request->getPost('org'))]);
+    }
+
+    /**
+     * Follows the key request; once issued, the key is saved in the settings here and never sent to the browser.
+     */
+    public function keystatusAction()
+    {
+        if (!$this->request->isPost()) {
+            return ['error' => 'POST required'];
+        }
+        $res = $this->run('keystatus');
+        if (($res['status'] ?? '') === 'issued' && isset($res['key'])) {
+            $mdl = new \OPNsense\Kashef\Kashef();
+            $mdl->apikey = $res['key'];
+            if (count($mdl->performValidation()) === 0) {
+                $mdl->serializeToConfig();
+                \OPNsense\Core\Config::getInstance()->save();
+                $this->run('keydone');
+                return ['status' => 'issued'];
+            }
+            return ['error' => 'the received key could not be saved'];
+        }
+        unset($res['key']);
+        return $res;
+    }
+
     public function reportAction()
     {
         $file = '/var/db/kashef/report.pdf';

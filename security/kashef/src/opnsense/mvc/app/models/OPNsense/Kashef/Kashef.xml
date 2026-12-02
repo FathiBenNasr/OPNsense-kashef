@@ -20,6 +20,7 @@
                 <en>English</en>
                 <fr>Français</fr>
                 <ar>العربية</ar>
+                <de>Deutsch</de>
             </OptionValues>
         </language>
         <identity type="BooleanField">

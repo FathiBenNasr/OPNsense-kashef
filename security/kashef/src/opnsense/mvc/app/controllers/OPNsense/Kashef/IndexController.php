@@ -33,7 +33,22 @@ class IndexController extends \OPNsense\Base\IndexController
 {
     public function indexAction()
     {
-        $this->view->settings = $this->getForm("settings");
+        $lang = Texts::lang(\OPNsense\Core\Config::getInstance()->object()->system->language ?? 'en');
+        $k = Texts::all($lang);
+        $form = $this->getForm("settings");
+        foreach ($form as &$field) {                 // the form labels follow the GUI language too
+            $id = 'f_' . substr($field['id'], strlen('kashef.'));
+            if (isset($k[$id])) {
+                $field['label'] = $k[$id];
+            }
+            if (isset($k[$id . '_help'])) {
+                $field['help'] = $k[$id . '_help'];
+            }
+        }
+        unset($field);
+        $this->view->settings = $form;
+        $this->view->k = $k;
+        $this->view->kjson = json_encode($k, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         $this->view->pick('OPNsense/Kashef/index');
     }
 }

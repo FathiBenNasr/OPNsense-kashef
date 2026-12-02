@@ -28,7 +28,8 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
   n'accepte que la copie de cette empreinte.
 - Rapport d'audit **rapporté sur le pare-feu** (anglais, français ou arabe), téléchargeable ; note, lettre, alertes.
 - **Suppression immédiate** du rapport sur le serveur Kashef et sur le pare-feu, d'un clic.
-- Fonctionne avec le serveur public (clé gratuite, approuvée à la main) ou avec votre propre serveur Kashef.
+- Fonctionne avec le serveur public (clé gratuite, demandée depuis la page du greffon et approuvée à la main) ou avec votre propre serveur Kashef.
+- Page en anglais, français ou allemand selon la langue de l'interface d'OPNsense.
 
 ## Prérequis
 
@@ -36,7 +37,7 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 |---|---|---|
 | OPNsense | 24.7 ou plus récent | à vérifier sur un pare-feu réel (non essayé à ce jour) |
 | Python | 3, celui d'OPNsense | bibliothèque standard seulement |
-| Clé d'API Kashef | — | https://kashef.convergent.tn/api-key, ou un serveur Kashef à vous |
+| Clé d'API Kashef | — | demandée depuis la page du greffon (lien de confirmation par courriel, puis approbation), ou https://kashef.convergent.tn/api-key, ou un serveur Kashef à vous |
 
 ## Installation
 
