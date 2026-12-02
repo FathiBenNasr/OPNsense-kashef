@@ -1,0 +1,1 @@
+{"nom_hote_envoye_malgre_pseudonymisation": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "host = info(path)[\"hostname\"] if not cfg[\"identity\"] else \"\"", "host = info(path)[\"hostname\"]"]}

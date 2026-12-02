@@ -30,7 +30,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.4.1"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.4.2"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
@@ -210,8 +210,11 @@ def keyrequest(email, name, org, path=None):
     if not name or len(name) > 100 or len(org) > 120:
         raise ValueError("name (1 to 100 characters) and organisation (at most 120) required")
     poll = secrets.token_urlsafe(48)                       # stays on this firewall; the server keeps its hash
+    # WHY: with identity pseudonymised (the default) the host name never leaves the firewall, here no more than in
+    # the configuration itself: it often carries the client's or the site's name
+    host = info(path)["hostname"] if not cfg["identity"] else ""
     body = {"email": email, "name": name, "org": org, "consent": True, "poll_key": poll, "source": "opnsense-plugin",
-            "lang": cfg["language"], "purpose": "OPNsense plugin on " + (info(path)["hostname"] or "a firewall")}
+            "lang": cfg["language"], "purpose": "OPNsense plugin on " + (host or "a firewall")}
     res = _public(cfg, "POST", "/api/v1/key-requests", json.dumps(body).encode(), {"Content-Type": "application/json"})
     _write(KEYREQ, json.dumps({"id": res["id"], "poll_key": poll, "server": cfg["server"]}))
     return {"status": res.get("status", "unverified"), "id": res["id"], "verify_hours": res.get("verify_hours")}

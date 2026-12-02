@@ -4,6 +4,14 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.4.2] — 2026-12-02
+
+### Sécurité
+
+- **Nom d'hôte gardé sur le pare-feu** : la demande de clé d'API n'envoie plus le nom d'hôte quand la
+  pseudonymisation de l'identité est active (le réglage par défaut) ; elle ne le joint que si l'utilisateur l'a
+  désactivée, comme pour la configuration. Test : `tests/test_privacy.py`.
+
 ## [0.4.1] — 2026-12-02
 
 ### Corrigé
