@@ -4,6 +4,14 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.2.2] — 2026-12-02
+
+### Corrigé
+
+- Téléchargement du rapport : la page répondait « Unexpected error, check log for details » au lieu du PDF. L'action
+  renvoyait l'objet réponse, que la classe de base de l'API d'OPNsense tente d'encoder en JSON ; elle n'en renvoie
+  plus aucun, comme les téléchargements du cœur d'OPNsense. Premier essai sur un pare-feu réel.
+
 ## [0.2.1] — 2026-12-02
 
 ### Corrigé

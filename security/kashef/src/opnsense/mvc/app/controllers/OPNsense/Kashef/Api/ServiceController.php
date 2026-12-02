@@ -92,6 +92,7 @@ class ServiceController extends ApiControllerBase
         $this->response->setRawHeader('Content-Security-Policy: sandbox');
         $this->response->setRawHeader('X-Content-Type-Options: nosniff');
         $this->response->setContent(file_get_contents($file));
-        return $this->response;
+        // nothing returned: the API base class would JSON-encode a returned value ("Unexpected error")
+
     }
 }
