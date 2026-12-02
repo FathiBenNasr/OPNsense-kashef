@@ -4,6 +4,13 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.3.1] — 2026-12-02
+
+### Modifié
+
+- Rapport en allemand disponible : le serveur Kashef rédige en allemand depuis sa version 1.88.0 (la note de la
+  0.3.0 annonçant un rapport encore en anglais ne vaut plus).
+
 ## [0.3.0] — 2026-12-02
 
 ### Ajouté
