@@ -4,6 +4,14 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.2.0] — 2026-12-02
+
+### Modifié
+
+- Le rapport est récupéré **en PDF** (`report.pdf`) : les clés d'API communautaires de Kashef ne donnent plus que le
+  PDF depuis Kashef 1.81.1. Le téléchargement depuis la page du greffon livre donc un PDF ; une réponse qui n'en est
+  pas un est refusée.
+
 ## [0.1.0] — 2026-12-02
 
 ### Ajouté

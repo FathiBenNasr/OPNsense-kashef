@@ -40,7 +40,7 @@ Local files, all `0600` in `/var/db/kashef` (`0700`):
 |---|---|---|
 | `pending.xml` | the sanitised copy awaiting review | deleted when sent |
 | `state.json` | analysis id, status, score | until "Delete the report" |
-| `report.html` | the report | until "Delete the report" |
+| `report.pdf` | the report (PDF) | until "Delete the report" |
 
 `configd` actions: `kashef prepare`, `kashef send <sha256>`, `kashef status`, `kashef delete`.
 

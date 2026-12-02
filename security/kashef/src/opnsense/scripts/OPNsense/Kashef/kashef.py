@@ -30,7 +30,7 @@ CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
 STATE = os.path.join(STATE_DIR, "state.json")
-REPORT = os.path.join(STATE_DIR, "report.html")
+REPORT = os.path.join(STATE_DIR, "report.pdf")
 MAX_BYTES = 5 * 1024 * 1024
 PLACEHOLDER = "*removed-by-kashef-plugin*"
 
@@ -174,7 +174,7 @@ def send(reviewed_sha):
     if not re.match(r"^[0-9a-f]{64}$", reviewed_sha or "") or not hmac.compare_digest(hashlib.sha256(data).hexdigest(), reviewed_sha):
         raise ValueError("the prepared copy changed since it was reviewed: prepare and review it again")
     boundary = uuid.uuid4().hex
-    fields = [("device.external_id", "opnsense-plugin"), ("outputs", "html"), ("languages", cfg["language"])]
+    fields = [("device.external_id", "opnsense-plugin"), ("outputs", "pdf"), ("languages", cfg["language"])]
     parts = b"".join(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode() for k, v in fields)
     parts += (f"--{boundary}\r\nContent-Disposition: form-data; name=\"config\"; filename=\"config.xml\"\r\n"
               "Content-Type: application/xml\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
@@ -194,9 +194,12 @@ def status():
     res = _request(cfg, "GET", f"/api/v1/analyses/{st['id']}")
     st["status"] = res.get("status", "unknown")
     if st["status"] == "done":
-        html = next((f for f in res.get("files", []) if f.get("kind") == "html"), None)
-        if html and re.match(r"^/api/v1/analyses/an_[0-9a-f]{24}/files/[A-Za-z0-9._-]+$", html.get("url", "")):
-            _write(REPORT, _request(cfg, "GET", html["url"], raw=True))
+        pdf = next((f for f in res.get("files", []) if f.get("kind") == "pdf"), None)   # community keys: PDF only
+        if pdf and re.match(r"^/api/v1/analyses/an_[0-9a-f]{24}/files/[A-Za-z0-9._-]+$", pdf.get("url", "")):
+            body = _request(cfg, "GET", pdf["url"], raw=True)
+            if not body.startswith(b"%PDF-"):
+                raise ValueError("the server did not return a PDF report")
+            _write(REPORT, body)
             st["score"] = (res.get("score") or {}).get("overall")
             st["grade"] = (res.get("score") or {}).get("grade")
             st["alerts"] = (res.get("score") or {}).get("alerts", [])

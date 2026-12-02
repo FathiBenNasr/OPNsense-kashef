@@ -12,7 +12,7 @@ parte sans la décision explicite de l'administrateur. Contraintes : format et l
 flowchart LR
     admin([Administrateur OPNsense]) -->|interface web, privilège Kashef audit| fw[OPNsense + greffon]
     fw -->|HTTPS, clé rs_…, copie nettoyée| k[(Serveur Kashef)]
-    k -->|état, note, rapport HTML| fw
+    k -->|état, note, rapport PDF| fw
     ka([Administrateur Kashef]) -->|approuve les clés communautaires| k
 ```
 
@@ -59,7 +59,7 @@ sequenceDiagram
         P->>S: status
         S->>K: GET /api/v1/analyses/{id}
     end
-    S->>K: GET fichier HTML
+    S->>K: GET fichier PDF
     A->>P: Télécharger le rapport (pièce jointe, CSP sandbox)
     A->>P: Supprimer le rapport
     S->>K: DELETE /api/v1/analyses/{id}

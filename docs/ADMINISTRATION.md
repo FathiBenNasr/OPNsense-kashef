@@ -40,7 +40,7 @@ Fichiers locaux, tous en `0600` dans `/var/db/kashef` (`0700`) :
 |---|---|---|
 | `pending.xml` | la copie nettoyée en attente de relecture | supprimée à l'envoi |
 | `state.json` | identifiant de l'analyse, état, note | jusqu'à « Supprimer le rapport » |
-| `report.html` | le rapport | jusqu'à « Supprimer le rapport » |
+| `report.pdf` | le rapport (PDF) | jusqu'à « Supprimer le rapport » |
 
 Actions `configd` : `kashef prepare`, `kashef send <sha256>`, `kashef status`, `kashef delete`.
 

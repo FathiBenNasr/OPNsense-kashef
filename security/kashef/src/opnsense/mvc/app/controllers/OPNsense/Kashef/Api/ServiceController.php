@@ -83,13 +83,13 @@ class ServiceController extends ApiControllerBase
 
     public function reportAction()
     {
-        $file = '/var/db/kashef/report.html';
+        $file = '/var/db/kashef/report.pdf';
         if (!is_file($file)) {
             return ['error' => 'no report yet'];
         }
-        $this->response->setRawHeader('Content-Type: text/html; charset=utf-8');
-        $this->response->setRawHeader('Content-Disposition: attachment; filename="kashef-report.html"');
-        $this->response->setRawHeader('Content-Security-Policy: sandbox allow-scripts allow-popups');
+        $this->response->setRawHeader('Content-Type: application/pdf');
+        $this->response->setRawHeader('Content-Disposition: attachment; filename="kashef-report.pdf"');
+        $this->response->setRawHeader('Content-Security-Policy: sandbox');
         $this->response->setRawHeader('X-Content-Type-Options: nosniff');
         $this->response->setContent(file_get_contents($file));
         return $this->response;

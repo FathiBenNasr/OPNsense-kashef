@@ -34,7 +34,7 @@ class EndToEnd(unittest.TestCase):
         k = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(k)
         k.STATE_DIR = f"{d}/state"
-        k.PENDING, k.STATE, k.REPORT = (os.path.join(k.STATE_DIR, n) for n in ("pending.xml", "state.json", "report.html"))
+        k.PENDING, k.STATE, k.REPORT = (os.path.join(k.STATE_DIR, n) for n in ("pending.xml", "state.json", "report.pdf"))
         with open(os.path.join(SRC, "tests", "fixtures", "opn_small.xml"), encoding="utf-8") as fh:
             conf = fh.read().replace("</opnsense>", f"<OPNsense><kashef><server>https://localhost:{srv.server_port}</server>"
                                                     f"<apikey>{key}</apikey><language>fr</language><identity>1</identity>"

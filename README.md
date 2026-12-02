@@ -12,7 +12,7 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | | |
 |---|---|
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | Profil | greffon |
 | Logiciel parent | OPNsense |
 | Licence | BSD-2-Clause |
@@ -88,7 +88,7 @@ flowchart LR
     ui -->|configd| script[kashef.py]
     script -->|lit| conf[(/conf/config.xml)]
     script -->|copie nettoyée, HTTPS + clé| kashef[(Serveur Kashef)]
-    kashef -->|rapport HTML| script
+    kashef -->|rapport PDF| script
 ```
 
 Détail : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
