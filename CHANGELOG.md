@@ -4,6 +4,13 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.4.0] — 2026-12-02
+
+### Ajouté
+
+- **Espagnol et italien** : la page du greffon suit aussi ces deux langues de l'interface d'OPNsense, et la langue du
+  rapport propose « Español » et « Italiano » (rédigés par Kashef depuis sa version 1.91.0).
+
 ## [0.3.1] — 2026-12-02
 
 ### Modifié

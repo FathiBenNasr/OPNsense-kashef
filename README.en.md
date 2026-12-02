@@ -26,7 +26,7 @@ A sample report is online: https://kashef.convergent.tn/sample
   findings stay the same, checked on the test configuration.
 - **Nothing leaves without you**: the exact copy is shown with its SHA-256; sending needs your confirmation and only
   accepts the copy with that fingerprint.
-- The audit report **comes back to the firewall** (English, French, German or Arabic), as a download; score, grade, alerts.
+- The audit report **comes back to the firewall** (English, French, German, Spanish, Italian or Arabic), as a download; score, grade, alerts.
 - **Immediate deletion** of the report on the Kashef server and on the firewall, in one click.
 - Works with the public server (free key, approved by hand) or with your own Kashef server.
 
@@ -56,7 +56,7 @@ Details and removal: [docs/ADMINISTRATION.en.md](docs/ADMINISTRATION.en.md#insta
 |---|---|---|
 | Kashef server | `https://kashef.convergent.tn` | HTTPS address of the server that analyses the copy |
 | API key | — | the server's `rs_…` key; never sent in the copy |
-| Report language | English | English, French, German or Arabic |
+| Report language | English | English, French, German, Spanish, Italian or Arabic |
 | Pseudonymise names | yes | hosts, domain, users, e-mail, contacts, MAC addresses |
 | Pseudonymise descriptions | no | rule and object descriptions (report harder to read) |
 

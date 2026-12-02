@@ -26,10 +26,10 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
   Les constats de Kashef restent identiques, vérifié sur la configuration d'essai.
 - **Rien ne part sans vous** : la copie exacte s'affiche avec son SHA-256 ; l'envoi exige votre confirmation et
   n'accepte que la copie de cette empreinte.
-- Rapport d'audit **rapporté sur le pare-feu** (anglais, français, allemand ou arabe), téléchargeable ; note, lettre, alertes.
+- Rapport d'audit **rapporté sur le pare-feu** (anglais, français, allemand, espagnol, italien ou arabe), téléchargeable ; note, lettre, alertes.
 - **Suppression immédiate** du rapport sur le serveur Kashef et sur le pare-feu, d'un clic.
 - Fonctionne avec le serveur public (clé gratuite, demandée depuis la page du greffon et approuvée à la main) ou avec votre propre serveur Kashef.
-- Page en anglais, français ou allemand selon la langue de l'interface d'OPNsense.
+- Page en anglais, français, allemand, espagnol ou italien selon la langue de l'interface d'OPNsense.
 
 ## Prérequis
 
@@ -57,7 +57,7 @@ Détail et désinstallation : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#in
 |---|---|---|
 | Serveur Kashef | `https://kashef.convergent.tn` | adresse HTTPS du serveur qui analyse la copie |
 | Clé d'API | — | clé `rs_…` du serveur ; jamais envoyée dans la copie |
-| Langue du rapport | anglais | anglais, français, allemand ou arabe |
+| Langue du rapport | anglais | anglais, français, allemand, espagnol, italien ou arabe |
 | Pseudonymiser les noms | oui | hôtes, domaine, utilisateurs, courriels, contacts, adresses MAC |
 | Pseudonymiser les descriptions | non | descriptions des règles et objets (rapport moins lisible) |
 

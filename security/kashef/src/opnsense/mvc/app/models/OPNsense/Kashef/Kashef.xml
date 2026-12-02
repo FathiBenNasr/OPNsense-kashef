@@ -21,6 +21,8 @@
                 <fr>Français</fr>
                 <ar>العربية</ar>
                 <de>Deutsch</de>
+                <es>Español</es>
+                <it>Italiano</it>
             </OptionValues>
         </language>
         <identity type="BooleanField">
