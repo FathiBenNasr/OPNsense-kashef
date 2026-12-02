@@ -4,6 +4,16 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.4.1] — 2026-12-02
+
+### Corrigé
+
+- **Version visible** : la page du greffon affiche sa version (« Version du greffon : os-kashef 0.4.1 »), le script
+  d'installation d'essai l'annonce, et l'en-tête User-Agent la porte (`os-kashef/0.4.1`). Installé à la main, le
+  greffon n'est pas un paquet : OPNsense ne le liste donc pas dans System › Firmware › Plugins ; il y apparaîtra une
+  fois distribué en paquet. Une seule version pour le Makefile, la page et le script, vérifiée par
+  `tests/test_version.py`.
+
 ## [0.4.0] — 2026-12-02
 
 ### Ajouté

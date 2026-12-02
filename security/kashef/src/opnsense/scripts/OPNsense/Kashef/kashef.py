@@ -30,6 +30,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
+VERSION = "0.4.1"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
@@ -157,7 +158,7 @@ def _request(cfg, method, path, body=None, headers=None, raw=False):
     if not re.match(r"^rs_[A-Za-z0-9_-]{30,80}$", cfg["apikey"]):
         raise ValueError("no valid API key in the settings")
     req = urllib.request.Request(cfg["server"] + path, data=body, method=method,
-                                 headers={"Authorization": "Bearer " + cfg["apikey"], "User-Agent": "os-kashef",
+                                 headers={"Authorization": "Bearer " + cfg["apikey"], "User-Agent": "os-kashef/" + VERSION,
                                           **(headers or {})})
     with urllib.request.urlopen(req, timeout=60, context=ssl.create_default_context()) as r:
         data = r.read(60 * 1024 * 1024)
@@ -169,7 +170,7 @@ def _public(cfg, method, path, body=None, headers=None):
     if not cfg["server"].startswith("https://"):
         raise ValueError("the Kashef server must be an https:// address")
     req = urllib.request.Request(cfg["server"] + path, data=body, method=method,
-                                 headers={"User-Agent": "os-kashef", **(headers or {})})
+                                 headers={"User-Agent": "os-kashef/" + VERSION, **(headers or {})})
     with urllib.request.urlopen(req, timeout=60, context=ssl.create_default_context()) as r:
         data = r.read(1024 * 1024)
     return json.loads(data) if data else {}
@@ -191,7 +192,7 @@ def info(path=None):
     users = r.findall("system/user")
     users.sort(key=lambda u: (u.findtext("name") != "root", u.findtext("scope") != "system"))
     email = next((u.findtext("email").strip() for u in users if (u.findtext("email") or "").strip()), "")
-    out = {"email": email if EMAIL_RE.match(email) else "", "hostname": (r.findtext("system/hostname") or "").strip(),
+    out = {"plugin_version": VERSION, "email": email if EMAIL_RE.match(email) else "", "hostname": (r.findtext("system/hostname") or "").strip(),
            "has_key": bool(re.match(r"^rs_[A-Za-z0-9_-]{30,80}$", settings(path)["apikey"]))}
     try:
         with open(KEYREQ, encoding="utf-8") as fh:

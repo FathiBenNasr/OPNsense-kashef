@@ -37,6 +37,11 @@ class Texts
 {
     const LANGS = ['en' => 0, 'fr' => 1, 'de' => 2, 'es' => 3, 'it' => 4];
     const T = [
+        'version' => ['Plugin version',
+            'Version du greffon',
+            'Plugin-Version',
+            'Versión del complemento',
+            'Versione del plugin'],
         'intro' => ['Kashef prepares a copy of this configuration with every secret removed (password hashes, pre-shared and private keys, API keys, OTP seeds, RADIUS, LDAP, SNMP and dynamic DNS secrets). Nothing is sent until you have read the copy below and confirmed.',
             'Kashef prépare une copie de cette configuration dont tous les secrets sont retirés (empreintes de mots de passe, clés pré-partagées et privées, clés d\'API, graines OTP, secrets RADIUS, LDAP, SNMP et DNS dynamique). Rien n\'est envoyé avant que vous ayez relu la copie ci-dessous et confirmé.',
             'Kashef erstellt eine Kopie dieser Konfiguration, aus der alle Geheimnisse entfernt sind (Passwort-Hashes, Pre-Shared- und private Schlüssel, API-Schlüssel, OTP-Seeds, RADIUS-, LDAP-, SNMP- und DynDNS-Geheimnisse). Nichts wird gesendet, bevor Sie die Kopie unten gelesen und bestätigt haben.',

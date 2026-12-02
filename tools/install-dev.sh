@@ -23,7 +23,7 @@ else
         install -m 0644 "$SRC/$f" "$DST/$f"
     done
     chmod 0755 "$DST/scripts/OPNsense/Kashef/kashef.py"
-    echo "Installed: $(echo "$FILES" | wc -l | tr -d ' ') files."
+    echo "Installed os-kashef $(sed -n 's/^PLUGIN_VERSION=[[:space:]]*//p' "$HERE/security/kashef/Makefile"): $(echo "$FILES" | wc -l | tr -d ' ') files."
 fi
 # menu and ACL caches: /var/lib/php/tmp on current releases, /tmp on older ones
 rm -f /var/lib/php/tmp/opnsense_menu_cache.xml /var/lib/php/tmp/opnsense_acl_cache.json \

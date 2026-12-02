@@ -174,3 +174,4 @@
     </div>
     <div id="kashef_status" style="margin-top:1em;"></div>
 </div>
+<p class="text-muted" style="margin-top:.5em; font-size:12px">{{ k['version'] }} : os-kashef {{ kversion }}</p>

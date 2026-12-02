@@ -48,6 +48,7 @@ class IndexController extends \OPNsense\Base\IndexController
         unset($field);
         $this->view->settings = $form;
         $this->view->k = $k;
+        $this->view->kversion = Kashef::VERSION;
         $this->view->kjson = json_encode($k, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         $this->view->pick('OPNsense/Kashef/index');
     }
