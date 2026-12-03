@@ -12,7 +12,7 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 | | |
 |---|---|
-| Version | 0.4.6 |
+| Version | 0.4.7 |
 | Profile | plugin |
 | Parent software | OPNsense |
 | Licence | BSD-2-Clause |
@@ -60,7 +60,7 @@ Installed this way, the plugin does not show in **System › Firmware › Plugin
 Once installed, close root SSH access if it was opened only for this.
 
 **As a package** (tried on 3 December 2026 on OPNsense 26.7, FreeBSD 15.1): in an `opnsense/plugins` tree,
-`make package` in `security/kashef`, then `pkg add work/pkg/os-kashef-0.4.6.pkg` on the firewall. Installed this way,
+`make package` in `security/kashef`, then `pkg add work/pkg/os-kashef-0.4.7.pkg` on the firewall. Installed this way,
 the plugin shows in **System › Firmware › Plugins** and is removed with `pkg delete os-kashef`.
 
 Details and removal: [docs/ADMINISTRATION.en.md](docs/ADMINISTRATION.en.md#installation).

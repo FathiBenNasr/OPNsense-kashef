@@ -4,6 +4,18 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.4.7] — 2026-12-03
+
+### Corrigé
+
+- **Ligne de version** : la ponctuation suit la langue (« Plugin version: » en anglais, « Version du greffon : » en
+  français) ; l'espace avant les deux-points apparaissait en anglais, en allemand, en espagnol et en italien.
+
+### Ajouté
+
+- **Captures d'écran** prises par le banc `tools/captures.py` sur un OPNsense 26.7 réel, avec des données fictives
+  seulement (réponses de l'API remplacées dans le navigateur par la copie de `tools/demo-config.xml`).
+
 ## [0.4.6] — 2026-12-03
 
 ### Modifié

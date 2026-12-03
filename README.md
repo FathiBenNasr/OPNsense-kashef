@@ -12,7 +12,7 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | | |
 |---|---|
-| Version | 0.4.6 |
+| Version | 0.4.7 |
 | Profil | greffon |
 | Logiciel parent | OPNsense |
 | Licence | BSD-2-Clause |
@@ -61,7 +61,7 @@ l'interface. Installé ainsi, le greffon n'apparaît pas dans **Système › Fir
 sur sa page. Une fois l'installation faite, refermer l'accès SSH root s'il n'était ouvert que pour elle.
 
 **Par paquet** (essayé le 3 décembre 2026 sur OPNsense 26.7, FreeBSD 15.1) : dans un arbre `opnsense/plugins`,
-`make package` dans `security/kashef`, puis `pkg add work/pkg/os-kashef-0.4.6.pkg` sur le pare-feu. Installé ainsi,
+`make package` dans `security/kashef`, puis `pkg add work/pkg/os-kashef-0.4.7.pkg` sur le pare-feu. Installé ainsi,
 le greffon apparaît dans **Système › Firmware › Extensions** et se retire par `pkg delete os-kashef`.
 
 Détail et désinstallation : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#installation).

@@ -37,11 +37,11 @@ class Texts
 {
     public const LANGS = ['en' => 0, 'fr' => 1, 'de' => 2, 'es' => 3, 'it' => 4];
     public const T = [
-        'version' => ['Plugin version',
-            'Version du greffon',
-            'Plugin-Version',
-            'Versión del complemento',
-            'Versione del plugin'],
+        'version' => ['Plugin version:',
+            'Version du greffon :',
+            'Plugin-Version:',
+            'Versión del complemento:',
+            'Versione del plugin:'],
         'intro' => ['Kashef prepares a copy of this configuration with every secret removed (password hashes, ' .
             'pre-shared and private keys, API keys, OTP seeds, RADIUS, LDAP, SNMP and dynamic DNS secrets). ' .
             'Nothing is sent until you have read the copy below and confirmed.',

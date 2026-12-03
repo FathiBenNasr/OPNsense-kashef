@@ -18,6 +18,10 @@ WWW: https://kashef.convergent.tn
 Plugin Changelog
 ================
 
+0.4.7
+
+* Fix: punctuation of the version line in each language
+
 0.4.6
 
 * Texts: the plugin works with the Kashef public server
