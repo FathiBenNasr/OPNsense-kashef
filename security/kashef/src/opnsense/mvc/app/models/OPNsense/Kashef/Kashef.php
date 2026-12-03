@@ -33,5 +33,5 @@ use OPNsense\Base\BaseModel;
 class Kashef extends BaseModel
 {
     /** Plugin version, kept equal to PLUGIN_VERSION (Makefile) and VERSION (kashef.py) by tests/test_version.py */
-    public const VERSION = '0.4.4';
+    public const VERSION = '0.4.5';
 }

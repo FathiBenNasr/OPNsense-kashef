@@ -4,6 +4,14 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.4.5] — 2026-12-03
+
+### Modifié
+
+- **Conforme aux contrôles d'`opnsense/plugins`** : `make lint` et `make style` passent sans erreur ni avertissement
+  sur OPNsense 26.7 (messages de validation terminés par un point, lignes de 120 caractères au plus, visibilité des
+  constantes déclarée, plus de lambda nommée). Textes affichés inchangés (vérifié par empreinte).
+
 ## [0.4.4] — 2026-12-03
 
 ### Ajouté
