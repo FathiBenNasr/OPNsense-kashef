@@ -74,3 +74,20 @@ aussitôt par « Supprimer le rapport ». Avis de confidentialité : https://kas
 | « server answered 413 » | copie trop grande (plus de 5 Mo) | retirer des données volumineuses (Zenarmor, journaux) ou utiliser votre serveur |
 | « the prepared copy changed since it was reviewed » | la copie a été préparée à nouveau ou la configuration a changé | préparer, relire, renvoyer |
 | erreur de certificat | le pare-feu ne fait pas confiance au certificat du serveur | vérifier l'heure du pare-feu et la chaîne de certification du serveur |
+
+## Contrôles avant soumission à OPNsense
+
+Essayés le 3 décembre 2026 sur OPNsense 26.7 (FreeBSD 15.1), greffon 0.4.5 : tous propres.
+
+```sh
+# sur une machine OPNsense de construction : arbres plugins et core côte à côte
+fetch -o plugins.tgz https://codeload.github.com/opnsense/plugins/tar.gz/refs/heads/stable/26.7
+fetch -o core.tgz https://codeload.github.com/opnsense/core/tar.gz/refs/heads/stable/26.7
+tar xzf plugins.tgz && mv plugins-stable-26.7 plugins && tar xzf core.tgz && mv core-stable-26.7 core
+pkg install py313-pycodestyle php85-phar php85-tokenizer php85-xmlwriter   # phpcs : phar officiel PHP_CodeSniffer
+# depuis le dépôt du greffon :  git -c tar.umask=0022 archive HEAD security/kashef | ssh … "cd plugins && tar xf -"
+cd plugins/security/kashef && make lint && make style && make package
+```
+
+Parcours vérifié ensuite : `pkg add`, préparer (règles automatiques jointes), envoyer, statut `done`, rapport PDF
+récupéré, suppression ; puis `pkg delete os-kashef` et réinstallation.

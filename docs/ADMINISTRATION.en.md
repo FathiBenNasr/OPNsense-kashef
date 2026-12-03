@@ -74,3 +74,20 @@ Free key, approved by hand; 10 analyses per 24 hours; 5 MB per copy; reports del
 | "server answered 413" | copy too large (over 5 MB) | remove bulky data (Zenarmor, logs) or use your own server |
 | "the prepared copy changed since it was reviewed" | prepared again, or the configuration changed | prepare, review, send again |
 | certificate error | the firewall does not trust the server certificate | check the firewall clock and the server's certificate chain |
+
+## Checks before submitting to OPNsense
+
+Tried on 3 December 2026 on OPNsense 26.7 (FreeBSD 15.1), plugin 0.4.5: all clean.
+
+```sh
+# on an OPNsense build machine: plugins and core trees side by side
+fetch -o plugins.tgz https://codeload.github.com/opnsense/plugins/tar.gz/refs/heads/stable/26.7
+fetch -o core.tgz https://codeload.github.com/opnsense/core/tar.gz/refs/heads/stable/26.7
+tar xzf plugins.tgz && mv plugins-stable-26.7 plugins && tar xzf core.tgz && mv core-stable-26.7 core
+pkg install py313-pycodestyle php85-phar php85-tokenizer php85-xmlwriter   # phpcs: official PHP_CodeSniffer phar
+# from the plugin repository:  git -c tar.umask=0022 archive HEAD security/kashef | ssh … "cd plugins && tar xf -"
+cd plugins/security/kashef && make lint && make style && make package
+```
+
+Then checked: `pkg add`, prepare (automatic rules joined), send, status `done`, PDF report fetched, delete; then
+`pkg delete os-kashef` and reinstall.
