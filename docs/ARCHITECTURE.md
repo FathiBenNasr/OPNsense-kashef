@@ -6,7 +6,7 @@
 
 Faire auditer une configuration OPNsense par un serveur Kashef sans jamais livrer de secret, et sans qu'un octet
 parte sans la décision explicite de l'administrateur. Contraintes : format et licence du dépôt `opnsense/plugins`
-(MVC PHP, `configd`, BSD 2 clauses), Python standard d'OPNsense sans dépendance, serveur public ou auto-hébergé.
+(MVC PHP, `configd`, BSD 2 clauses), Python standard d'OPNsense sans dépendance, serveur public de Kashef.
 
 ## Contexte
 

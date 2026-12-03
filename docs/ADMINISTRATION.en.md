@@ -12,7 +12,7 @@ cp -R security/kashef /usr/plugins/security/
 cd /usr/plugins/security/kashef
 make package
 # on the firewall
-pkg add os-kashef-0.4.5.pkg
+pkg add os-kashef-0.4.6.pkg
 ```
 
 Copy the tree with `git -c tar.umask=0022 archive`: a plain `git archive` writes the files as 775, and the package
@@ -32,7 +32,7 @@ in `config.xml` under `OPNsense/kashef` until removed in the GUI.
 | Option (`OPNsense/kashef`) | Default | Effect |
 |---|---|---|
 | `server` | `https://kashef.convergent.tn` | Kashef server; `https://` required, no path |
-| `apikey` | — | `rs_…` key; from `/api-key` on the public server, or created on your server (`admin.py token`) |
+| `apikey` | — | `rs_…` key; requested from the plugin page, or at https://kashef.convergent.tn/api-key |
 | `language` | `en` | report language: `en`, `fr`, `ar` |
 | `identity` | `1` | pseudonymises hosts, domain, users, e-mail, contacts, MAC addresses |
 | `descriptions` | `0` | also pseudonymises rule and object descriptions |
@@ -71,7 +71,7 @@ Free key, approved by hand; 10 analyses per 24 hours; 5 MB per copy; reports del
 | "the Kashef server must be an https:// address" | `http://` address | use `https://` |
 | "server answered 401" | key revoked or from another server | request a new key |
 | "server answered 429" | daily quota reached | try again the next day |
-| "server answered 413" | copy too large (over 5 MB) | remove bulky data (Zenarmor, logs) or use your own server |
+| "server answered 413" | copy too large (over 5 MB) | remove bulky data (Zenarmor, logs) |
 | "the prepared copy changed since it was reviewed" | prepared again, or the configuration changed | prepare, review, send again |
 | certificate error | the firewall does not trust the server certificate | check the firewall clock and the server's certificate chain |
 

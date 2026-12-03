@@ -6,8 +6,8 @@
 
 Have an OPNsense configuration audited by a Kashef server without ever handing over a secret, and without a single
 byte leaving without the administrator's explicit decision. Constraints: the format and licence of the
-`opnsense/plugins` repository (PHP MVC, `configd`, BSD 2-Clause), OPNsense's own Python with no dependency, a public
-or self-hosted server.
+`opnsense/plugins` repository (PHP MVC, `configd`, BSD 2-Clause), OPNsense's own Python with no dependency, the Kashef
+public server.
 
 ## Context
 

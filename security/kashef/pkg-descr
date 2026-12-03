@@ -10,7 +10,53 @@ names pseudonymised. It shows the exact copy and its SHA-256; nothing is sent
 until the administrator has reviewed it and confirmed. The report comes back
 to the firewall and can be deleted from the Kashef server at once.
 
-An API key is needed (free, approved by hand): https://kashef.convergent.tn/api-key
-A self-hosted Kashef server can be used instead.
+An API key is needed (free, approved by hand): request it from the plugin page
+or at https://kashef.convergent.tn/api-key
 
 WWW: https://kashef.convergent.tn
+
+Plugin Changelog
+================
+
+0.4.6
+
+* Texts: the plugin works with the Kashef public server
+
+0.4.5
+
+* Clean make lint and make style
+
+0.4.4
+
+* Automatic rules (default deny, anti-lockout, bogons...) joined to the
+  reviewed copy: label, action, interfaces, direction and description only
+
+0.4.3
+
+* Fix: backend script installed executable by the package
+
+0.4.2
+
+* Host name not sent with the key request when identity is pseudonymised
+
+0.4.1
+
+* Plugin version shown on the page
+
+0.4.0
+
+* Page in Spanish and Italian
+
+0.3.0
+
+* Free API key requested from the plugin page
+* Page in French and German
+
+0.2.0
+
+* Report fetched back as PDF
+
+0.1.0
+
+* First version: sanitised copy, review by SHA-256, sending, report download
+  and deletion

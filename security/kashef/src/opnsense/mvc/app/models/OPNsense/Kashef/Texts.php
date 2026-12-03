@@ -271,14 +271,11 @@ class Texts
             'Kashef-Server',
             'Servidor Kashef',
             'Server Kashef'],
-        'f_server_help' => ['The Kashef server that analyses the copy (https only). A self-hosted Kashef ' .
-            'server works the same way.',
-            'Le serveur Kashef qui analyse la copie (https seulement). Un serveur Kashef auto-hébergé ' .
-                'fonctionne de la même façon.',
-            'Der Kashef-Server, der die Kopie analysiert (nur https). Ein selbst betriebener Kashef-Server ' .
-                'funktioniert genauso.',
-            'El servidor Kashef que analiza la copia (solo https). Un servidor Kashef propio funciona igual.',
-            'Il server Kashef che analizza la copia (solo https). Un server Kashef proprio funziona allo stesso modo.'],
+        'f_server_help' => ['The Kashef server that analyses the copy (https only).',
+            'Le serveur Kashef qui analyse la copie (https seulement).',
+            'Der Kashef-Server, der die Kopie analysiert (nur https).',
+            'El servidor Kashef que analiza la copia (solo https).',
+            'Il server Kashef che analizza la copia (solo https).'],
         'f_apikey' => ['API key',
             'Clé d\'API',
             'API-Schlüssel',

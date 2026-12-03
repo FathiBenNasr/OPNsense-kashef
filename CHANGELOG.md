@@ -4,6 +4,16 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.4.6] — 2026-12-03
+
+### Modifié
+
+- **Textes** : le greffon fonctionne avec le serveur public de Kashef. Les mentions d'un serveur Kashef
+  auto-hébergé sont retirées de l'aide du champ serveur (cinq langues), de la description du paquet et de la
+  documentation : le serveur Kashef n'est pas distribué.
+- **Description du paquet** : journal des versions en anglais (« Plugin Changelog »), comme les autres greffons
+  d'OPNsense.
+
 ## [0.4.5] — 2026-12-03
 
 ### Modifié

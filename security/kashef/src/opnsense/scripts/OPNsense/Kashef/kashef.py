@@ -30,7 +30,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.4.5"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.4.6"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")

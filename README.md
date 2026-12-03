@@ -12,7 +12,7 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | | |
 |---|---|
-| Version | 0.4.5 |
+| Version | 0.4.6 |
 | Profil | greffon |
 | Logiciel parent | OPNsense |
 | Licence | BSD-2-Clause |
@@ -31,7 +31,7 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
   n'accepte que la copie de cette empreinte.
 - Rapport d'audit **rapporté sur le pare-feu** (anglais, français, allemand, espagnol, italien ou arabe), téléchargeable ; note, lettre, alertes.
 - **Suppression immédiate** du rapport sur le serveur Kashef et sur le pare-feu, d'un clic.
-- Fonctionne avec le serveur public (clé gratuite, demandée depuis la page du greffon et approuvée à la main) ou avec votre propre serveur Kashef.
+- Fonctionne avec le serveur public de Kashef (clé gratuite, demandée depuis la page du greffon et approuvée à la main).
 - Page en anglais, français, allemand, espagnol ou italien selon la langue de l'interface d'OPNsense.
 
 ## Prérequis
@@ -40,7 +40,7 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 |---|---|---|
 | OPNsense | 24.7 ou plus récent | parcours complet essayé le 2 décembre 2026 sur un pare-feu de test (greffon 0.2.2) |
 | Python | 3, celui d'OPNsense | bibliothèque standard seulement |
-| Clé d'API Kashef | — | demandée depuis la page du greffon (lien de confirmation par courriel, puis approbation), ou https://kashef.convergent.tn/api-key, ou un serveur Kashef à vous |
+| Clé d'API Kashef | — | demandée depuis la page du greffon (lien de confirmation par courriel, puis approbation), ou https://kashef.convergent.tn/api-key |
 
 ## Installation
 
@@ -61,7 +61,7 @@ l'interface. Installé ainsi, le greffon n'apparaît pas dans **Système › Fir
 sur sa page. Une fois l'installation faite, refermer l'accès SSH root s'il n'était ouvert que pour elle.
 
 **Par paquet** (essayé le 3 décembre 2026 sur OPNsense 26.7, FreeBSD 15.1) : dans un arbre `opnsense/plugins`,
-`make package` dans `security/kashef`, puis `pkg add work/pkg/os-kashef-0.4.5.pkg` sur le pare-feu. Installé ainsi,
+`make package` dans `security/kashef`, puis `pkg add work/pkg/os-kashef-0.4.6.pkg` sur le pare-feu. Installé ainsi,
 le greffon apparaît dans **Système › Firmware › Extensions** et se retire par `pkg delete os-kashef`.
 
 Détail et désinstallation : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#installation).
@@ -81,7 +81,7 @@ Référence complète : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#configur
 ## Utilisation
 
 1. **Rapports > Kashef audit** : **Demander une clé** (lien de confirmation par courriel, puis approbation par
-   l'exploitant ; le greffon récupère et enregistre la clé seul), ou coller une clé `rs_…` fournie par votre serveur
+   l'exploitant ; le greffon récupère et enregistre la clé seul), ou coller une clé `rs_…` reçue de Kashef
    Kashef ; enregistrer.
 2. **Préparer la copie** : lire la copie nettoyée et la liste de ce qui a été retiré.
 3. Cocher « J'ai relu cette copie », puis **Envoyer à Kashef**.

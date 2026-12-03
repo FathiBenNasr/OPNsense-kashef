@@ -30,7 +30,7 @@ used end to end, removed and reinstalled on a real 26.7 firewall.
 
 **What it talks to** — the plugin is a client of a Kashef server: by default the public one
 (`https://kashef.convergent.tn`; a **free API key** is requested from the plugin page, confirmed by e-mail; reports are
-deleted after 7 days or on request), or a self-hosted Kashef server. The plugin is BSD-2-Clause; **the Kashef server
+deleted after 7 days or on request). The plugin is BSD-2-Clause; **the Kashef server
 is proprietary** (Convergent Cloud Computing). We believe this fits the precedents already in the collection that
 connect OPNsense to a proprietary service — `security/etpro-telemetry` (Proofpoint), `vendor/sunnyvalley`
 (Zenarmor), `security/q-feeds-connector` — with the difference that any OPNsense user gets the audit free of charge.

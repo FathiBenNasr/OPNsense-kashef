@@ -3,7 +3,7 @@
         <id>kashef.server</id>
         <label>Kashef server</label>
         <type>text</type>
-        <help>The Kashef server that analyses the copy (https only). A self-hosted Kashef server works the same way.</help>
+        <help>The Kashef server that analyses the copy (https only).</help>
     </field>
     <field>
         <id>kashef.apikey</id>

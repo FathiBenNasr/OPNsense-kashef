@@ -12,7 +12,7 @@ cp -R security/kashef /usr/plugins/security/
 cd /usr/plugins/security/kashef
 make package
 # sur le pare-feu
-pkg add os-kashef-0.4.5.pkg
+pkg add os-kashef-0.4.6.pkg
 ```
 
 Copier l'arbre par `git -c tar.umask=0022 archive` : un `git archive` simple pose les fichiers en 775, et le paquet
@@ -32,7 +32,7 @@ réglages restent dans `config.xml` sous `OPNsense/kashef` jusqu'à leur suppres
 | Option (`OPNsense/kashef`) | Défaut | Effet |
 |---|---|---|
 | `server` | `https://kashef.convergent.tn` | serveur Kashef ; `https://` obligatoire, sans chemin |
-| `apikey` | — | clé `rs_…` ; obtenue sur `/api-key` du serveur public, ou créée sur votre serveur (`admin.py token`) |
+| `apikey` | — | clé `rs_…` ; demandée depuis la page du greffon, ou sur https://kashef.convergent.tn/api-key |
 | `language` | `en` | langue du rapport : `en`, `fr`, `ar` |
 | `identity` | `1` | pseudonymise hôtes, domaine, utilisateurs, courriels, contacts, adresses MAC |
 | `descriptions` | `0` | pseudonymise aussi les descriptions des règles et objets |
@@ -71,7 +71,7 @@ aussitôt par « Supprimer le rapport ». Avis de confidentialité : https://kas
 | « the Kashef server must be an https:// address » | adresse en `http://` | utiliser `https://` |
 | « server answered 401 » | clé révoquée ou d'un autre serveur | demander une nouvelle clé |
 | « server answered 429 » | quota du jour atteint | réessayer le lendemain |
-| « server answered 413 » | copie trop grande (plus de 5 Mo) | retirer des données volumineuses (Zenarmor, journaux) ou utiliser votre serveur |
+| « server answered 413 » | copie trop grande (plus de 5 Mo) | retirer des données volumineuses (Zenarmor, journaux) |
 | « the prepared copy changed since it was reviewed » | la copie a été préparée à nouveau ou la configuration a changé | préparer, relire, renvoyer |
 | erreur de certificat | le pare-feu ne fait pas confiance au certificat du serveur | vérifier l'heure du pare-feu et la chaîne de certification du serveur |
 

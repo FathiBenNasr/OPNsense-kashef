@@ -13,7 +13,7 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 | | |
 |---|---|
-| Version | 0.4.5 |
+| Version | 0.4.6 |
 | Profile | plugin |
 | Parent software | OPNsense |
 | Licence | BSD-2-Clause |
@@ -32,7 +32,7 @@ A sample report is online: https://kashef.convergent.tn/sample
   accepts the copy with that fingerprint.
 - The audit report **comes back to the firewall** (English, French, German, Spanish, Italian or Arabic), as a download; score, grade, alerts.
 - **Immediate deletion** of the report on the Kashef server and on the firewall, in one click.
-- Works with the public server (free key, approved by hand) or with your own Kashef server.
+- Works with the Kashef public server (free key, requested from the plugin page and approved by hand).
 
 ## Requirements
 
@@ -40,7 +40,7 @@ A sample report is online: https://kashef.convergent.tn/sample
 |---|---|---|
 | OPNsense | 24.7 or newer | full run tried on 2 December 2026 on a test firewall (plugin 0.2.2) |
 | Python | 3, OPNsense's | standard library only |
-| Kashef API key | — | requested from the plugin page (confirmation link by e-mail, then approval), or https://kashef.convergent.tn/api-key, or a Kashef server of your own |
+| Kashef API key | — | requested from the plugin page (confirmation link by e-mail, then approval), or https://kashef.convergent.tn/api-key |
 
 ## Installation
 
@@ -61,7 +61,7 @@ Installed this way, the plugin does not show in **System › Firmware › Plugin
 Once installed, close root SSH access if it was opened only for this.
 
 **As a package** (tried on 3 December 2026 on OPNsense 26.7, FreeBSD 15.1): in an `opnsense/plugins` tree,
-`make package` in `security/kashef`, then `pkg add work/pkg/os-kashef-0.4.5.pkg` on the firewall. Installed this way,
+`make package` in `security/kashef`, then `pkg add work/pkg/os-kashef-0.4.6.pkg` on the firewall. Installed this way,
 the plugin shows in **System › Firmware › Plugins** and is removed with `pkg delete os-kashef`.
 
 Details and removal: [docs/ADMINISTRATION.en.md](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/ADMINISTRATION.en.md#installation).
@@ -81,7 +81,7 @@ Full reference: [docs/ADMINISTRATION.en.md](https://github.com/FathiBenNasr/OPNs
 ## Usage
 
 1. **Reporting > Kashef audit**: **Request a key** (confirmation link by e-mail, then approval by the operator; the
-   plugin fetches and stores the key itself), or paste an `rs_…` key from your own Kashef server; save.
+   plugin fetches and stores the key itself), or paste an `rs_…` key received from Kashef; save.
 2. **Prepare the copy**: read the sanitised copy and the list of what was removed.
 3. Tick "I have reviewed this copy", then **Send to Kashef**.
 4. Wait for "done", then **Download the report**.
