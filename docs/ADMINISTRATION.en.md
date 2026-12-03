@@ -12,7 +12,7 @@ cp -R security/kashef /usr/plugins/security/
 cd /usr/plugins/security/kashef
 make package
 # on the firewall
-pkg add os-kashef-0.4.3.pkg
+pkg add os-kashef-0.4.4.pkg
 ```
 
 Copy the tree with `git -c tar.umask=0022 archive`: a plain `git archive` writes the files as 775, and the package

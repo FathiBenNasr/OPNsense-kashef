@@ -24,6 +24,9 @@
   OpenVPN, et la clé du greffon. Communautés `public` / `private` conservées : ce sont des constats.
 - **Données personnelles** : noms d'utilisateurs, courriels, contacts, adresses MAC et noms d'hôtes pseudonymisés par
   défaut. Les adresses IP et les descriptions restent (descriptions pseudonymisables).
+- **Règles automatiques** (`/tmp/rules.debug`) : seuls le libellé pf, l'action, les interfaces, le sens, la
+  journalisation et la description sont joints — jamais une adresse, un port ou une table. Leurs descriptions suivent
+  le réglage de pseudonymisation des descriptions ; au plus 2 000 règles.
 - **Transport** : HTTPS avec vérification du certificat (contexte par défaut de Python), `https://` imposé ; rien
   d'autre ne sort (pas de télémétrie, pas de mise à jour automatique).
 - **XML** : refus des DTD et entités (attaques par expansion d'entités).

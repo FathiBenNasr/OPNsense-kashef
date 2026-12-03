@@ -4,6 +4,16 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.4.4] — 2026-12-03
+
+### Ajouté
+
+- **Règles automatiques d'OPNsense jointes à la copie** (section `kashef_auto_rules`, visible à la relecture) : refus par
+  défaut, anti-verrouillage, bogons, trafic du pare-feu lui-même… Absentes de `config.xml`, elles portent pourtant
+  l'essentiel des lignes `filterlog` (constat sur un OPNsense 26.7 réel). Seuls leur libellé pf, l'action, les
+  interfaces, le sens, la journalisation et la description sont lus dans `/tmp/rules.debug` ; aucune adresse, aucun
+  port, aucune table. Kashef 1.102.0 les rend à Raqib (contrat 0.3.38).
+
 ## [0.4.3] — 2026-12-03
 
 ### Corrigé

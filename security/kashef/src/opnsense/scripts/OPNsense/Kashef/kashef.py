@@ -30,7 +30,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.4.3"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.4.4"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
@@ -38,6 +38,9 @@ STATE = os.path.join(STATE_DIR, "state.json")
 REPORT = os.path.join(STATE_DIR, "report.pdf")
 KEYREQ = os.path.join(STATE_DIR, "keyreq.json")
 KEYPENDING = os.path.join(STATE_DIR, "apikey.pending")
+RULES_DEBUG = "/tmp/rules.debug"                # the ruleset OPNsense loaded into pf, automatic rules included
+AUTO_RULE_RE = re.compile(r'^(pass|block|match)\b(.*?)\blabel "([0-9a-f]{32})"[^#]*(?:#\s*(.*))?$')
+MAX_AUTO_RULES = 2000
 EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$")
 MAX_BYTES = 5 * 1024 * 1024
 PLACEHOLDER = "*removed-by-kashef-plugin*"
@@ -76,7 +79,29 @@ class Pseudonyms:
         return "02:" + ":".join(f"{b:02x}" for b in d[:5])          # locally administered, stable per value
 
 
-def sanitise(data, identity=True, descriptions=False):
+def auto_rules(text):
+    """The rules OPNsense generates itself (default deny, anti-lockout, bogons, firewall's own traffic…), read from
+    the pf ruleset: they are not in config.xml, yet filterlog names them by their label. Only the label, action,
+    interfaces, direction, log flag and the description comment are kept — no address, port or table."""
+    out = {}
+    for line in (text or "").splitlines():
+        m = AUTO_RULE_RE.match(line.strip())
+        if not m:
+            continue
+        action, middle, label, descr = m.group(1), m.group(2), m.group(3), (m.group(4) or "").strip()[:200]
+        itf = re.search(r"\bon\s+(?:!\s*)?(\{[^}]*\}|[A-Za-z0-9_.]+)", middle)
+        itfs = [i for i in re.split(r"[\s,{}]+", itf.group(1)) if i] if itf else []
+        direction = re.search(r"\b(in|out)\b", middle)
+        r = out.setdefault(label, {"label": label, "action": action, "descr": descr, "interfaces": [],
+                                   "direction": direction.group(1) if direction else "any", "log": False})
+        r["interfaces"] += [i for i in itfs if i not in r["interfaces"]]
+        r["log"] = r["log"] or bool(re.search(r"\blog\b", middle))
+        if len(out) >= MAX_AUTO_RULES:
+            break
+    return list(out.values())
+
+
+def sanitise(data, identity=True, descriptions=False, automatic=None):
     """-> (sanitised XML bytes, summary dict). Raises ValueError for something that is not an OPNsense config."""
     if len(data) > MAX_BYTES * 4:
         raise ValueError("configuration too large")
@@ -119,11 +144,18 @@ def sanitise(data, identity=True, descriptions=False):
             walk(el, here)
 
     walk(root, [_local(root.tag)])
+    if automatic:
+        holder = ET.SubElement(root, "kashef_auto_rules", {"source": "rules.debug"})
+        for r in automatic:
+            el = ET.SubElement(holder, "rule", {"label": r["label"], "action": r["action"], "direction": r["direction"],
+                                                "interface": ",".join(r["interfaces"]), "log": "1" if r["log"] else "0"})
+            el.text = pseud.of("note", r["descr"]) if descriptions and r["descr"] else r["descr"]
     out = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     if len(out) > MAX_BYTES:
         raise ValueError(f"sanitised configuration over {MAX_BYTES // (1024 * 1024)} MB")
     return out, {"removed": dict(sorted(removed.items())), "sha256": hashlib.sha256(out).hexdigest(),
-                 "size": len(out), "identity": identity, "descriptions": descriptions}
+                 "size": len(out), "identity": identity, "descriptions": descriptions,
+                 "automatic_rules": len(automatic or [])}
 
 
 # ------------------------------------------------------------------ settings and state
@@ -258,7 +290,13 @@ def keydone():
 def prepare():
     cfg = settings()
     with open(CONFIG, "rb") as fh:
-        out, summary = sanitise(fh.read(), cfg["identity"], cfg["descriptions"])
+        data = fh.read()
+    try:
+        with open(RULES_DEBUG, encoding="utf-8", errors="replace") as fh:
+            automatic = auto_rules(fh.read())
+    except OSError:
+        automatic = None                                 # no pf ruleset yet: the copy goes without automatic rules
+    out, summary = sanitise(data, cfg["identity"], cfg["descriptions"], automatic)
     _write(PENDING, out)
     summary["preview"] = out.decode("utf-8", "replace")
     return summary

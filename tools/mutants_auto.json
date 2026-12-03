@@ -1,0 +1,7 @@
+{
+  "uuid_mvc_admis": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "\\blabel \"([0-9a-f]{32})\"", "\\blabel \"([0-9a-f-]{32,36})\""],
+  "lignes_en_double": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "        r[\"interfaces\"] += [i for i in itfs if i not in r[\"interfaces\"]]\n", "        r[\"interfaces\"] = itfs\n"],
+  "descriptions_en_clair": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "el.text = pseud.of(\"note\", r[\"descr\"]) if descriptions and r[\"descr\"] else r[\"descr\"]", "el.text = r[\"descr\"]"],
+  "ligne_entiere_copiee": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "action, middle, label, descr = m.group(1), m.group(2), m.group(3), (m.group(4) or \"\").strip()[:200]", "action, middle, label, descr = m.group(1), m.group(2), m.group(3), line.strip()"],
+  "sans_borne": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "        if len(out) >= MAX_AUTO_RULES:\n            break\n", ""]
+}

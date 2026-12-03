@@ -12,7 +12,7 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 | | |
 |---|---|
-| Version | 0.4.3 |
+| Version | 0.4.4 |
 | Profile | plugin |
 | Parent software | OPNsense |
 | Licence | BSD-2-Clause |
@@ -22,6 +22,9 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 - A copy of the configuration **without any secret**: password hashes, pre-shared and private keys, API keys, OTP
   seeds, RADIUS, LDAP, SNMP and dynamic DNS secrets, and the plugin's own API key.
+- **Automatic rules joined** (`kashef_auto_rules` section, visible in the reviewed copy): default deny, anti-lockout,
+  bogons… read from `/tmp/rules.debug`, with only their pf label, action, interfaces, direction and description, so a
+  log collector (Raqib) can match their `filterlog` lines.
 - Optional **pseudonymisation**: host, domain and user names, e-mail, MAC addresses (and descriptions). Kashef's
   findings stay the same, checked on the test configuration.
 - **Nothing leaves without you**: the exact copy is shown with its SHA-256; sending needs your confirmation and only
@@ -57,7 +60,7 @@ Installed this way, the plugin does not show in **System › Firmware › Plugin
 Once installed, close root SSH access if it was opened only for this.
 
 **As a package** (tried on 3 December 2026 on OPNsense 26.7, FreeBSD 15.1): in an `opnsense/plugins` tree,
-`make package` in `security/kashef`, then `pkg add work/pkg/os-kashef-0.4.3.pkg` on the firewall. Installed this way,
+`make package` in `security/kashef`, then `pkg add work/pkg/os-kashef-0.4.4.pkg` on the firewall. Installed this way,
 the plugin shows in **System › Firmware › Plugins** and is removed with `pkg delete os-kashef`.
 
 Details and removal: [docs/ADMINISTRATION.en.md](docs/ADMINISTRATION.en.md#installation).

@@ -12,7 +12,7 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | | |
 |---|---|
-| Version | 0.4.3 |
+| Version | 0.4.4 |
 | Profil | greffon |
 | Logiciel parent | OPNsense |
 | Licence | BSD-2-Clause |
@@ -24,6 +24,9 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
   d'API, graines OTP, secrets RADIUS, LDAP, SNMP, DNS dynamique, et la clé d'API du greffon lui-même.
 - **Pseudonymisation** au choix : noms d'hôte, de domaine, d'utilisateurs, courriels, adresses MAC (et descriptions).
   Les constats de Kashef restent identiques, vérifié sur la configuration d'essai.
+- **Règles automatiques jointes** (section `kashef_auto_rules`, visible dans la copie relue) : refus par défaut,
+  anti-verrouillage, bogons… lues dans `/tmp/rules.debug`, avec leur seul libellé pf, action, interfaces, sens et
+  description. Un collecteur de journaux (Raqib) peut ainsi rattacher leurs lignes `filterlog`.
 - **Rien ne part sans vous** : la copie exacte s'affiche avec son SHA-256 ; l'envoi exige votre confirmation et
   n'accepte que la copie de cette empreinte.
 - Rapport d'audit **rapporté sur le pare-feu** (anglais, français, allemand, espagnol, italien ou arabe), téléchargeable ; note, lettre, alertes.
@@ -58,7 +61,7 @@ l'interface. Installé ainsi, le greffon n'apparaît pas dans **Système › Fir
 sur sa page. Une fois l'installation faite, refermer l'accès SSH root s'il n'était ouvert que pour elle.
 
 **Par paquet** (essayé le 3 décembre 2026 sur OPNsense 26.7, FreeBSD 15.1) : dans un arbre `opnsense/plugins`,
-`make package` dans `security/kashef`, puis `pkg add work/pkg/os-kashef-0.4.3.pkg` sur le pare-feu. Installé ainsi,
+`make package` dans `security/kashef`, puis `pkg add work/pkg/os-kashef-0.4.4.pkg` sur le pare-feu. Installé ainsi,
 le greffon apparaît dans **Système › Firmware › Extensions** et se retire par `pkg delete os-kashef`.
 
 Détail et désinstallation : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#installation).
