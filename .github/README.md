@@ -8,12 +8,12 @@
 > after you confirm, and brings the audit report back to the firewall. For OPNsense administrators who want an
 > independent review of their rules and hardening.
 
-No screenshot yet: it will be taken on a real OPNsense at the first trial (see [docs/captures](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/captures/README.md)).
+![Review of the sanitised copy before sending](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/captures/relecture.png)
 A sample report is online: https://kashef.convergent.tn/sample
 
 | | |
 |---|---|
-| Version | 0.4.6 |
+| Version | 0.4.7 |
 | Profile | plugin |
 | Parent software | OPNsense |
 | Licence | BSD-2-Clause |
@@ -61,7 +61,7 @@ Installed this way, the plugin does not show in **System › Firmware › Plugin
 Once installed, close root SSH access if it was opened only for this.
 
 **As a package** (tried on 3 December 2026 on OPNsense 26.7, FreeBSD 15.1): in an `opnsense/plugins` tree,
-`make package` in `security/kashef`, then `pkg add work/pkg/os-kashef-0.4.6.pkg` on the firewall. Installed this way,
+`make package` in `security/kashef`, then `pkg add work/pkg/os-kashef-0.4.7.pkg` on the firewall. Installed this way,
 the plugin shows in **System › Firmware › Plugins** and is removed with `pkg delete os-kashef`.
 
 Details and removal: [docs/ADMINISTRATION.en.md](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/ADMINISTRATION.en.md#installation).
@@ -91,7 +91,12 @@ Step-by-step guide: [docs/GUIDE.en.md](https://github.com/FathiBenNasr/OPNsense-
 
 ## Screenshots
 
-None yet: they will be generated on a real OPNsense. See [docs/captures/README.md](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/captures/README.md).
+Taken by the `tools/captures.py` bench on a real OPNsense 26.7, with fictitious data only (details in
+[docs/captures/README.md](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/captures/README.md)).
+
+| Free key request | Review of the copy | Report ready |
+|---|---|---|
+| ![Key request](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/captures/cle.png) | ![Review](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/captures/relecture.png) | ![Report ready](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/captures/rapport-pret.png) |
 
 ## Architecture
 

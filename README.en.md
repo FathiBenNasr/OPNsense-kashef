@@ -7,7 +7,7 @@
 > after you confirm, and brings the audit report back to the firewall. For OPNsense administrators who want an
 > independent review of their rules and hardening.
 
-No screenshot yet: it will be taken on a real OPNsense at the first trial (see [docs/captures](docs/captures/README.md)).
+![Review of the sanitised copy before sending](docs/captures/relecture.png)
 A sample report is online: https://kashef.convergent.tn/sample
 
 | | |
@@ -90,7 +90,12 @@ Step-by-step guide: [docs/GUIDE.en.md](docs/GUIDE.en.md).
 
 ## Screenshots
 
-None yet: they will be generated on a real OPNsense. See [docs/captures/README.md](docs/captures/README.md).
+Taken by the `tools/captures.py` bench on a real OPNsense 26.7, with fictitious data only (details in
+[docs/captures/README.md](docs/captures/README.md)).
+
+| Free key request | Review of the copy | Report ready |
+|---|---|---|
+| ![Key request](docs/captures/cle.png) | ![Review](docs/captures/relecture.png) | ![Report ready](docs/captures/rapport-pret.png) |
 
 ## Architecture
 

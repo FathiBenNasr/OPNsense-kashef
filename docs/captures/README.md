@@ -1,5 +1,19 @@
 # Captures — Kashef pour OPNsense
 
-Aucune capture pour l'instant. Le greffon n'a pas encore été installé sur un OPNsense réel ; les captures seront
-engendrées par le banc navigateur sur ce pare-feu d'essai (page **Rapports > Kashef audit** : réglages, copie relue,
-rapport prêt), puis déclarées dans `captures.toml`. À faire au premier essai.
+Engendrées par le banc navigateur `tools/captures.py` sur un OPNsense 26.7 réel où le greffon est installé, jamais
+prises à la main. **Données fictives seulement** : les réponses de l'API du greffon (`info`, `prepare`, `status`) sont
+remplacées dans le navigateur par la copie nettoyée de `tools/demo-config.xml` (configuration fictive des tests),
+calculée par la fonction `sanitise()` du greffon lui-même ; le nom du pare-feu devient `firewall.example.lan`.
+La configuration réelle n'atteint jamais le navigateur, et aucun envoi n'est possible depuis le banc.
+
+| Image | Ce qu'elle montre |
+|---|---|
+| `cle.png` | page **Rapports > Kashef audit** sans clé : réglages et demande de clé gratuite |
+| `relecture.png` | copie nettoyée prête à relire : SHA-256, éléments retirés ou remplacés, texte exact de la copie |
+| `rapport-pret.png` | analyse terminée, bouton de téléchargement du rapport, version du greffon |
+
+Refaire (compte de l'interface limité au privilège « Reporting: Kashef audit », mot de passe par l'environnement) :
+
+```sh
+OPN_URL=https://<pare-feu>:<port> COMPTE=<compte> MOTDEPASSE=… python3 tools/captures.py
+```

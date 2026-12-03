@@ -1,1 +1,13 @@
-# Manifeste des captures de Kashef pour OPNsense : vide tant que le greffon n'a pas été essayé sur un OPNsense réel.
+# Manifeste des captures de Kashef pour OPNsense, engendrées par tools/captures.py (données fictives).
+
+[[capture]]
+fichier = "cle.png"
+page = "/ui/kashef/ (sans clé)"
+
+[[capture]]
+fichier = "relecture.png"
+page = "/ui/kashef/ (Préparer la copie)"
+
+[[capture]]
+fichier = "rapport-pret.png"
+page = "/ui/kashef/ (analyse terminée)"

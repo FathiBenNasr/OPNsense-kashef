@@ -7,7 +7,7 @@
 > qu'après votre confirmation, puis rapporte le rapport d'audit sur le pare-feu. Pour les administrateurs OPNsense
 > qui veulent un avis indépendant sur leurs règles et leur durcissement.
 
-Pas encore de capture : elle sera prise sur un OPNsense réel au premier essai (voir [docs/captures](docs/captures/README.md)).
+![Relecture de la copie nettoyée avant envoi](docs/captures/relecture.png)
 Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | | |
@@ -92,8 +92,12 @@ Guide pas à pas : [docs/GUIDE.md](docs/GUIDE.md).
 
 ## Captures
 
-Aucune capture pour l'instant : elles seront engendrées sur un OPNsense réel. Voir
-[docs/captures/README.md](docs/captures/README.md).
+Prises par le banc `tools/captures.py` sur un OPNsense 26.7 réel, avec des données fictives seulement (détail dans
+[docs/captures/README.md](docs/captures/README.md)).
+
+| Demande de clé gratuite | Relecture de la copie | Rapport prêt |
+|---|---|---|
+| ![Demande de clé](docs/captures/cle.png) | ![Relecture](docs/captures/relecture.png) | ![Rapport prêt](docs/captures/rapport-pret.png) |
 
 ## Architecture
 

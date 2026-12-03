@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<opnsense>
+  <version>24.7</version>
+  <system>
+    <hostname>opn-demo</hostname>
+    <domain>example.com</domain>
+    <webgui><protocol>https</protocol><port>443</port></webgui>
+    <ssh><enabled>enabled</enabled><permitrootlogin>1</permitrootlogin><passwordauth>1</passwordauth></ssh>
+    <user><name>root</name><uid>0</uid><scope>system</scope><groupname>admins</groupname><password>$2y$10$fakefakefakefakefakefakefakefakefakefakefakefakefake</password></user>
+    <group><name>admins</name><gid>1999</gid><member>0</member><priv>page-all</priv></group>
+  </system>
+  <interfaces>
+    <wan><if>vtnet0</if><descr>WAN</descr><enable>1</enable><ipaddr>198.51.100.20</ipaddr><subnet>24</subnet><gateway>WAN_GW</gateway><blockpriv>1</blockpriv><blockbogons>1</blockbogons></wan>
+    <lan><if>vtnet1</if><descr>LAN</descr><enable>1</enable><ipaddr>10.30.0.1</ipaddr><subnet>24</subnet></lan>
+  </interfaces>
+  <gateways>
+    <gateway_item><interface>wan</interface><gateway>198.51.100.1</gateway><name>WAN_GW</name><defaultgw>1</defaultgw><ipprotocol>inet</ipprotocol></gateway_item>
+  </gateways>
+  <filter>
+    <rule><type>pass</type><interface>lan</interface><ipprotocol>inet</ipprotocol><source><network>lan</network></source><destination><any/></destination><descr>LAN out</descr></rule>
+    <rule><type>pass</type><interface>lan</interface><ipprotocol>inet</ipprotocol><protocol>tcp</protocol><source><address>10.30.0.50</address></source><destination><any/></destination><descr>PC out</descr></rule>
+    <rule><type>pass</type><interface>wan</interface><ipprotocol>inet</ipprotocol><protocol>tcp</protocol><source><any/></source><destination><address>10.30.0.10</address><port>443</port></destination><descr>NAT web</descr></rule>
+  </filter>
+  <nat>
+    <rule><protocol>tcp</protocol><interface>wan</interface><ipprotocol>inet</ipprotocol><target>10.30.0.10</target><local-port>443</local-port><source><any/></source><destination><network>wanip</network><port>443</port></destination><descr>Web server</descr></rule>
+  </nat>
+  <syslog></syslog>
+</opnsense>
