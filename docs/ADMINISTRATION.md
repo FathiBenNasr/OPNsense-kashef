@@ -15,6 +15,9 @@ make package
 pkg add os-kashef-0.4.3.pkg
 ```
 
+Copier l'arbre par `git -c tar.umask=0022 archive` : un `git archive` simple pose les fichiers en 775, et le paquet
+les installerait modifiables par le groupe `wheel`.
+
 Après installation, la page **Rapports > Kashef audit** apparaît. Donner le privilège « Reporting: Kashef audit »
 aux seuls administrateurs qui peuvent décider d'envoyer la configuration.
 
