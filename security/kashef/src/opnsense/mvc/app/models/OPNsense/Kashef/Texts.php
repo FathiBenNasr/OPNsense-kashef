@@ -367,12 +367,12 @@ class Texts
             'Quand un rapport est supprimé, le serveur Kashef garde sa note et la liste de ses constats (ni rapport ' .
                 'ni configuration) 90 jours après l\'analyse, pour que le rapport suivant montre ce qui s\'est ' .
                 'amélioré ou dégradé. Décoché : supprimer un rapport les efface aussi.',
-            'Wird ein Bericht gelöscht, behält der Kashef-Server seine Bewertung und die Liste seiner Befunde (kein ' .
-                'Bericht, keine Konfiguration) 90 Tage nach der Analyse, damit der nächste Bericht zeigt, was sich ' .
+            'Wird ein Bericht gelöscht, behält der Kashef-Server seine Bewertung und die Liste seiner ' .
+                'Befunde (kein Bericht, keine Konfiguration) 90 Tage nach der Analyse, damit der nächste Bericht zeigt, was sich ' .
                 'verbessert oder verschlechtert hat. Aus: Das Löschen eines Berichts entfernt sie ebenfalls.',
             'Cuando se elimina un informe, el servidor Kashef conserva su nota y la lista de sus hallazgos (sin ' .
-                'informe ni configuración) 90 días después del análisis, para que el siguiente informe muestre lo ' .
-                'que ha mejorado o empeorado. Desactivado: eliminar un informe también los borra.',
+                'informe ni configuración) 90 días después del análisis, para que el siguiente informe ' .
+                'muestre lo que ha mejorado o empeorado. Desactivado: eliminar un informe también los borra.',
             'Quando un report viene eliminato, il server Kashef conserva il suo punteggio e l\'elenco dei suoi ' .
                 'rilievi (nessun report, nessuna configurazione) 90 giorni dopo l\'analisi, perché il report ' .
                 'successivo mostri ciò che è migliorato o peggiorato. Disattivato: eliminare un report li cancella.'],
