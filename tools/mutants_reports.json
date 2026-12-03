@@ -1,0 +1,37 @@
+{
+  "supprime_tout": [
+    "security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py",
+    "    _save([a for a in analyses if a[\"id\"] != aid])",
+    "    _save([])"
+  ],
+  "id_non_valide": [
+    "security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py",
+    "    if not ID_RE.match(aid or \"\"):\n        raise ValueError(\"invalid analysis id\")\n",
+    ""
+  ],
+  "rapport_ecrase": [
+    "security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py",
+    "    return os.path.join(STATE_DIR, f\"report-{aid}.pdf\")",
+    "    return os.path.join(STATE_DIR, \"report.pdf\")"
+  ],
+  "pas_de_migration": [
+    "security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py",
+    "    if ID_RE.match(st.get(\"id\") or \"\"):",
+    "    if False:"
+  ],
+  "retelecharge": [
+    "security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py",
+    "        if st.get(\"status\") == \"failed\" or (st.get(\"status\") == \"done\" and os.path.exists(report_path(st[\"id\"]))):",
+    "        if st.get(\"status\") == \"failed\":"
+  ],
+  "sans_limite": [
+    "security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py",
+    "    if len(analyses) >= MAX_KEPT:",
+    "    if False:"
+  ],
+  "analyse_etrangere": [
+    "security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py",
+    "    if aid not in {a[\"id\"] for a in analyses}:",
+    "    if False:"
+  ]
+}

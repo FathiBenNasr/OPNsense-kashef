@@ -18,6 +18,12 @@ WWW: https://kashef.convergent.tn
 Plugin Changelog
 ================
 
+0.5.0
+
+* Reports listed one per line (date, id, colour-coded status, score), each
+  downloaded and deleted on its own; a new report no longer replaces the
+  previous one
+
 0.4.7
 
 * Fix: punctuation of the version line in each language

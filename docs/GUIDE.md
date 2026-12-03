@@ -18,9 +18,15 @@ demande approuvée, il montre la clé, une seule fois.
    copie complète.
 2. Lire la copie. Si quelque chose ne doit pas partir, ne pas envoyer.
 3. Cocher « J'ai relu cette copie », puis **Envoyer à Kashef**.
-4. L'état passe de `queued` à `done` en général en moins d'une minute ; note et lettre s'affichent.
-5. **Télécharger le rapport**, l'ouvrir dans le navigateur.
+4. Le rapport apparaît dans la liste **Rapports** : date d'envoi, identifiant, état en couleur (`en attente` gris,
+   `en cours` bleu, `terminé` vert, `échec` rouge), puis note et lettre ; en général en moins d'une minute.
+5. **Télécharger le rapport** sur sa ligne, l'ouvrir dans le navigateur.
+
+Chaque envoi donne un nouveau rapport, sans effacer les précédents (20 au plus). Tant que le rapport précédent est
+encore sur le serveur Kashef, le nouveau commence par l'**évolution depuis l'analyse précédente** : note en hausse
+ou en baisse, constats corrigés, constats apparus.
 
 ## Supprimer
 
-**Supprimer le rapport** efface l'analyse sur le serveur Kashef et les fichiers locaux.
+**Supprimer le rapport**, sur la ligne du rapport choisi (l'identifiant est rappelé avant confirmation), efface cette
+analyse sur le serveur Kashef et son PDF sur le pare-feu ; les autres rapports restent.

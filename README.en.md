@@ -12,7 +12,7 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 | | |
 |---|---|
-| Version | 0.4.7 |
+| Version | 0.5.0 |
 | Profile | plugin |
 | Parent software | OPNsense |
 | Licence | BSD-2-Clause |
@@ -60,7 +60,7 @@ Installed this way, the plugin does not show in **System › Firmware › Plugin
 Once installed, close root SSH access if it was opened only for this.
 
 **As a package** (tried on 3 December 2026 on OPNsense 26.7, FreeBSD 15.1): in an `opnsense/plugins` tree,
-`make package` in `security/kashef`, then `pkg add work/pkg/os-kashef-0.4.7.pkg` on the firewall. Installed this way,
+`make package` in `security/kashef`, then `pkg add work/pkg/os-kashef-0.5.0.pkg` on the firewall. Installed this way,
 the plugin shows in **System › Firmware › Plugins** and is removed with `pkg delete os-kashef`.
 
 Details and removal: [docs/ADMINISTRATION.en.md](docs/ADMINISTRATION.en.md#installation).
@@ -83,8 +83,9 @@ Full reference: [docs/ADMINISTRATION.en.md](docs/ADMINISTRATION.en.md#configurat
    plugin fetches and stores the key itself), or paste an `rs_…` key received from Kashef; save.
 2. **Prepare the copy**: read the sanitised copy and the list of what was removed.
 3. Tick "I have reviewed this copy", then **Send to Kashef**.
-4. Wait for "done", then **Download the report**.
-5. **Delete the report** when you no longer need it (the public server deletes it after 7 days otherwise).
+4. The report joins the **Reports** list (colour-coded status); **Download the report** on its line.
+5. **Delete the report** on the chosen line when you no longer need it (the public server deletes it after 7 days
+   otherwise). The other reports stay; kept, the previous one feeds the changes shown in the next one.
 
 Step-by-step guide: [docs/GUIDE.en.md](docs/GUIDE.en.md).
 
@@ -93,9 +94,9 @@ Step-by-step guide: [docs/GUIDE.en.md](docs/GUIDE.en.md).
 Taken by the `tools/captures.py` bench on a real OPNsense 26.7, with fictitious data only (details in
 [docs/captures/README.md](docs/captures/README.md)).
 
-| Free key request | Review of the copy | Report ready |
+| Free key request | Review of the copy | Reports list |
 |---|---|---|
-| ![Key request](docs/captures/cle.png) | ![Review](docs/captures/relecture.png) | ![Report ready](docs/captures/rapport-pret.png) |
+| ![Key request](docs/captures/cle.png) | ![Review](docs/captures/relecture.png) | ![Reports](docs/captures/rapports.png) |
 
 ## Architecture
 

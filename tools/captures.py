@@ -60,8 +60,13 @@ def fake_answers():
         "info_key": {"plugin_version": k.VERSION, "email": "admin@example.org", "hostname": "opn-demo",
                      "has_key": True},
         "prepare": summary,
-        "status_none": {"status": "none"},
-        "status_done": {"status": "done", "id": "an_" + hashlib.sha256(out).hexdigest()[:24]},
+        "status_none": {"status": "none", "analyses": []},
+        "status_done": {"status": "running", "analyses": [
+            {"id": "an_" + hashlib.sha256(out).hexdigest()[:24], "sent": 1796336000, "status": "running"},
+            {"id": "an_" + hashlib.sha256(out + b"1").hexdigest()[:24], "sent": 1796250000, "status": "done",
+             "score": 78, "grade": "B", "alerts": [], "report": True},
+            {"id": "an_" + hashlib.sha256(out + b"2").hexdigest()[:24], "sent": 1795640000, "status": "done",
+             "score": 64, "grade": "C", "alerts": ["p1"], "report": True}]},
     }
 
 
@@ -108,9 +113,11 @@ def main():
         shot("relecture.png")
 
         state["status"] = "status_done"
+        page.route("**/api/kashef/service/status*", answer("status_done"))
         page.goto(base + "/ui/kashef/")
-        page.wait_for_selector("#kashef_status a.btn")
-        shot("rapport-pret.png")
+        page.wait_for_selector("#kashef_reports tbody tr")
+        page.locator("#kashef_reports").scroll_into_view_if_needed()
+        shot("rapports.png")
         b.close()
 
 

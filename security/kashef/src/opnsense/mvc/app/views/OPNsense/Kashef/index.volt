@@ -1,6 +1,6 @@
 {#
  # Copyright (C) 2026 Convergent Cloud Computing — BSD 2-Clause (see the plugin's PHP files)
- # Texts come from OPNsense\Kashef\Texts (English, French, German), chosen from the GUI language.
+ # Texts come from OPNsense\Kashef\Texts (English, French, German, Spanish, Italian), chosen from the GUI language.
  #}
 <script>
     $(document).ready(function () {
@@ -74,31 +74,51 @@
 
         // ---- prepare, review, send, follow
         var sha = null;
+        // one line per analysis sent: its own colour-coded status, download and delete buttons
+        var LABEL = {"queued": "label-default", "running": "label-info", "done": "label-success", "failed": "label-danger"};
+        function showError(data) {
+            $("#kashef_status").empty().append($("<div class='alert alert-danger'>").text(errText(data)));
+        }
         function showStatus(data) {
-            var box = $("#kashef_status").empty();
-            if (data.error) {
-                box.append($("<div class='alert alert-danger'>").text(errText(data)));
-                return;
-            }
-            if (!data.status || data.status === "none") { return; }
-            box.append($("<p>").text(K.analysis + " " + (data.id || "") + ": " + data.status));
-            if (data.status === "done") {
-                if (data.score !== undefined && data.score !== null) {
-                    box.append($("<p>").text(K.score + ": " + data.score + "/100 (" + data.grade + ")"
-                        + ((data.alerts || []).length ? " — " + K.urgent : "")));
+            if (data.error) { showError(data); return; }
+            $("#kashef_status").empty();
+            var rows = $("#kashef_reports tbody").empty(), pending = false;
+            $.each(data.analyses || [], function (i, a) {
+                var sent = a.sent ? new Date(a.sent * 1000).toLocaleString() : "";
+                var st = $("<span class='label'>").addClass(LABEL[a.status] || "label-warning")
+                    .text(K["an_" + a.status] || a.status);
+                var score = (a.score !== undefined && a.score !== null)
+                    ? a.score + "/100 (" + a.grade + ")" + ((a.alerts || []).length ? " — " + K.urgent : "") : "";
+                var acts = $("<td>");
+                if (a.report) {
+                    acts.append($("<a class='btn btn-xs btn-primary'>")
+                        .attr("href", "/api/kashef/service/report?id=" + encodeURIComponent(a.id)).text(K.download), " ");
                 }
-                box.append($("<a class='btn btn-primary'>").attr("href", "/api/kashef/service/report").text(K.download));
-            } else if (data.status === "queued" || data.status === "running") {
-                setTimeout(poll, 5000);
-            }
+                acts.append($("<button type='button' class='btn btn-xs btn-default kashef-del'>")
+                    .attr("data-id", a.id).text(K.delete));
+                rows.append($("<tr>").append($("<td>").text(sent), $("<td>").append($("<code>").text(a.id)),
+                    $("<td>").append(st), $("<td>").text(score), acts));
+                if (a.status === "queued" || a.status === "running") { pending = true; }
+            });
+            $("#kashef_reports").toggle((data.analyses || []).length > 0);
+            $("#kashef_none").toggle((data.analyses || []).length === 0);
+            if (pending) { setTimeout(poll, 5000); }
         }
         function poll() { ajaxGet("/api/kashef/service/status", {}, showStatus); }
+        $("#kashef_reports").on("click", ".kashef-del", function () {
+            var id = $(this).attr("data-id");
+            if (!window.confirm(K.delete_confirm.replace("{id}", id))) { return; }
+            ajaxCall("/api/kashef/service/delete", {"id": id}, function (data) {
+                if (data.error) { showError(data); return; }
+                poll();
+            });
+        });
 
         $("#prepareAct").click(function () {
             $("#prepare_progress").addClass("fa fa-spinner fa-pulse");
             ajaxCall("/api/kashef/service/prepare", {}, function (data) {
                 $("#prepare_progress").removeClass("fa fa-spinner fa-pulse");
-                if (data.error) { showStatus(data); return; }
+                if (data.error) { showError(data); return; }
                 sha = data.sha256;
                 $("#kashef_sha").text(data.sha256);
                 $("#kashef_size").text(data.size);
@@ -116,13 +136,8 @@
             ajaxCall("/api/kashef/service/send", {"sha256": sha, "reviewed": "1"}, function (data) {
                 $("#send_progress").removeClass("fa fa-spinner fa-pulse");
                 $("#kashef_review").hide();
-                showStatus(data);
-                if (!data.error) { setTimeout(poll, 3000); }
-            });
-        });
-        $("#deleteAct").click(function () {
-            ajaxCall("/api/kashef/service/delete", {}, function (data) {
-                $("#kashef_status").empty().append($("<p>").text(K.deleted));
+                if (data.error) { showError(data); return; }
+                poll();
             });
         });
         keyInfo();
@@ -162,7 +177,6 @@
 <div class="content-box" style="padding: 1em;">
     <p>{{ k['intro'] }}</p>
     <button class="btn btn-default" id="prepareAct" type="button">{{ k['prepare'] }} <i id="prepare_progress"></i></button>
-    <button class="btn btn-default" id="deleteAct" type="button">{{ k['delete'] }}</button>
 
     <div id="kashef_review" style="display:none; margin-top:1em;">
         <p>{{ k['sha'] }}: <code id="kashef_sha"></code> — <span id="kashef_size"></span> {{ k['bytes'] }}</p>
@@ -173,5 +187,15 @@
         <button class="btn btn-primary" id="sendAct" type="button" disabled>{{ k['send'] }} <i id="send_progress"></i></button>
     </div>
     <div id="kashef_status" style="margin-top:1em;"></div>
+</div>
+
+<div class="content-box" style="padding: 1em;">
+    <h3>{{ k['reports'] }}</h3>
+    <p id="kashef_none" class="text-muted">{{ k['no_reports'] }}</p>
+    <table id="kashef_reports" class="table table-condensed table-striped" style="display:none">
+        <thead><tr><th>{{ k['col_sent'] }}</th><th>{{ k['analysis'] }}</th><th>{{ k['col_status'] }}</th>
+            <th>{{ k['score'] }}</th><th></th></tr></thead>
+        <tbody></tbody>
+    </table>
 </div>
 <p class="text-muted" style="margin-top:.5em; font-size:12px">{{ k['version'] }} os-kashef {{ kversion }}</p>

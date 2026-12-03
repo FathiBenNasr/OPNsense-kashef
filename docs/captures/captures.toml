@@ -9,5 +9,5 @@ fichier = "relecture.png"
 page = "/ui/kashef/ (Préparer la copie)"
 
 [[capture]]
-fichier = "rapport-pret.png"
-page = "/ui/kashef/ (analyse terminée)"
+fichier = "rapports.png"
+page = "/ui/kashef/ (liste des rapports)"

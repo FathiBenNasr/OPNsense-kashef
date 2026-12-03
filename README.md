@@ -12,7 +12,7 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | | |
 |---|---|
-| Version | 0.4.7 |
+| Version | 0.5.0 |
 | Profil | greffon |
 | Logiciel parent | OPNsense |
 | Licence | BSD-2-Clause |
@@ -61,7 +61,7 @@ l'interface. Installé ainsi, le greffon n'apparaît pas dans **Système › Fir
 sur sa page. Une fois l'installation faite, refermer l'accès SSH root s'il n'était ouvert que pour elle.
 
 **Par paquet** (essayé le 3 décembre 2026 sur OPNsense 26.7, FreeBSD 15.1) : dans un arbre `opnsense/plugins`,
-`make package` dans `security/kashef`, puis `pkg add work/pkg/os-kashef-0.4.7.pkg` sur le pare-feu. Installé ainsi,
+`make package` dans `security/kashef`, puis `pkg add work/pkg/os-kashef-0.5.0.pkg` sur le pare-feu. Installé ainsi,
 le greffon apparaît dans **Système › Firmware › Extensions** et se retire par `pkg delete os-kashef`.
 
 Détail et désinstallation : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#installation).
@@ -85,8 +85,9 @@ Référence complète : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#configur
    Kashef ; enregistrer.
 2. **Préparer la copie** : lire la copie nettoyée et la liste de ce qui a été retiré.
 3. Cocher « J'ai relu cette copie », puis **Envoyer à Kashef**.
-4. Attendre « done », puis **Télécharger le rapport**.
-5. **Supprimer le rapport** quand vous n'en avez plus besoin (sinon le serveur public l'efface après 7 jours).
+4. Le rapport s'ajoute à la liste **Rapports** (état en couleur) ; **Télécharger le rapport** sur sa ligne.
+5. **Supprimer le rapport** sur la ligne choisie quand vous n'en avez plus besoin (sinon le serveur public l'efface
+   après 7 jours). Les autres rapports restent ; gardé, le précédent sert à l'évolution affichée dans le suivant.
 
 Guide pas à pas : [docs/GUIDE.md](docs/GUIDE.md).
 
@@ -95,9 +96,9 @@ Guide pas à pas : [docs/GUIDE.md](docs/GUIDE.md).
 Prises par le banc `tools/captures.py` sur un OPNsense 26.7 réel, avec des données fictives seulement (détail dans
 [docs/captures/README.md](docs/captures/README.md)).
 
-| Demande de clé gratuite | Relecture de la copie | Rapport prêt |
+| Demande de clé gratuite | Relecture de la copie | Liste des rapports |
 |---|---|---|
-| ![Demande de clé](docs/captures/cle.png) | ![Relecture](docs/captures/relecture.png) | ![Rapport prêt](docs/captures/rapport-pret.png) |
+| ![Demande de clé](docs/captures/cle.png) | ![Relecture](docs/captures/relecture.png) | ![Rapports](docs/captures/rapports.png) |
 
 ## Architecture
 

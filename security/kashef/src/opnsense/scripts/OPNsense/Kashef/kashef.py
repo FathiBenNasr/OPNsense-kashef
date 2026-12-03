@@ -4,8 +4,8 @@ server once the administrator has reviewed it, follow the analysis, fetch the re
 
     kashef.py prepare            sanitised copy of /conf/config.xml -> /var/db/kashef/pending.xml, JSON summary
     kashef.py send <sha256>      sends pending.xml, only if its SHA-256 is the one the administrator reviewed
-    kashef.py status             follows the analysis; fetches the HTML report when it is ready
-    kashef.py delete             deletes the analysis on the server and every local file
+    kashef.py status             lists the analyses sent; fetches each PDF report when it is ready
+    kashef.py delete <id>        deletes one analysis on the server and its report on the firewall
     kashef.py info               administrator e-mail and host name (to prefill the key request), request state
     kashef.py keyrequest E N O   asks the Kashef server for a community key (base64url e-mail, name, organisation)
     kashef.py keystatus          follows the key request; once approved, the key is kept in apikey.pending (0600)
@@ -30,12 +30,11 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.4.7"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.5.0"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
 STATE = os.path.join(STATE_DIR, "state.json")
-REPORT = os.path.join(STATE_DIR, "report.pdf")
 KEYREQ = os.path.join(STATE_DIR, "keyreq.json")
 KEYPENDING = os.path.join(STATE_DIR, "apikey.pending")
 RULES_DEBUG = "/tmp/rules.debug"                # the ruleset OPNsense loaded into pf, automatic rules included
@@ -307,8 +306,39 @@ def prepare():
     return summary
 
 
+ID_RE = re.compile(r"^an_[0-9a-f]{24}$")
+MAX_KEPT = 20                                   # analyses listed on the page; delete old ones to send more
+
+
+def report_path(aid):
+    """The PDF of one analysis on the firewall (one file per analysis: a new one never replaces an older one)."""
+    if not ID_RE.match(aid or ""):
+        raise ValueError("invalid analysis id")
+    return os.path.join(STATE_DIR, f"report-{aid}.pdf")
+
+
+def _analyses():
+    """Analyses sent from this firewall, newest first. Migrates the single-analysis state of 0.4.x."""
+    st = _state()
+    if "analyses" in st:
+        return [a for a in st["analyses"] if ID_RE.match(a.get("id") or "")]
+    if ID_RE.match(st.get("id") or ""):
+        old = os.path.join(STATE_DIR, "report.pdf")
+        if os.path.exists(old):
+            os.replace(old, report_path(st["id"]))
+        return [st]
+    return []
+
+
+def _save(analyses):
+    _write(STATE, json.dumps({"analyses": analyses}))
+
+
 def send(reviewed_sha):
     cfg = settings()
+    analyses = _analyses()
+    if len(analyses) >= MAX_KEPT:
+        raise ValueError(f"{MAX_KEPT} reports are kept already: delete older ones first")
     with open(PENDING, "rb") as fh:
         data = fh.read()
     if not re.match(r"^[0-9a-f]{64}$", reviewed_sha or "") or not hmac.compare_digest(hashlib.sha256(data).hexdigest(), reviewed_sha):
@@ -319,50 +349,58 @@ def send(reviewed_sha):
     parts += (f"--{boundary}\r\nContent-Disposition: form-data; name=\"config\"; filename=\"config.xml\"\r\n"
               "Content-Type: application/xml\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
     res = _request(cfg, "POST", "/api/v1/analyses", parts, {"Content-Type": f"multipart/form-data; boundary={boundary}"})
-    st = {"id": res.get("id"), "sent": time.time(), "sha256": reviewed_sha, "status": res.get("status", "queued")}
-    _write(STATE, json.dumps(st))
+    if not ID_RE.match(res.get("id") or ""):
+        raise ValueError("the server did not return an analysis id")
+    st = {"id": res["id"], "sent": time.time(), "sha256": reviewed_sha, "status": res.get("status", "queued")}
+    _save([st] + analyses)
     os.remove(PENDING)                                   # the copy was sent: nothing sanitised lingers on disk
     return st
 
 
 def status():
-    cfg, st = settings(), _state()
-    if not st.get("id"):
-        return {"status": "none"}
-    if st.get("status") == "done" and os.path.exists(REPORT):
-        return st
-    res = _request(cfg, "GET", f"/api/v1/analyses/{st['id']}")
-    st["status"] = res.get("status", "unknown")
-    if st["status"] == "done":
-        pdf = next((f for f in res.get("files", []) if f.get("kind") == "pdf"), None)   # community keys: PDF only
-        if pdf and re.match(r"^/api/v1/analyses/an_[0-9a-f]{24}/files/[A-Za-z0-9._-]+$", pdf.get("url", "")):
-            body = _request(cfg, "GET", pdf["url"], raw=True)
-            if not body.startswith(b"%PDF-"):
-                raise ValueError("the server did not return a PDF report")
-            _write(REPORT, body)
+    """Every analysis sent from here, newest first. Those still queued or running are asked to the server, and the
+    PDF of a finished one is fetched once (report-<id>.pdf)."""
+    cfg, analyses = settings(), _analyses()
+    for st in analyses:
+        if st.get("status") == "failed" or (st.get("status") == "done" and os.path.exists(report_path(st["id"]))):
+            continue
+        res = _request(cfg, "GET", f"/api/v1/analyses/{st['id']}")
+        st["status"] = res.get("status", "unknown")
+        if st["status"] == "done":
+            pdf = next((f for f in res.get("files", []) if f.get("kind") == "pdf"), None)   # community keys: PDF only
+            if pdf and re.match(r"^/api/v1/analyses/an_[0-9a-f]{24}/files/[A-Za-z0-9._-]+$", pdf.get("url", "")):
+                body = _request(cfg, "GET", pdf["url"], raw=True)
+                if not body.startswith(b"%PDF-"):
+                    raise ValueError("the server did not return a PDF report")
+                _write(report_path(st["id"]), body)
             st["score"] = (res.get("score") or {}).get("overall")
             st["grade"] = (res.get("score") or {}).get("grade")
             st["alerts"] = (res.get("score") or {}).get("alerts", [])
-    elif st["status"] == "failed":
-        st["error"] = res.get("error")
-    _write(STATE, json.dumps(st))
-    return st
+        elif st["status"] == "failed":
+            st["error"] = res.get("error")
+    if analyses:
+        _save(analyses)
+    out = [dict(st, report=os.path.exists(report_path(st["id"]))) for st in analyses]
+    return {"analyses": out, "status": out[0]["status"] if out else "none"}
 
 
-def delete():
-    cfg, st = settings(), _state()
-    if st.get("id"):
-        try:
-            _request(cfg, "DELETE", f"/api/v1/analyses/{st['id']}")
-        except urllib.error.HTTPError as e:
-            if e.code != 404:
-                raise
-    for p in (STATE, REPORT, PENDING):
-        try:
-            os.remove(p)
-        except FileNotFoundError:
-            pass
-    return {"status": "deleted"}
+def delete(aid):
+    """Deletes ONE analysis: on the Kashef server, its PDF on the firewall, and its line on the page."""
+    path = report_path(aid)                              # validates the id
+    cfg, analyses = settings(), _analyses()
+    if aid not in {a["id"] for a in analyses}:
+        raise ValueError("unknown analysis")
+    try:
+        _request(cfg, "DELETE", f"/api/v1/analyses/{aid}")
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+    try:
+        os.remove(path)
+    except FileNotFoundError:
+        pass
+    _save([a for a in analyses if a["id"] != aid])
+    return {"status": "deleted", "id": aid}
 
 
 def main(argv):
@@ -373,8 +411,8 @@ def main(argv):
             out = send(argv[1])
         elif argv[:1] == ["status"]:
             out = status()
-        elif argv[:1] == ["delete"]:
-            out = delete()
+        elif argv[:1] == ["delete"] and len(argv) == 2:
+            out = delete(argv[1])
         elif argv[:1] == ["info"]:
             out = info()
         elif argv[:1] == ["keyrequest"] and len(argv) == 4:
@@ -384,7 +422,7 @@ def main(argv):
         elif argv[:1] == ["keydone"]:
             out = keydone()
         else:
-            out = {"error": "usage: kashef.py prepare | send <sha256> | status | delete | info | keyrequest E N O | "
+            out = {"error": "usage: kashef.py prepare | send <sha256> | status | delete <id> | info | keyrequest E N O | "
                             "keystatus | keydone"}
     except urllib.error.HTTPError as e:
         detail = e.read(2000).decode("utf-8", "replace")

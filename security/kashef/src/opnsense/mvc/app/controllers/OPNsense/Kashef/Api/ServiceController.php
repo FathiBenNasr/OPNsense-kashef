@@ -72,12 +72,19 @@ class ServiceController extends ApiControllerBase
         return $this->run('status');
     }
 
+    /**
+     * Deletes one analysis (server copy, PDF on the firewall, line on the page), named by its id.
+     */
     public function deleteAction()
     {
         if (!$this->request->isPost()) {
             return ['error' => 'POST required'];
         }
-        return $this->run('delete');
+        $id = (string)$this->request->getPost('id');
+        if (!preg_match('/^an_[0-9a-f]{24}$/', $id)) {
+            return ['error' => 'invalid analysis id'];
+        }
+        return $this->run('delete', [$id]);
     }
 
     public function infoAction()
@@ -132,14 +139,21 @@ class ServiceController extends ApiControllerBase
         return $res;
     }
 
+    /**
+     * The PDF report of one analysis, named by its id (?id=an_…).
+     */
     public function reportAction()
     {
-        $file = '/var/db/kashef/report.pdf';
+        $id = (string)$this->request->get('id');
+        if (!preg_match('/^an_[0-9a-f]{24}$/', $id)) {
+            return ['error' => 'invalid analysis id'];
+        }
+        $file = '/var/db/kashef/report-' . $id . '.pdf';
         if (!is_file($file)) {
             return ['error' => 'no report yet'];
         }
         $this->response->setRawHeader('Content-Type: application/pdf');
-        $this->response->setRawHeader('Content-Disposition: attachment; filename="kashef-report.pdf"');
+        $this->response->setRawHeader('Content-Disposition: attachment; filename="kashef-report-' . $id . '.pdf"');
         $this->response->setRawHeader('Content-Security-Policy: sandbox');
         $this->response->setRawHeader('X-Content-Type-Options: nosniff');
         $this->response->setContent(file_get_contents($file));

@@ -4,6 +4,18 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.5.0] — 2026-12-03
+
+### Modifié
+
+- **Plusieurs rapports, chacun le sien** (défaut signalé par le propriétaire) : un nouvel envoi écrasait le rapport
+  précédent sur le pare-feu, perdait la trace de l'analyse précédente sur le serveur, et le bouton « Supprimer » ne
+  disait pas ce qu'il supprimait. La page liste désormais les rapports (20 au plus), du plus récent au plus ancien :
+  date d'envoi, identifiant, **état en couleur** (en attente gris, en cours bleu, terminé vert, échec rouge), note ; avec
+  sur chaque ligne **Télécharger** et **Supprimer** (identifiant rappelé avant confirmation). Un PDF par analyse
+  (`report-<id>.pdf`), l'état de 0.4.x est repris tel quel.
+- Garder le rapport précédent permet à Kashef 1.103 d'ouvrir le suivant sur l'évolution (corrigés, apparus, note).
+
 ## [0.4.7] — 2026-12-03
 
 ### Corrigé

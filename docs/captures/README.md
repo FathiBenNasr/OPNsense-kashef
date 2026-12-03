@@ -10,7 +10,7 @@ La configuration réelle n'atteint jamais le navigateur, et aucun envoi n'est po
 |---|---|
 | `cle.png` | page **Rapports > Kashef audit** sans clé : réglages et demande de clé gratuite |
 | `relecture.png` | copie nettoyée prête à relire : SHA-256, éléments retirés ou remplacés, texte exact de la copie |
-| `rapport-pret.png` | analyse terminée, bouton de téléchargement du rapport, version du greffon |
+| `rapports.png` | liste des rapports : date d'envoi, identifiant, état en couleur, note, téléchargement et suppression par ligne |
 
 Refaire (compte de l'interface limité au privilège « Reporting: Kashef audit », mot de passe par l'environnement) :
 

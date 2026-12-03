@@ -16,9 +16,15 @@ approved it shows the key, once.
 1. **Prepare the copy**. The page shows the SHA-256, the list of what was removed or replaced, and the full copy.
 2. Read the copy. If something must not leave, do not send.
 3. Tick "I have reviewed this copy", then **Send to Kashef**.
-4. The status goes from `queued` to `done`, usually within a minute; score and grade appear.
-5. **Download the report**, open it in the browser.
+4. The report appears in the **Reports** list: date sent, id, colour-coded status (`queued` grey, `running` blue,
+   `done` green, `failed` red), then score and grade; usually within a minute.
+5. **Download the report** on its line, open it in the browser.
+
+Each sending gives a new report, without erasing the earlier ones (20 at most). While the previous report is still
+on the Kashef server, the new one starts with the **changes since the previous analysis**: score up or down, findings
+fixed, findings that appeared.
 
 ## Delete
 
-**Delete the report** erases the analysis on the Kashef server and the local files.
+**Delete the report**, on the line of the chosen report (its id is shown before confirming), erases that analysis on
+the Kashef server and its PDF on the firewall; the other reports stay.

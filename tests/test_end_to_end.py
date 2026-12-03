@@ -16,7 +16,7 @@ SCRIPT = os.path.join(os.path.dirname(HERE), "security", "kashef", "src", "opnse
 
 @unittest.skipUnless(SRC and os.path.isdir(os.path.join(SRC or "", "app")), "KASHEF_SRC not set")
 class EndToEnd(unittest.TestCase):
-    def test_prepare_send_status_delete(self):
+    def test_two_reports_listed_and_deleted_one_by_one(self):
         d = tempfile.mkdtemp()
         subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", f"{d}/key.pem", "-out",
                         f"{d}/cert.pem", "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"],
@@ -34,7 +34,7 @@ class EndToEnd(unittest.TestCase):
         k = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(k)
         k.STATE_DIR = f"{d}/state"
-        k.PENDING, k.STATE, k.REPORT = (os.path.join(k.STATE_DIR, n) for n in ("pending.xml", "state.json", "report.pdf"))
+        k.PENDING, k.STATE = (os.path.join(k.STATE_DIR, n) for n in ("pending.xml", "state.json"))
         with open(os.path.join(SRC, "tests", "fixtures", "opn_small.xml"), encoding="utf-8") as fh:
             conf = fh.read().replace("</opnsense>", f"<OPNsense><kashef><server>https://localhost:{srv.server_port}</server>"
                                                     f"<apikey>{key}</apikey><language>fr</language><identity>1</identity>"
@@ -47,17 +47,27 @@ class EndToEnd(unittest.TestCase):
             self.assertNotIn(key, p["preview"])                       # the plugin's own key never leaves
             with self.assertRaises(ValueError):
                 k.send("0" * 64)
-            st = k.send(p["sha256"])
+            first = k.send(p["sha256"])
             self.assertFalse(os.path.exists(k.PENDING))
+            second = k.send(k.prepare()["sha256"])                   # a second report, the first one kept
+            self.assertNotEqual(first["id"], second["id"])
             for _ in range(120):
                 st = k.status()
-                if st["status"] in ("done", "failed"):
+                if all(a["status"] in ("done", "failed") for a in st["analyses"]):
                     break
                 time.sleep(1)
-            self.assertEqual(st["status"], "done", st)
-            self.assertGreater(os.path.getsize(k.REPORT), 1000)
-            k.delete()
-            self.assertEqual(os.listdir(k.STATE_DIR), [])
+            self.assertEqual([second["id"], first["id"]], [a["id"] for a in st["analyses"]])   # newest first
+            self.assertEqual(["done", "done"], [a["status"] for a in st["analyses"]], st)
+            pdf = all(a["report"] for a in st["analyses"])          # False where the server cannot print PDFs
+            for a in (first, second) if pdf else ():
+                self.assertGreater(os.path.getsize(k.report_path(a["id"])), 1000)
+            k.delete(first["id"])                                    # only that one goes
+            self.assertEqual([second["id"]], [a["id"] for a in k.status()["analyses"]])
+            self.assertFalse(os.path.exists(k.report_path(first["id"])))
+            self.assertEqual(pdf, os.path.exists(k.report_path(second["id"])))
+            k.delete(second["id"])
+            self.assertEqual(sorted(os.listdir(k.STATE_DIR)), ["state.json"])
+            self.assertEqual([], k.status()["analyses"])
         finally:
             srv.shutdown()
 

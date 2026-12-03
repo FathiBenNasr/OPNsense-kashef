@@ -12,7 +12,7 @@ cp -R security/kashef /usr/plugins/security/
 cd /usr/plugins/security/kashef
 make package
 # sur le pare-feu
-pkg add os-kashef-0.4.7.pkg
+pkg add os-kashef-0.5.0.pkg
 ```
 
 Copier l'arbre par `git -c tar.umask=0022 archive` : un `git archive` simple pose les fichiers en 775, et le paquet
@@ -42,10 +42,10 @@ Fichiers locaux, tous en `0600` dans `/var/db/kashef` (`0700`) :
 | Fichier | Contenu | Durée de vie |
 |---|---|---|
 | `pending.xml` | la copie nettoyée en attente de relecture | supprimée à l'envoi |
-| `state.json` | identifiant de l'analyse, état, note | jusqu'à « Supprimer le rapport » |
-| `report.pdf` | le rapport (PDF) | jusqu'à « Supprimer le rapport » |
+| `state.json` | analyses envoyées (identifiant, date, état, note), 20 au plus | ligne par ligne, à « Supprimer le rapport » |
+| `report-<id>.pdf` | le rapport de chaque analyse (PDF) | à « Supprimer le rapport » sur sa ligne |
 
-Actions `configd` : `kashef prepare`, `kashef send <sha256>`, `kashef status`, `kashef delete`.
+Actions `configd` : `kashef prepare`, `kashef send <sha256>`, `kashef status`, `kashef delete <id>`.
 
 ## Exploitation
 
