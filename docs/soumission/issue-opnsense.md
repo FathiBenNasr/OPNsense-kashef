@@ -3,7 +3,7 @@
 Règles d'`opnsense/plugins` (CONTRIBUTING.md, branche stable/26.7) pour un nouveau greffon : ouvrir d'abord une
 issue et laisser le temps à la discussion ; licence BSD-2 ; pas de binaire précompilé ; base de code initiale
 réduite ; **déclarer l'usage d'outils d'IA (nom et modèle)**. Texte ci-dessous, en anglais, à relire par le
-propriétaire avant publication.
+propriétaire avant publication. Précédents vérifiés le 3 décembre 2026 dans le README de stable/26.7.
 
 ---
 
@@ -28,13 +28,17 @@ binary, no dependency outside OPNsense, nothing precompiled. BSD-2-Clause.
 **Checks** — `make lint`, `make style` and `make package` are clean on OPNsense 26.7 (FreeBSD 15.1); installed,
 used end to end, removed and reinstalled on a real 26.7 firewall.
 
-**What it talks to — please say if this is acceptable** — the plugin is a client of a Kashef server: by default the
-public one (`https://kashef.convergent.tn`, free API key requested from the page, confirmed by e-mail, reports
-deleted after 7 days), or a self-hosted Kashef server. The plugin is BSD-2; **the Kashef server is proprietary**
-(Convergent Cloud Computing). Nothing leaves the firewall without the administrator reviewing and confirming the
-exact copy; HTTPS with certificate verification only; no telemetry, no automatic update.
+**What it talks to** — the plugin is a client of a Kashef server: by default the public one
+(`https://kashef.convergent.tn`; a **free API key** is requested from the plugin page, confirmed by e-mail; reports are
+deleted after 7 days or on request), or a self-hosted Kashef server. The plugin is BSD-2-Clause; **the Kashef server
+is proprietary** (Convergent Cloud Computing). We believe this fits the precedents already in the collection that
+connect OPNsense to a proprietary service — `security/etpro-telemetry` (Proofpoint), `vendor/sunnyvalley`
+(Zenarmor), `security/q-feeds-connector` — with the difference that any OPNsense user gets the audit free of charge.
+Privacy by design: nothing leaves the firewall before the administrator has read and confirmed the exact copy;
+secrets never leave the firewall; HTTPS with certificate verification only; no telemetry, no automatic update.
 
-**Maintainer** — Convergent Cloud Computing, contact@convergent.tn. Source: <lien public du dépôt, à décider>.
+**Maintainer** — Convergent Cloud Computing, contact@convergent.tn. Source: https://github.com/FathiBenNasr/OPNsense-kashef
+(canonical repository on our own Forgejo, mirrored to GitHub).
 
 **AI disclosure** — written with the help of Claude Code (Anthropic), model Claude Opus 5.5 (`claude-opus-5-5`);
 reviewed, tested on real hardware and maintained by the maintainer above.
