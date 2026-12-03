@@ -12,7 +12,7 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | | |
 |---|---|
-| Version | 0.2.0 |
+| Version | 0.4.2 |
 | Profil | greffon |
 | Logiciel parent | OPNsense |
 | Licence | BSD-2-Clause |
@@ -35,19 +35,30 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | Composant | Version | Remarque |
 |---|---|---|
-| OPNsense | 24.7 ou plus récent | à vérifier sur un pare-feu réel (non essayé à ce jour) |
+| OPNsense | 24.7 ou plus récent | parcours complet essayé le 2 décembre 2026 sur un pare-feu de test (greffon 0.2.2) |
 | Python | 3, celui d'OPNsense | bibliothèque standard seulement |
 | Clé d'API Kashef | — | demandée depuis la page du greffon (lien de confirmation par courriel, puis approbation), ou https://kashef.convergent.tn/api-key, ou un serveur Kashef à vous |
 
 ## Installation
 
-Le greffon n'est pas encore publié dans les dépôts OPNsense. Pour l'essayer, depuis un arbre `opnsense/plugins` :
+Le greffon n'est pas encore publié dans les dépôts OPNsense : il s'installe par le script d'essai, en root sur le
+pare-feu, sans construire de paquet.
 
 ```sh
-cp -R security/kashef /usr/plugins/security/
-cd /usr/plugins/security/kashef && make package
-pkg add work/pkg/os-kashef-0.1.pkg
+# sur le poste qui détient le dépôt
+git archive --format=tar.gz -o os-kashef.tgz HEAD
+scp os-kashef.tgz root@<pare-feu>:/root/
+# sur le pare-feu (SSH ou option 8 de la console)
+mkdir -p /root/os-kashef && tar xzf /root/os-kashef.tgz -C /root/os-kashef
+sh /root/os-kashef/tools/install-dev.sh          # désinstaller : … install-dev.sh remove
 ```
+
+Le script copie les fichiers, vide les caches du menu et des droits, et relance `configd` ; recharger ensuite
+l'interface. Installé ainsi, le greffon n'apparaît pas dans **Système › Firmware › Extensions** : sa version se lit
+sur sa page. Une fois l'installation faite, refermer l'accès SSH root s'il n'était ouvert que pour elle.
+
+Construire un paquet depuis un arbre `opnsense/plugins` reste possible (`make package` dans
+`security/kashef`, puis `pkg add work/pkg/os-kashef-0.4.2.pkg`) — à vérifier, non essayé.
 
 Détail et désinstallation : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#installation).
 
@@ -65,7 +76,9 @@ Référence complète : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#configur
 
 ## Utilisation
 
-1. **Rapports > Kashef audit** : saisir la clé d'API, enregistrer.
+1. **Rapports > Kashef audit** : **Demander une clé** (lien de confirmation par courriel, puis approbation par
+   l'exploitant ; le greffon récupère et enregistre la clé seul), ou coller une clé `rs_…` fournie par votre serveur
+   Kashef ; enregistrer.
 2. **Préparer la copie** : lire la copie nettoyée et la liste de ce qui a été retiré.
 3. Cocher « J'ai relu cette copie », puis **Envoyer à Kashef**.
 4. Attendre « done », puis **Télécharger le rapport**.

@@ -12,7 +12,7 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 | | |
 |---|---|
-| Version | 0.2.0 |
+| Version | 0.4.2 |
 | Profile | plugin |
 | Parent software | OPNsense |
 | Licence | BSD-2-Clause |
@@ -34,19 +34,30 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 | Component | Version | Note |
 |---|---|---|
-| OPNsense | 24.7 or newer | to verify on a real firewall (not tried yet) |
+| OPNsense | 24.7 or newer | full run tried on 2 December 2026 on a test firewall (plugin 0.2.2) |
 | Python | 3, OPNsense's | standard library only |
 | Kashef API key | — | requested from the plugin page (confirmation link by e-mail, then approval), or https://kashef.convergent.tn/api-key, or a Kashef server of your own |
 
 ## Installation
 
-The plugin is not yet published in the OPNsense repositories. To try it, from an `opnsense/plugins` tree:
+The plugin is not yet published in the OPNsense repositories: it is installed with the trial script, as root on
+the firewall, without building a package.
 
 ```sh
-cp -R security/kashef /usr/plugins/security/
-cd /usr/plugins/security/kashef && make package
-pkg add work/pkg/os-kashef-0.1.pkg
+# on the machine holding the repository
+git archive --format=tar.gz -o os-kashef.tgz HEAD
+scp os-kashef.tgz root@<firewall>:/root/
+# on the firewall (SSH or console option 8)
+mkdir -p /root/os-kashef && tar xzf /root/os-kashef.tgz -C /root/os-kashef
+sh /root/os-kashef/tools/install-dev.sh          # remove: … install-dev.sh remove
 ```
+
+The script copies the files, clears the menu and ACL caches and restarts `configd`; then reload the web GUI.
+Installed this way, the plugin does not show in **System › Firmware › Plugins**: its version is shown on its page.
+Once installed, close root SSH access if it was opened only for this.
+
+Building a package from an `opnsense/plugins` tree is still possible (`make package` in `security/kashef`, then
+`pkg add work/pkg/os-kashef-0.4.2.pkg`) — to verify, not tried.
 
 Details and removal: [docs/ADMINISTRATION.en.md](docs/ADMINISTRATION.en.md#installation).
 
@@ -64,7 +75,8 @@ Full reference: [docs/ADMINISTRATION.en.md](docs/ADMINISTRATION.en.md#configurat
 
 ## Usage
 
-1. **Reporting > Kashef audit**: enter the API key, save.
+1. **Reporting > Kashef audit**: **Request a key** (confirmation link by e-mail, then approval by the operator; the
+   plugin fetches and stores the key itself), or paste an `rs_…` key from your own Kashef server; save.
 2. **Prepare the copy**: read the sanitised copy and the list of what was removed.
 3. Tick "I have reviewed this copy", then **Send to Kashef**.
 4. Wait for "done", then **Download the report**.
