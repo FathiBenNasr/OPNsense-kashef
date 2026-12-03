@@ -12,7 +12,7 @@ cp -R security/kashef /usr/plugins/security/
 cd /usr/plugins/security/kashef
 make package
 # on the firewall
-pkg add os-kashef-0.5.0.pkg
+pkg add os-kashef-0.5.1.pkg
 ```
 
 Copy the tree with `git -c tar.umask=0022 archive`: a plain `git archive` writes the files as 775, and the package
@@ -34,6 +34,7 @@ in `config.xml` under `OPNsense/kashef` until removed in the GUI.
 | `server` | `https://kashef.convergent.tn` | Kashef server; `https://` required, no path |
 | `apikey` | — | `rs_…` key; requested from the plugin page, or at https://kashef.convergent.tn/api-key |
 | `language` | `en` | report language: `en`, `fr`, `ar` |
+| `keep_summary` | `0` | keep score and findings 90 days after the report is deleted, for the changes in the next report |
 | `identity` | `1` | pseudonymises hosts, domain, users, e-mail, contacts, MAC addresses |
 | `descriptions` | `0` | also pseudonymises rule and object descriptions |
 

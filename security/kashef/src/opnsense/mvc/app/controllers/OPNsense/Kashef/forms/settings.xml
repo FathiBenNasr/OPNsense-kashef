@@ -28,4 +28,10 @@
         <type>checkbox</type>
         <help>Also replace rule and object descriptions (the report becomes harder to read).</help>
     </field>
+    <field>
+        <id>kashef.keep_summary</id>
+        <label>Keep score and findings 90 days</label>
+        <type>checkbox</type>
+        <help>When a report is deleted, the Kashef server keeps its score and the list of its findings (no report, no configuration) 90 days after the analysis, so that the next report shows what improved or degraded. Off: deleting a report also erases them.</help>
+    </field>
 </form>

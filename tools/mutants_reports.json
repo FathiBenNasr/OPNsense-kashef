@@ -33,5 +33,15 @@
     "security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py",
     "    if aid not in {a[\"id\"] for a in analyses}:",
     "    if False:"
+  ],
+  "oubli_inverse": [
+    "security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py",
+    "(\"\" if cfg[\"keep_summary\"] else \"?forget=1\")",
+    "(\"?forget=1\" if cfg[\"keep_summary\"] else \"\")"
+  ],
+  "option_non_envoyee": [
+    "security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py",
+    "(\"keep_summary\", \"1\" if cfg[\"keep_summary\"] else \"0\")]",
+    "(\"keep_summary\", \"0\")]"
   ]
 }

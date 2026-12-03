@@ -12,7 +12,7 @@ cp -R security/kashef /usr/plugins/security/
 cd /usr/plugins/security/kashef
 make package
 # sur le pare-feu
-pkg add os-kashef-0.5.0.pkg
+pkg add os-kashef-0.5.1.pkg
 ```
 
 Copier l'arbre par `git -c tar.umask=0022 archive` : un `git archive` simple pose les fichiers en 775, et le paquet
@@ -34,6 +34,7 @@ réglages restent dans `config.xml` sous `OPNsense/kashef` jusqu'à leur suppres
 | `server` | `https://kashef.convergent.tn` | serveur Kashef ; `https://` obligatoire, sans chemin |
 | `apikey` | — | clé `rs_…` ; demandée depuis la page du greffon, ou sur https://kashef.convergent.tn/api-key |
 | `language` | `en` | langue du rapport : `en`, `fr`, `ar` |
+| `keep_summary` | `0` | garder note et constats 90 jours après suppression du rapport, pour l'évolution du rapport suivant |
 | `identity` | `1` | pseudonymise hôtes, domaine, utilisateurs, courriels, contacts, adresses MAC |
 | `descriptions` | `0` | pseudonymise aussi les descriptions des règles et objets |
 

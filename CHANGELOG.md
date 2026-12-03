@@ -4,6 +4,15 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.5.1] — 2026-12-03
+
+### Ajouté
+
+- **Option « Garder la note et les constats 90 jours »** (décochée par défaut, décision du propriétaire) : quand un
+  rapport est supprimé, ici ou au bout de 7 jours sur le serveur public, Kashef garde sa note et la liste de ses
+  constats (ni rapport ni configuration) 90 jours après l'analyse ; le rapport suivant s'ouvre alors sur l'évolution.
+  Décochée, la suppression d'un rapport efface aussi ce résumé (`forget=1`). Demande Kashef 1.104.
+
 ## [0.5.0] — 2026-12-03
 
 ### Modifié

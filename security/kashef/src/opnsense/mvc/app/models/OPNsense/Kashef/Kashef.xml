@@ -33,5 +33,9 @@
             <Required>Y</Required>
             <Default>0</Default>
         </descriptions>
+        <keep_summary type="BooleanField">
+            <Required>Y</Required>
+            <Default>0</Default>
+        </keep_summary>
     </items>
 </model>

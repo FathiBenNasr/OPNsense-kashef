@@ -30,7 +30,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.5.0"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.5.1"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
@@ -168,7 +168,7 @@ def settings(path=None):
         return ((el.text or d) if el is not None else d).strip()
     return {"server": get("server", "https://kashef.convergent.tn").rstrip("/"), "apikey": get("apikey"),
             "language": get("language", "en"), "identity": get("identity", "1") == "1",
-            "descriptions": get("descriptions", "0") == "1"}
+            "descriptions": get("descriptions", "0") == "1", "keep_summary": get("keep_summary", "0") == "1"}
 
 
 def _write(path, data, mode=0o600):
@@ -344,7 +344,8 @@ def send(reviewed_sha):
     if not re.match(r"^[0-9a-f]{64}$", reviewed_sha or "") or not hmac.compare_digest(hashlib.sha256(data).hexdigest(), reviewed_sha):
         raise ValueError("the prepared copy changed since it was reviewed: prepare and review it again")
     boundary = uuid.uuid4().hex
-    fields = [("device.external_id", "opnsense-plugin"), ("outputs", "pdf"), ("languages", cfg["language"])]
+    fields = [("device.external_id", "opnsense-plugin"), ("outputs", "pdf"), ("languages", cfg["language"]),
+              ("keep_summary", "1" if cfg["keep_summary"] else "0")]
     parts = b"".join(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode() for k, v in fields)
     parts += (f"--{boundary}\r\nContent-Disposition: form-data; name=\"config\"; filename=\"config.xml\"\r\n"
               "Content-Type: application/xml\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
@@ -390,8 +391,8 @@ def delete(aid):
     cfg, analyses = settings(), _analyses()
     if aid not in {a["id"] for a in analyses}:
         raise ValueError("unknown analysis")
-    try:
-        _request(cfg, "DELETE", f"/api/v1/analyses/{aid}")
+    try:                                                 # option off: the kept score and findings go too
+        _request(cfg, "DELETE", f"/api/v1/analyses/{aid}" + ("" if cfg["keep_summary"] else "?forget=1"))
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise

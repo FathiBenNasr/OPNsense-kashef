@@ -356,6 +356,26 @@ class Texts
                 'direcciones MAC por seudónimos coherentes. Los hallazgos no cambian.',
             'Sostituisce nomi host, di dominio e utente, campi e-mail e di contatto e indirizzi MAC con ' .
                 'pseudonimi coerenti. I rilievi non cambiano.'],
+        'f_keep_summary' => ['Keep score and findings 90 days',
+            'Garder la note et les constats 90 jours',
+            'Bewertung und Befunde 90 Tage behalten',
+            'Conservar la nota y los hallazgos 90 días',
+            'Conservare punteggio e rilievi 90 giorni'],
+        'f_keep_summary_help' => ['When a report is deleted, the Kashef server keeps its score and the list of its ' .
+            'findings (no report, no configuration) 90 days after the analysis, so that the next report shows what ' .
+            'improved or degraded. Off: deleting a report also erases them.',
+            'Quand un rapport est supprimé, le serveur Kashef garde sa note et la liste de ses constats (ni rapport ' .
+                'ni configuration) 90 jours après l\'analyse, pour que le rapport suivant montre ce qui s\'est ' .
+                'amélioré ou dégradé. Décoché : supprimer un rapport les efface aussi.',
+            'Wird ein Bericht gelöscht, behält der Kashef-Server seine Bewertung und die Liste seiner Befunde (kein ' .
+                'Bericht, keine Konfiguration) 90 Tage nach der Analyse, damit der nächste Bericht zeigt, was sich ' .
+                'verbessert oder verschlechtert hat. Aus: Das Löschen eines Berichts entfernt sie ebenfalls.',
+            'Cuando se elimina un informe, el servidor Kashef conserva su nota y la lista de sus hallazgos (sin ' .
+                'informe ni configuración) 90 días después del análisis, para que el siguiente informe muestre lo ' .
+                'que ha mejorado o empeorado. Desactivado: eliminar un informe también los borra.',
+            'Quando un report viene eliminato, il server Kashef conserva il suo punteggio e l\'elenco dei suoi ' .
+                'rilievi (nessun report, nessuna configurazione) 90 giorni dopo l\'analisi, perché il report ' .
+                'successivo mostri ciò che è migliorato o peggiorato. Disattivato: eliminare un report li cancella.'],
         'f_descriptions' => ['Pseudonymise descriptions',
             'Pseudonymiser les descriptions',
             'Beschreibungen pseudonymisieren',

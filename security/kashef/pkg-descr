@@ -18,6 +18,12 @@ WWW: https://kashef.convergent.tn
 Plugin Changelog
 ================
 
+0.5.1
+
+* Option: keep score and findings 90 days on the Kashef server after a
+  report is deleted, so that the next report shows the changes (off by
+  default)
+
 0.5.0
 
 * Reports listed one per line (date, id, colour-coded status, score), each

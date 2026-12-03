@@ -18,7 +18,9 @@ def plugin():
     d = tempfile.mkdtemp()
     k.STATE_DIR = d
     k.STATE, k.PENDING = os.path.join(d, "state.json"), os.path.join(d, "pending.xml")
-    k.settings = lambda path=None: {"server": "https://kashef.example", "apikey": "rs_" + "x" * 40, "language": "en"}
+    k.keep = False
+    k.settings = lambda path=None: {"server": "https://kashef.example", "apikey": "rs_" + "x" * 40, "language": "en",
+                                    "keep_summary": k.keep}
     k.calls = []
 
     def fake(cfg, method, path, body=None, headers=None, raw=False):
@@ -44,7 +46,7 @@ class Reports(unittest.TestCase):
         with open(k.report_path(A1), "rb") as fh:
             self.assertIn(A1.encode(), fh.read())                      # each file holds its own report
         k.delete(A1)
-        self.assertIn(("DELETE", f"/api/v1/analyses/{A1}"), k.calls)
+        self.assertIn(("DELETE", f"/api/v1/analyses/{A1}?forget=1"), k.calls)   # option off: nothing kept
         self.assertNotIn(("DELETE", f"/api/v1/analyses/{A2}"), k.calls)
         self.assertEqual([A2], [a["id"] for a in k.status()["analyses"]])
         self.assertTrue(os.path.exists(k.report_path(A2)))
@@ -83,6 +85,30 @@ class Reports(unittest.TestCase):
         k._save([{"id": "an_%024x" % i, "status": "done"} for i in range(k.MAX_KEPT)])
         with self.assertRaises(ValueError):
             k.send("0" * 64)
+
+    def test_kept_summary_follows_the_option(self):
+        k = plugin()
+        k.keep = True
+        k._save([{"id": A1, "sent": 1, "status": "done"}])
+        k.delete(A1)
+        self.assertIn(("DELETE", f"/api/v1/analyses/{A1}"), k.calls)               # option on: score and findings stay
+
+    def test_option_sent_with_the_copy(self):
+        k = plugin()
+        sent = []
+        k._request = lambda cfg, method, path, body=None, headers=None, raw=False: sent.append(body) or {"id": A1}
+        with open(k.PENDING, "wb") as fh:
+            fh.write(b"<opnsense/>")
+        import hashlib
+        sha = hashlib.sha256(b"<opnsense/>").hexdigest()
+        k.send(sha)
+        self.assertIn(b'name="keep_summary"\r\n\r\n0\r\n', sent[0])
+        k.keep = True
+        with open(k.PENDING, "wb") as fh:
+            fh.write(b"<opnsense/>")
+        k._request = lambda cfg, method, path, body=None, headers=None, raw=False: sent.append(body) or {"id": A2}
+        k.send(sha)
+        self.assertIn(b'name="keep_summary"\r\n\r\n1\r\n', sent[1])
 
 
 if __name__ == "__main__":
