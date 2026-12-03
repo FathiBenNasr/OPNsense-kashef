@@ -24,9 +24,12 @@ demande approuvée, il montre la clé, une seule fois.
 
 Chaque envoi donne un nouveau rapport, sans effacer les précédents (20 au plus). Tant que le rapport précédent est
 encore sur le serveur Kashef, le nouveau commence par l'**évolution depuis l'analyse précédente** : note en hausse
-ou en baisse, constats corrigés, constats apparus.
+ou en baisse, constats corrigés, constats apparus. Le serveur public efface les rapports après 7 jours : pour comparer
+au-delà, cocher **Garder la note et les constats 90 jours** (décoché par défaut). Seuls la note et la liste des
+constats restent alors, 90 jours après l'analyse ; ni le rapport ni la configuration.
 
 ## Supprimer
 
 **Supprimer le rapport**, sur la ligne du rapport choisi (l'identifiant est rappelé avant confirmation), efface cette
-analyse sur le serveur Kashef et son PDF sur le pare-feu ; les autres rapports restent.
+analyse sur le serveur Kashef et son PDF sur le pare-feu ; les autres rapports restent. Option décochée, la note et
+les constats gardés de ce rapport sont effacés aussi.

@@ -22,9 +22,12 @@ approved it shows the key, once.
 
 Each sending gives a new report, without erasing the earlier ones (20 at most). While the previous report is still
 on the Kashef server, the new one starts with the **changes since the previous analysis**: score up or down, findings
-fixed, findings that appeared.
+fixed, findings that appeared. The public server erases reports after 7 days: to compare beyond that, tick **Keep
+score and findings 90 days** (off by default). Only the score and the findings list then stay, 90 days after the
+analysis; neither the report nor the configuration.
 
 ## Delete
 
 **Delete the report**, on the line of the chosen report (its id is shown before confirming), erases that analysis on
-the Kashef server and its PDF on the firewall; the other reports stay.
+the Kashef server and its PDF on the firewall; the other reports stay. With the option off, the score and findings
+kept for that report are erased too.
