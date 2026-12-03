@@ -1,7 +1,6 @@
 <?php
 
 /*
-/*
  * Copyright (C) 2026 Convergent Cloud Computing
  * All rights reserved.
  *

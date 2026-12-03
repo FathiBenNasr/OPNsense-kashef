@@ -12,7 +12,7 @@ cp -R security/kashef /usr/plugins/security/
 cd /usr/plugins/security/kashef
 make package
 # on the firewall
-pkg add os-kashef-0.1.pkg
+pkg add os-kashef-0.4.3.pkg
 ```
 
 After installation the page **Reporting > Kashef audit** appears. Give the "Reporting: Kashef audit" privilege only

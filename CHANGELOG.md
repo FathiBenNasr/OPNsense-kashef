@@ -4,6 +4,15 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.4.3] — 2026-12-03
+
+### Corrigé
+
+- **Le paquet fonctionne** : `kashef.py` n'était pas exécutable dans le dépôt, donc pas non plus dans le paquet
+  construit par `make package`. Chaque action du greffon (préparer, envoyer, demander une clé…) échouait alors par
+  « Execute error ». Le script d'essai `tools/install-dev.sh` posait ce droit lui-même, ce qui masquait le défaut.
+  Paquet construit et installé le 3 décembre 2026 sur OPNsense 26.7 (FreeBSD 15.1).
+
 ## [0.4.2] — 2026-12-02
 
 ### Sécurité
