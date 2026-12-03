@@ -21,7 +21,7 @@ be deleted from the server and the firewall in one click.
 Optionally the copy also lists the automatic rules from `/tmp/rules.debug` (label, action, interface, direction,
 description only — no address, port or table), so a log collector can match `filterlog` lines of generated rules.
 
-**Size and structure** — about 1,350 lines: MVC model/form/menu/ACL (XML), API and index controllers (PHP),
+**Size and structure** — about 1,500 lines: MVC model/form/menu/ACL (XML), API and index controllers (PHP),
 one Volt page, one configd action file and one backend script (Python 3, standard library only). No service
 binary, no dependency outside OPNsense, nothing precompiled. BSD-2-Clause.
 
