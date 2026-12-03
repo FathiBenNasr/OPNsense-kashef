@@ -111,7 +111,9 @@ def sanitise(data, identity=True, descriptions=False, automatic=None):
     if _local(root.tag) not in ("opnsense", "pfsense"):
         raise ValueError("not an OPNsense configuration")
     removed, pseud = {}, Pseudonyms()
-    count = lambda k: removed.__setitem__(k, removed.get(k, 0) + 1)  # noqa: E731
+
+    def count(k):
+        removed[k] = removed.get(k, 0) + 1
 
     def walk(parent, path):
         for el in list(parent):
@@ -161,7 +163,10 @@ def sanitise(data, identity=True, descriptions=False, automatic=None):
 # ------------------------------------------------------------------ settings and state
 def settings(path=None):
     r = ET.parse(path or CONFIG).getroot().find("OPNsense/kashef")
-    get = lambda k, d="": ((r.find(k).text or d) if r is not None and r.find(k) is not None else d).strip()  # noqa: E731
+
+    def get(k, d=""):
+        el = r.find(k) if r is not None else None
+        return ((el.text or d) if el is not None else d).strip()
     return {"server": get("server", "https://kashef.convergent.tn").rstrip("/"), "apikey": get("apikey"),
             "language": get("language", "en"), "identity": get("identity", "1") == "1",
             "descriptions": get("descriptions", "0") == "1"}

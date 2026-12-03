@@ -29,23 +29,36 @@
 namespace OPNsense\Kashef;
 
 /**
- * Texts of the plugin page in English, French, German, Spanish and Italian, chosen from the GUI language (System > Settings >
- * General). Kept in the plugin: a third-party plugin's strings are not in the OPNsense translation catalogue.
+ * Texts of the plugin page in English, French, German, Spanish and Italian, chosen from the GUI language
+ * (System > Settings > General). Kept in the plugin: a third-party plugin's strings are not in the OPNsense
+ * translation catalogue.
  */
 class Texts
 {
-    const LANGS = ['en' => 0, 'fr' => 1, 'de' => 2, 'es' => 3, 'it' => 4];
-    const T = [
+    public const LANGS = ['en' => 0, 'fr' => 1, 'de' => 2, 'es' => 3, 'it' => 4];
+    public const T = [
         'version' => ['Plugin version',
             'Version du greffon',
             'Plugin-Version',
             'Versión del complemento',
             'Versione del plugin'],
-        'intro' => ['Kashef prepares a copy of this configuration with every secret removed (password hashes, pre-shared and private keys, API keys, OTP seeds, RADIUS, LDAP, SNMP and dynamic DNS secrets). Nothing is sent until you have read the copy below and confirmed.',
-            'Kashef prépare une copie de cette configuration dont tous les secrets sont retirés (empreintes de mots de passe, clés pré-partagées et privées, clés d\'API, graines OTP, secrets RADIUS, LDAP, SNMP et DNS dynamique). Rien n\'est envoyé avant que vous ayez relu la copie ci-dessous et confirmé.',
-            'Kashef erstellt eine Kopie dieser Konfiguration, aus der alle Geheimnisse entfernt sind (Passwort-Hashes, Pre-Shared- und private Schlüssel, API-Schlüssel, OTP-Seeds, RADIUS-, LDAP-, SNMP- und DynDNS-Geheimnisse). Nichts wird gesendet, bevor Sie die Kopie unten gelesen und bestätigt haben.',
-            'Kashef prepara una copia de esta configuración sin ningún secreto (hashes de contraseñas, claves precompartidas y privadas, claves de API, semillas OTP, secretos RADIUS, LDAP, SNMP y DNS dinámico). No se envía nada hasta que haya leído la copia de abajo y lo haya confirmado.',
-            'Kashef prepara una copia di questa configurazione priva di ogni segreto (hash delle password, chiavi precondivise e private, chiavi API, seed OTP, segreti RADIUS, LDAP, SNMP e DNS dinamico). Nulla viene inviato finché non avete letto la copia qui sotto e confermato.'],
+        'intro' => ['Kashef prepares a copy of this configuration with every secret removed (password hashes, ' .
+            'pre-shared and private keys, API keys, OTP seeds, RADIUS, LDAP, SNMP and dynamic DNS secrets). ' .
+            'Nothing is sent until you have read the copy below and confirmed.',
+            'Kashef prépare une copie de cette configuration dont tous les secrets sont retirés (empreintes de ' .
+                'mots de passe, clés pré-partagées et privées, clés d\'API, graines OTP, secrets RADIUS, ' .
+                'LDAP, SNMP et DNS dynamique). Rien n\'est envoyé avant que vous ayez relu la copie ' .
+                'ci-dessous et confirmé.',
+            'Kashef erstellt eine Kopie dieser Konfiguration, aus der alle Geheimnisse entfernt sind ' .
+                '(Passwort-Hashes, Pre-Shared- und private Schlüssel, API-Schlüssel, OTP-Seeds, RADIUS-, ' .
+                'LDAP-, SNMP- und DynDNS-Geheimnisse). Nichts wird gesendet, bevor Sie die Kopie unten ' .
+                'gelesen und bestätigt haben.',
+            'Kashef prepara una copia de esta configuración sin ningún secreto (hashes de contraseñas, claves ' .
+                'precompartidas y privadas, claves de API, semillas OTP, secretos RADIUS, LDAP, SNMP y DNS ' .
+                'dinámico). No se envía nada hasta que haya leído la copia de abajo y lo haya confirmado.',
+            'Kashef prepara una copia di questa configurazione priva di ogni segreto (hash delle password, ' .
+                'chiavi precondivise e private, chiavi API, seed OTP, segreti RADIUS, LDAP, SNMP e DNS ' .
+                'dinamico). Nulla viene inviato finché non avete letto la copia qui sotto e confermato.'],
         'prepare' => ['Prepare the copy',
             'Préparer la copie',
             'Kopie vorbereiten',
@@ -121,11 +134,27 @@ class Texts
             'Ein API-Schlüssel ist eingerichtet.',
             'Hay una clave de API configurada.',
             'Una chiave API è configurata.'],
-        'key_none' => ['This firewall has no Kashef API key yet. Request a free one here: Kashef sends a confirmation link to the e-mail address below; once you have clicked it, the Kashef administrator approves the request by hand, and this page then saves the key by itself. The key never appears on screen or in an e-mail.',
-            'Ce pare-feu n\'a pas encore de clé d\'API Kashef. Demandez-en une gratuitement ici : Kashef envoie un lien de confirmation à l\'adresse ci-dessous ; une fois ce lien cliqué, l\'administrateur de Kashef approuve la demande à la main, puis cette page enregistre la clé d\'elle-même. La clé n\'apparaît jamais à l\'écran ni dans un courriel.',
-            'Diese Firewall hat noch keinen Kashef-API-Schlüssel. Fordern Sie hier kostenlos einen an: Kashef sendet einen Bestätigungslink an die unten stehende E-Mail-Adresse; nachdem Sie ihn angeklickt haben, genehmigt der Kashef-Administrator die Anfrage von Hand, und diese Seite speichert den Schlüssel anschließend selbst. Der Schlüssel erscheint nie auf dem Bildschirm oder in einer E-Mail.',
-            'Este cortafuegos aún no tiene clave de API de Kashef. Solicite una gratuita aquí: Kashef envía un enlace de confirmación a la dirección de correo de abajo; una vez que haga clic en él, el administrador de Kashef aprueba la solicitud a mano y esta página guarda luego la clave por sí sola. La clave nunca aparece en pantalla ni en un correo.',
-            'Questo firewall non ha ancora una chiave API di Kashef. Richiedetene una gratuita qui: Kashef invia un link di conferma all\'indirizzo e-mail qui sotto; dopo che lo avrete aperto, l\'amministratore di Kashef approva la richiesta a mano e questa pagina salva poi la chiave da sola. La chiave non compare mai sullo schermo né in un\'e-mail.'],
+        'key_none' => ['This firewall has no Kashef API key yet. Request a free one here: Kashef sends a ' .
+            'confirmation link to the e-mail address below; once you have clicked it, the Kashef ' .
+            'administrator approves the request by hand, and this page then saves the key by itself. The key ' .
+            'never appears on screen or in an e-mail.',
+            'Ce pare-feu n\'a pas encore de clé d\'API Kashef. Demandez-en une gratuitement ici : Kashef ' .
+                'envoie un lien de confirmation à l\'adresse ci-dessous ; une fois ce lien cliqué, ' .
+                'l\'administrateur de Kashef approuve la demande à la main, puis cette page enregistre la ' .
+                'clé d\'elle-même. La clé n\'apparaît jamais à l\'écran ni dans un courriel.',
+            'Diese Firewall hat noch keinen Kashef-API-Schlüssel. Fordern Sie hier kostenlos einen an: Kashef ' .
+                'sendet einen Bestätigungslink an die unten stehende E-Mail-Adresse; nachdem Sie ihn ' .
+                'angeklickt haben, genehmigt der Kashef-Administrator die Anfrage von Hand, und diese Seite ' .
+                'speichert den Schlüssel anschließend selbst. Der Schlüssel erscheint nie auf dem Bildschirm ' .
+                'oder in einer E-Mail.',
+            'Este cortafuegos aún no tiene clave de API de Kashef. Solicite una gratuita aquí: Kashef envía un ' .
+                'enlace de confirmación a la dirección de correo de abajo; una vez que haga clic en él, el ' .
+                'administrador de Kashef aprueba la solicitud a mano y esta página guarda luego la clave por ' .
+                'sí sola. La clave nunca aparece en pantalla ni en un correo.',
+            'Questo firewall non ha ancora una chiave API di Kashef. Richiedetene una gratuita qui: Kashef ' .
+                'invia un link di conferma all\'indirizzo e-mail qui sotto; dopo che lo avrete aperto, ' .
+                'l\'amministratore di Kashef approva la richiesta a mano e questa pagina salva poi la chiave ' .
+                'da sola. La chiave non compare mai sullo schermo né in un\'e-mail.'],
         'email' => ['E-mail address',
             'Adresse électronique',
             'E-Mail-Adresse',
@@ -148,7 +177,8 @@ class Texts
             'Organizzazione (facoltativa)'],
         'consent' => ['I agree that Kashef keeps this address, name and organisation to manage the key.',
             'J\'accepte que Kashef conserve cette adresse, ce nom et cette organisation pour gérer la clé.',
-            'Ich bin einverstanden, dass Kashef diese Adresse, diesen Namen und diese Organisation zur Verwaltung des Schlüssels speichert.',
+            'Ich bin einverstanden, dass Kashef diese Adresse, diesen Namen und diese Organisation zur ' .
+                'Verwaltung des Schlüssels speichert.',
             'Acepto que Kashef conserve esta dirección, este nombre y esta organización para gestionar la clave.',
             'Accetto che Kashef conservi questo indirizzo, questo nome e questa organizzazione per gestire la chiave.'],
         'privacy' => ['Privacy notice',
@@ -166,11 +196,21 @@ class Texts
             'Anfrage prüfen',
             'Comprobar la solicitud',
             'Verifica la richiesta'],
-        'requested' => ['Request sent. Open the e-mail from Kashef and click the confirmation link (valid {h} hours). Once the request is approved, the key is saved here automatically; this page checks every minute while it is open.',
-            'Demande envoyée. Ouvrez le courriel de Kashef et cliquez sur le lien de confirmation (valable {h} heures). Une fois la demande approuvée, la clé est enregistrée ici automatiquement ; cette page vérifie chaque minute tant qu\'elle est ouverte.',
-            'Anfrage gesendet. Öffnen Sie die E-Mail von Kashef und klicken Sie auf den Bestätigungslink (gültig {h} Stunden). Sobald die Anfrage genehmigt ist, wird der Schlüssel hier automatisch gespeichert; diese Seite prüft jede Minute, solange sie geöffnet ist.',
-            'Solicitud enviada. Abra el correo de Kashef y haga clic en el enlace de confirmación (válido {h} horas). Una vez aprobada la solicitud, la clave se guarda aquí automáticamente; esta página lo comprueba cada minuto mientras está abierta.',
-            'Richiesta inviata. Aprite l\'e-mail di Kashef e fate clic sul link di conferma (valido {h} ore). Una volta approvata la richiesta, la chiave viene salvata qui automaticamente; questa pagina controlla ogni minuto finché è aperta.'],
+        'requested' => ['Request sent. Open the e-mail from Kashef and click the confirmation link (valid {h} ' .
+            'hours). Once the request is approved, the key is saved here automatically; this page checks ' .
+            'every minute while it is open.',
+            'Demande envoyée. Ouvrez le courriel de Kashef et cliquez sur le lien de confirmation (valable {h} ' .
+                'heures). Une fois la demande approuvée, la clé est enregistrée ici automatiquement ; cette ' .
+                'page vérifie chaque minute tant qu\'elle est ouverte.',
+            'Anfrage gesendet. Öffnen Sie die E-Mail von Kashef und klicken Sie auf den Bestätigungslink ' .
+                '(gültig {h} Stunden). Sobald die Anfrage genehmigt ist, wird der Schlüssel hier automatisch ' .
+                'gespeichert; diese Seite prüft jede Minute, solange sie geöffnet ist.',
+            'Solicitud enviada. Abra el correo de Kashef y haga clic en el enlace de confirmación (válido {h} ' .
+                'horas). Una vez aprobada la solicitud, la clave se guarda aquí automáticamente; esta página ' .
+                'lo comprueba cada minuto mientras está abierta.',
+            'Richiesta inviata. Aprite l\'e-mail di Kashef e fate clic sul link di conferma (valido {h} ore). ' .
+                'Una volta approvata la richiesta, la chiave viene salvata qui automaticamente; questa ' .
+                'pagina controlla ogni minuto finché è aperta.'],
         'st_unverified' => ['waiting for your confirmation (link in the e-mail)',
             'en attente de votre confirmation (lien dans le courriel)',
             'wartet auf Ihre Bestätigung (Link in der E-Mail)',
@@ -231,9 +271,12 @@ class Texts
             'Kashef-Server',
             'Servidor Kashef',
             'Server Kashef'],
-        'f_server_help' => ['The Kashef server that analyses the copy (https only). A self-hosted Kashef server works the same way.',
-            'Le serveur Kashef qui analyse la copie (https seulement). Un serveur Kashef auto-hébergé fonctionne de la même façon.',
-            'Der Kashef-Server, der die Kopie analysiert (nur https). Ein selbst betriebener Kashef-Server funktioniert genauso.',
+        'f_server_help' => ['The Kashef server that analyses the copy (https only). A self-hosted Kashef ' .
+            'server works the same way.',
+            'Le serveur Kashef qui analyse la copie (https seulement). Un serveur Kashef auto-hébergé ' .
+                'fonctionne de la même façon.',
+            'Der Kashef-Server, der die Kopie analysiert (nur https). Ein selbst betriebener Kashef-Server ' .
+                'funktioniert genauso.',
             'El servidor Kashef que analiza la copia (solo https). Un servidor Kashef propio funciona igual.',
             'Il server Kashef che analizza la copia (solo https). Un server Kashef proprio funziona allo stesso modo.'],
         'f_apikey' => ['API key',
@@ -241,11 +284,16 @@ class Texts
             'API-Schlüssel',
             'Clave de API',
             'Chiave API'],
-        'f_apikey_help' => ['Filled in automatically by the key request below, or paste a key received otherwise (starts with rs_).',
-            'Remplie automatiquement par la demande de clé ci-dessous, ou collez une clé reçue autrement (commence par rs_).',
-            'Wird durch die Schlüsselanfrage unten automatisch ausgefüllt, oder fügen Sie einen anderweitig erhaltenen Schlüssel ein (beginnt mit rs_).',
-            'Se rellena automáticamente con la solicitud de clave de abajo, o pegue una clave recibida por otra vía (empieza por rs_).',
-            'Compilata automaticamente dalla richiesta di chiave qui sotto, oppure incollate una chiave ricevuta altrimenti (inizia con rs_).'],
+        'f_apikey_help' => ['Filled in automatically by the key request below, or paste a key received ' .
+            'otherwise (starts with rs_).',
+            'Remplie automatiquement par la demande de clé ci-dessous, ou collez une clé reçue autrement ' .
+                '(commence par rs_).',
+            'Wird durch die Schlüsselanfrage unten automatisch ausgefüllt, oder fügen Sie einen anderweitig ' .
+                'erhaltenen Schlüssel ein (beginnt mit rs_).',
+            'Se rellena automáticamente con la solicitud de clave de abajo, o pegue una clave recibida por ' .
+                'otra vía (empieza por rs_).',
+            'Compilata automaticamente dalla richiesta di chiave qui sotto, oppure incollate una chiave ' .
+                'ricevuta altrimenti (inizia con rs_).'],
         'f_language' => ['Report language',
             'Langue du rapport',
             'Berichtssprache',
@@ -256,11 +304,16 @@ class Texts
             'Namen pseudonymisieren',
             'Seudonimizar los nombres',
             'Pseudonimizza i nomi'],
-        'f_identity_help' => ['Replace host, domain and user names, e-mail and contact fields and MAC addresses by consistent pseudonyms. The findings do not change.',
-            'Remplacer les noms d\'hôte, de domaine et d\'utilisateur, les champs de courriel et de contact et les adresses MAC par des pseudonymes cohérents. Les constats ne changent pas.',
-            'Host-, Domänen- und Benutzernamen, E-Mail- und Kontaktfelder sowie MAC-Adressen durch einheitliche Pseudonyme ersetzen. Die Befunde ändern sich nicht.',
-            'Sustituir los nombres de equipo, dominio y usuario, los campos de correo y contacto y las direcciones MAC por seudónimos coherentes. Los hallazgos no cambian.',
-            'Sostituisce nomi host, di dominio e utente, campi e-mail e di contatto e indirizzi MAC con pseudonimi coerenti. I rilievi non cambiano.'],
+        'f_identity_help' => ['Replace host, domain and user names, e-mail and contact fields and MAC ' .
+            'addresses by consistent pseudonyms. The findings do not change.',
+            'Remplacer les noms d\'hôte, de domaine et d\'utilisateur, les champs de courriel et de contact et ' .
+                'les adresses MAC par des pseudonymes cohérents. Les constats ne changent pas.',
+            'Host-, Domänen- und Benutzernamen, E-Mail- und Kontaktfelder sowie MAC-Adressen durch ' .
+                'einheitliche Pseudonyme ersetzen. Die Befunde ändern sich nicht.',
+            'Sustituir los nombres de equipo, dominio y usuario, los campos de correo y contacto y las ' .
+                'direcciones MAC por seudónimos coherentes. Los hallazgos no cambian.',
+            'Sostituisce nomi host, di dominio e utente, campi e-mail e di contatto e indirizzi MAC con ' .
+                'pseudonimi coerenti. I rilievi non cambiano.'],
         'f_descriptions' => ['Pseudonymise descriptions',
             'Pseudonymiser les descriptions',
             'Beschreibungen pseudonymisieren',
