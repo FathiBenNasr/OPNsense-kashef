@@ -1,5 +1,7 @@
 # Architecture — Kashef pour OPNsense
 
+**Français** · [English](ARCHITECTURE.en.md)
+
 ## Objectifs et contraintes
 
 Faire auditer une configuration OPNsense par un serveur Kashef sans jamais livrer de secret, et sans qu'un octet
@@ -26,6 +28,7 @@ flowchart TB
         api -->|configdpRun| act[actions_kashef.conf]
         act --> py[kashef.py]
         py --> conf2[(/conf/config.xml)]
+        py --> rd[(/tmp/rules.debug)]
         py --> state[(/var/db/kashef)]
     end
     py -->|POST /api/v1/analyses · GET état et fichier · DELETE| server[(Kashef)]
@@ -72,6 +75,10 @@ sequenceDiagram
   les communautés par défaut (`public` est un constat, pas un secret). Les certificats publics restent (Kashef lit
   leurs dates), les clés privées partent.
 - **Empreinte relue = empreinte envoyée** : l'envoi prend le SHA-256 affiché et refuse toute autre copie.
+- **Règles automatiques** (refus par défaut, anti-verrouillage, bogons…) : absentes de `config.xml`, elles portent
+  pourtant l'essentiel des lignes `filterlog`. Leur libellé, action, interfaces, sens, journalisation et description
+  sont lus dans `/tmp/rules.debug` et joints à la copie, pour qu'un collecteur de journaux les rattache. Aucune
+  adresse, aucun port, aucune table n'est lu.
 - **Pas d'adresses IP pseudonymisées** dans cette version : changer les adresses fausserait l'analyse d'exposition
   (public / privé, sous-réseaux). Une pseudonymisation qui conserve cette structure est à l'étude.
 - Décisions : [adr/](adr/).

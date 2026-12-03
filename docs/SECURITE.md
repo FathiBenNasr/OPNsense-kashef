@@ -1,5 +1,7 @@
 # Sécurité — Kashef pour OPNsense
 
+**Français** · [English](SECURITE.en.md)
+
 ## Qui peut faire quoi
 
 | Acteur | Peut | Ne peut pas |

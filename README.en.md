@@ -106,13 +106,13 @@ flowchart LR
     kashef -->|PDF report| script
 ```
 
-Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Details: [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md).
 
 ## Security
 
 Only users with the "Reporting: Kashef audit" privilege see the page. The script sends only the copy whose SHA-256
 the administrator saw, over HTTPS with certificate verification; the report is served as an attachment under a
-`sandbox` policy: it never runs in the firewall GUI's origin. Details: [docs/SECURITE.md](docs/SECURITE.md).
+`sandbox` policy: it never runs in the firewall GUI's origin. Details: [docs/SECURITE.en.md](docs/SECURITE.en.md).
 Report a vulnerability: [SECURITY.md](SECURITY.md).
 
 ## Tests
@@ -142,8 +142,8 @@ More: [docs/ADMINISTRATION.en.md](docs/ADMINISTRATION.en.md#troubleshooting).
 |---|---|
 | [User guide](docs/GUIDE.en.md) · [Français](docs/GUIDE.md) | users |
 | [Administration](docs/ADMINISTRATION.en.md) · [Français](docs/ADMINISTRATION.md) | administrators |
-| [Architecture](docs/ARCHITECTURE.md) | developers |
-| [Security](docs/SECURITE.md) | security officer, DPO |
+| [Architecture](docs/ARCHITECTURE.en.md) | developers |
+| [Security](docs/SECURITE.en.md) | security officer, DPO |
 | [Architecture decisions](docs/adr/) | developers |
 
 ## History
