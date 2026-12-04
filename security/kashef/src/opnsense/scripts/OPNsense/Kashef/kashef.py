@@ -30,13 +30,15 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.5.2"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.6.0"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
 STATE = os.path.join(STATE_DIR, "state.json")
 KEYREQ = os.path.join(STATE_DIR, "keyreq.json")
 KEYPENDING = os.path.join(STATE_DIR, "apikey.pending")
+HOSTID = "/etc/hostid"                          # kern.hostuuid of this firewall (FreeBSD)
+DEVICE_ID_RE = re.compile(r"^opnsense-[0-9a-f]{16}$")
 RULES_DEBUG = "/tmp/rules.debug"                # the ruleset OPNsense loaded into pf, automatic rules included
 AUTO_RULE_RE = re.compile(r'^(pass|block|match)\b(.*?)\blabel "([0-9a-f]{32})"[^#]*(?:#\s*(.*))?$')
 MAX_AUTO_RULES = 2000
@@ -222,13 +224,37 @@ def _b64(s):
 
 
 # ------------------------------------------------------------------ community key, requested from the firewall
+def device_id(hostid=None, state=None):
+    """This firewall's identifier at Kashef: "opnsense-" + 16 hex of SHA-256 of its host UUID. Stable across
+    reboots and plugin reinstalls, different on every firewall, and it reveals neither the UUID nor the host name.
+    Without a host UUID, a random identifier drawn once and kept in the plugin's state."""
+    try:
+        with open(hostid or HOSTID, encoding="ascii") as fh:
+            u = fh.read().strip().lower()
+        if re.match(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", u) and u.strip("0-"):
+            return "opnsense-" + hashlib.sha256(b"kashef-device:" + u.encode()).hexdigest()[:16]
+    except (OSError, UnicodeDecodeError):
+        pass
+    state = state or os.path.join(STATE_DIR, "device_id")      # fallback when the firewall has no host UUID
+    try:
+        with open(state, encoding="ascii") as fh:
+            v = fh.read().strip()
+        if DEVICE_ID_RE.match(v):
+            return v
+    except (OSError, UnicodeDecodeError):
+        pass
+    v = "opnsense-" + secrets.token_hex(8)
+    _write(state, v)
+    return v
+
+
 def info(path=None):
     """The e-mail address of the first administrator that has one (root first), and the host name."""
     r = ET.parse(path or CONFIG).getroot()
     users = r.findall("system/user")
     users.sort(key=lambda u: (u.findtext("name") != "root", u.findtext("scope") != "system"))
     email = next((u.findtext("email").strip() for u in users if (u.findtext("email") or "").strip()), "")
-    out = {"plugin_version": VERSION, "email": email if EMAIL_RE.match(email) else "", "hostname": (r.findtext("system/hostname") or "").strip(),
+    out = {"plugin_version": VERSION, "device_id": device_id(), "email": email if EMAIL_RE.match(email) else "", "hostname": (r.findtext("system/hostname") or "").strip(),
            "has_key": bool(re.match(r"^rs_[A-Za-z0-9_-]{30,80}$", settings(path)["apikey"]))}
     try:
         with open(KEYREQ, encoding="utf-8") as fh:
@@ -344,7 +370,7 @@ def send(reviewed_sha):
     if not re.match(r"^[0-9a-f]{64}$", reviewed_sha or "") or not hmac.compare_digest(hashlib.sha256(data).hexdigest(), reviewed_sha):
         raise ValueError("the prepared copy changed since it was reviewed: prepare and review it again")
     boundary = uuid.uuid4().hex
-    fields = [("device.external_id", "opnsense-plugin"), ("outputs", "pdf"), ("languages", cfg["language"]),
+    fields = [("device.external_id", device_id()), ("outputs", "pdf"), ("languages", cfg["language"]),
               ("keep_summary", "1" if cfg["keep_summary"] else "0")]
     parts = b"".join(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode() for k, v in fields)
     parts += (f"--{boundary}\r\nContent-Disposition: form-data; name=\"config\"; filename=\"config.xml\"\r\n"

@@ -18,6 +18,11 @@ WWW: https://kashef.convergent.tn
 Plugin Changelog
 ================
 
+0.6.0
+
+* Each firewall is its own device at Kashef (identifier derived from
+  its host UUID, which reveals neither the UUID nor the host name)
+
 0.5.2
 
 * Download and delete buttons with the icons of the OPNsense grids

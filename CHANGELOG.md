@@ -4,6 +4,20 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.6.0] — 2026-12-04
+
+### Modifié
+
+- **Chaque pare-feu est son propre équipement chez Kashef** (choix du propriétaire). Jusqu'ici, tous les pare-feu
+  envoyaient l'identifiant fixe `opnsense-plugin` : ceux qui partageaient une clé ne faisaient qu'un seul équipement
+  chez Kashef, leurs évolutions se mélangeaient, et l'usage des règles appris par Raqib ne pouvait pas rejoindre leur
+  rapport. L'identifiant est désormais `opnsense-` suivi de 16 caractères tirés (SHA-256) de l'UUID du pare-feu
+  (`/etc/hostid`) : stable, propre à chaque pare-feu, et il ne révèle ni l'UUID ni le nom d'hôte. Sans UUID, un
+  identifiant aléatoire est tiré une fois et gardé. `configctl kashef info` le donne (`device_id`), pour l'indiquer
+  à Raqib.
+- Conséquence : le premier rapport après la mise à jour n'a pas de section « Évolution » (nouvel équipement chez
+  Kashef).
+
 ## [0.5.2] — 2026-12-04
 
 ### Modifié

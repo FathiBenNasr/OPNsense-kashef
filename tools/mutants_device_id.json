@@ -1,0 +1,5 @@
+{
+  "identifiant_fixe": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "    fields = [(\"device.external_id\", device_id()),", "    fields = [(\"device.external_id\", \"opnsense-plugin\"),"],
+  "uuid_en_clair": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "            return \"opnsense-\" + hashlib.sha256(b\"kashef-device:\" + u.encode()).hexdigest()[:16]", "            return \"opnsense-\" + u.replace(\"-\", \"\")[:16]"],
+  "etat_non_verifie": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "        if DEVICE_ID_RE.match(v):", "        if v:"]
+}
