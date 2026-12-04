@@ -387,6 +387,146 @@ class Texts
             'Auch Regel- und Objektbeschreibungen ersetzen (der Bericht wird schwerer lesbar).',
             'Sustituir también las descripciones de reglas y objetos (el informe se vuelve más difícil de leer).',
             'Sostituisce anche le descrizioni di regole e oggetti (il report diventa più difficile da leggere).'],
+        'status_drop' => ['The score of the configuration went down from {b} to {a} after the last change: keep ' .
+            'it or go back (Reporting > Kashef).',
+            'La note de la configuration est passée de {b} à {a} après le dernier changement : le garder ou ' .
+                'revenir en arrière (Rapports > Kashef).',
+            'Die Bewertung der Konfiguration ist nach der letzten Änderung von {b} auf {a} gesunken: behalten ' .
+                'oder zurückkehren (Berichte > Kashef).',
+            'La nota de la configuración bajó de {b} a {a} tras el último cambio: conservarlo o volver atrás ' .
+                '(Informes > Kashef).',
+            'Il punteggio della configurazione è sceso da {b} a {a} dopo l\'ultima modifica: mantenerla o ' .
+                'tornare indietro (Report > Kashef).'],
+        'w_title' => ['Analyse every change',
+            'Analyse à chaque changement',
+            'Analyse bei jeder Änderung',
+            'Análisis en cada cambio',
+            'Analisi a ogni modifica'],
+        'w_off' => ['Off: turn on "Analyse every change" in the settings above.',
+            'Désactivée : cochez « Analyser chaque changement » dans les réglages ci-dessus.',
+            'Aus: Aktivieren Sie oben „Jede Änderung analysieren“.',
+            'Desactivado: active «Analizar cada cambio» en los ajustes de arriba.',
+            'Disattivata: attivate «Analizza ogni modifica» nelle impostazioni qui sopra.'],
+        'w_last' => ['Last change analysed:',
+            'Dernier changement analysé :',
+            'Zuletzt analysierte Änderung:',
+            'Último cambio analizado:',
+            'Ultima modifica analizzata:'],
+        'w_none' => ['No change analysed yet: the next one will be (checked after each save and every 15 ' .
+            'minutes).',
+            'Aucun changement analysé pour l\'instant : le prochain le sera (vérifié après chaque enregistrement ' .
+                'et toutes les 15 minutes).',
+            'Noch keine Änderung analysiert: die nächste wird es (geprüft nach jedem Speichern und alle 15 ' .
+                'Minuten).',
+            'Aún no se ha analizado ningún cambio: el próximo lo será (se comprueba tras cada guardado y cada 15 ' .
+                'minutos).',
+            'Nessuna modifica analizzata finora: la prossima lo sarà (controllo dopo ogni salvataggio e ogni 15 ' .
+                'minuti).'],
+        'w_alert' => ['The score went down from {b} to {a} after the last change. If it was not intended, go ' .
+            'back to the kept configuration — before clicking Apply, if the change is still pending.',
+            'La note est passée de {b} à {a} après le dernier changement. ' .
+                'S\'il n\'était pas voulu, revenez à la ' .
+                'configuration gardée — avant de cliquer sur Appliquer si le changement est encore en attente.',
+            'Die Bewertung ist nach der letzten Änderung von {b} auf {a} gesunken. War sie nicht beabsichtigt, ' .
+                'kehren Sie zur behaltenen Konfiguration zurück — vor dem Klick auf Anwenden, falls die Änderung ' .
+                'noch aussteht.',
+            'La nota bajó de {b} a {a} tras el último cambio. Si no era intencionado, vuelva a la configuración ' .
+                'conservada — antes de pulsar Aplicar si el cambio sigue pendiente.',
+            'Il punteggio è sceso da {b} a {a} dopo l\'ultima modifica. Se non era voluta, tornate alla ' .
+                'configurazione mantenuta — prima di cliccare Applica se la modifica è ancora in sospeso.'],
+        'w_changes' => ['What changed since the kept configuration (secrets hidden):',
+            'Ce qui a changé depuis la configuration gardée (secrets masqués) :',
+            'Was sich seit der behaltenen Konfiguration geändert hat (Geheimnisse verborgen):',
+            'Lo que cambió desde la configuración conservada (secretos ocultos):',
+            'Cosa è cambiato rispetto alla configurazione mantenuta (segreti nascosti):'],
+        'w_more' => ['… and {n} more.', '… et {n} de plus.', '… und {n} weitere.',
+            '… y {n} más.', '… e altri {n}.'],
+        'w_keep' => ['Keep the change',
+            'Garder le changement',
+            'Änderung behalten',
+            'Conservar el cambio',
+            'Mantenere la modifica'],
+        'w_revert' => ['Go back to the kept configuration',
+            'Revenir à la configuration gardée',
+            'Zur behaltenen Konfiguration zurückkehren',
+            'Volver a la configuración conservada',
+            'Tornare alla configurazione mantenuta'],
+        'w_keep_confirm' => ['Keep the current configuration as the new reference?',
+            'Garder la configuration actuelle comme nouvelle référence ?',
+            'Die aktuelle Konfiguration als neue Referenz behalten?',
+            '¿Conservar la configuración actual como nueva referencia?',
+            'Mantenere la configurazione attuale come nuovo riferimento?'],
+        'w_revert_confirm' => ['Restore the WHOLE kept configuration and reload every service? Every change made ' .
+            'since is undone, the ones listed here and any other.',
+            'Restaurer TOUTE la configuration gardée et recharger tous les services ? Tous les changements faits ' .
+                'depuis sont annulés, ceux listés ici comme les autres.',
+            'Die GESAMTE behaltene Konfiguration wiederherstellen und alle Dienste neu laden? Alle seither ' .
+                'vorgenommenen Änderungen werden rückgängig gemacht, die hier aufgeführten und alle anderen.',
+            '¿Restaurar TODA la configuración conservada y recargar todos los servicios? Se deshacen todos los ' .
+                'cambios hechos desde entonces, los listados aquí y los demás.',
+            'Ripristinare TUTTA la configurazione mantenuta e ricaricare tutti i servizi? Tutte le modifiche ' .
+                'fatte da allora vengono annullate, quelle elencate qui e le altre.'],
+        'w_reverted' => ['The kept configuration is restored; the services reload in a few seconds.',
+            'La configuration gardée est restaurée ; les services se rechargent dans quelques secondes.',
+            'Die behaltene Konfiguration ist wiederhergestellt; die Dienste werden in einigen Sekunden neu ' .
+                'geladen.',
+            'La configuración conservada está restaurada; los servicios se recargan en unos segundos.',
+            'La configurazione mantenuta è ripristinata; i servizi si ricaricano tra pochi secondi.'],
+        'w_mail_sent' => ['The report was e-mailed to the address of the API key.',
+            'Le rapport a été envoyé par courriel à l\'adresse de la clé d\'API.',
+            'Der Bericht wurde an die Adresse des API-Schlüssels gesendet.',
+            'El informe se envió por correo a la dirección de la clave de API.',
+            'Il report è stato inviato per e-mail all\'indirizzo della chiave API.'],
+        'w_mail_no_address' => ['No report e-mailed: this API key has no address on the Kashef server.',
+            'Aucun rapport envoyé par courriel : cette clé d\'API n\'a pas d\'adresse sur le serveur Kashef.',
+            'Kein Bericht per E-Mail: Dieser API-Schlüssel hat keine Adresse auf dem Kashef-Server.',
+            'Ningún informe enviado por correo: esta clave de API no tiene dirección en el servidor Kashef.',
+            'Nessun report inviato per e-mail: questa chiave API non ha un indirizzo sul server Kashef.'],
+        'w_error' => ['Last round failed:',
+            'Dernier passage en échec :',
+            'Letzter Durchlauf fehlgeschlagen:',
+            'Última pasada fallida:',
+            'Ultimo passaggio non riuscito:'],
+        'f_watch' => ['Analyse every change',
+            'Analyser chaque changement',
+            'Jede Änderung analysieren',
+            'Analizar cada cambio',
+            'Analizza ogni modifica'],
+        'f_watch_help' => ['After each change of the configuration, the sanitised copy is sent without asking ' .
+            'again and its score compared with the kept configuration\'s. A lower score raises an alert in the ' .
+            'system status of every page, with the choice to keep the change or go back to the kept ' .
+            'configuration.',
+            'Après chaque changement de la configuration, la copie expurgée est envoyée sans nouvelle ' .
+                'confirmation et sa note comparée à celle de la configuration gardée. Une note plus basse ' .
+                'déclenche une alerte dans l\'état du système de chaque page, avec le choix de garder le ' .
+                'changement ou de revenir à la configuration gardée.',
+            'Nach jeder Änderung der Konfiguration wird die bereinigte Kopie ohne erneute Bestätigung gesendet ' .
+                'und ihre Bewertung mit der der behaltenen Konfiguration verglichen. Eine niedrigere Bewertung ' .
+                'löst eine Warnung im Systemstatus jeder Seite aus, mit der Wahl, die Änderung zu behalten oder ' .
+                'zur behaltenen Konfiguration zurückzukehren.',
+            'Tras cada cambio de la configuración, la copia depurada se envía sin nueva confirmación y su nota ' .
+                'se compara con la de la configuración conservada. Una nota más baja genera una alerta en el ' .
+                'estado del sistema de cada página, con la opción de conservar el cambio o volver a la ' .
+                'configuración conservada.',
+            'Dopo ogni modifica della configurazione, la copia ripulita viene inviata senza nuova conferma e il ' .
+                'suo punteggio confrontato con quello della configurazione mantenuta. Un punteggio più basso ' .
+                'genera un avviso nello stato del sistema di ogni pagina, con la scelta di mantenere la modifica ' .
+                'o tornare alla configurazione mantenuta.'],
+        'f_notify' => ['E-mail each report',
+            'Envoyer chaque rapport par courriel',
+            'Jeden Bericht per E-Mail senden',
+            'Enviar cada informe por correo',
+            'Inviare ogni report per e-mail'],
+        'f_notify_help' => ['With "Analyse every change": the Kashef server e-mails each report to the address ' .
+            'of the API key (the one verified when the key was requested).',
+            'Avec « Analyser chaque changement » : le serveur Kashef envoie chaque rapport par courriel à ' .
+                'l\'adresse de la clé d\'API (celle vérifiée lors de la demande de clé).',
+            'Mit „Jede Änderung analysieren“: Der Kashef-Server sendet jeden Bericht an die Adresse des ' .
+                'API-Schlüssels (die bei der Anfrage bestätigte).',
+            'Con «Analizar cada cambio»: el servidor Kashef envía cada informe por correo a la dirección de la ' .
+                'clave de API (la verificada al solicitarla).',
+            'Con «Analizza ogni modifica»: il server Kashef invia ogni report per e-mail all\'indirizzo della ' .
+                'chiave API (quello verificato alla richiesta).'],
     ];
 
     public static function lang($gui)

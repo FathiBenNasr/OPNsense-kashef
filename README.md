@@ -12,7 +12,7 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | | |
 |---|---|
-| Version | 0.6.0 |
+| Version | 0.7.0 |
 | Profil | greffon |
 | Logiciel parent | OPNsense |
 | Licence | BSD-2-Clause |
@@ -30,6 +30,12 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 - **Rien ne part sans vous** : la copie exacte s'affiche avec son SHA-256 ; l'envoi exige votre confirmation et
   n'accepte que la copie de cette empreinte.
 - Rapport d'audit **rapporté sur le pare-feu** (anglais, français, allemand, espagnol, italien ou arabe), téléchargeable ; note, lettre, alertes.
+- **Analyse à chaque changement** (option, décochée par défaut) : après chaque enregistrement de la configuration
+  (et toutes les 15 minutes au cas où), la copie expurgée part sans nouvelle confirmation et sa note est comparée à
+  celle de la configuration gardée. Si elle baisse, une alerte s'affiche dans l'état du système de chaque page, avec
+  ce qui a changé (secrets masqués) et deux boutons : **Garder le changement** ou **Revenir à la configuration
+  gardée** (toute la configuration, puis rechargement des services). Pour les règles et les alias, l'alerte arrive
+  en général avant le clic sur **Appliquer**. Le rapport peut aussi partir par courriel à l'adresse de la clé.
 - **Suppression immédiate** du rapport sur le serveur Kashef et sur le pare-feu, d'un clic.
 - Fonctionne avec le serveur public de Kashef (clé gratuite, demandée depuis la page du greffon et approuvée à la main).
 - Page en anglais, français, allemand, espagnol ou italien selon la langue de l'interface d'OPNsense.
@@ -61,7 +67,7 @@ l'interface. Installé ainsi, le greffon n'apparaît pas dans **Système › Fir
 sur sa page. Une fois l'installation faite, refermer l'accès SSH root s'il n'était ouvert que pour elle.
 
 **Par paquet** (essayé le 3 décembre 2026 sur OPNsense 26.7, FreeBSD 15.1) : dans un arbre `opnsense/plugins`,
-`make package` dans `security/kashef`, puis `pkg add work/pkg/os-kashef-0.6.0.pkg` sur le pare-feu. Installé ainsi,
+`make package` dans `security/kashef`, puis `pkg add work/pkg/os-kashef-0.7.0.pkg` sur le pare-feu. Installé ainsi,
 le greffon apparaît dans **Système › Firmware › Extensions** et se retire par `pkg delete os-kashef`.
 
 Détail et désinstallation : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#installation).

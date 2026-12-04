@@ -17,6 +17,7 @@
 | `/ui/kashef/` | session OPNsense + privilège | ACL `page-reporting-kashef` |
 | `/api/kashef/service/prepare`, `send`, `delete` | session ou clé d'API OPNsense + privilège | POST exigé ; `send` exige `reviewed=1` et un SHA-256 de 64 caractères hexadécimaux |
 | `/api/kashef/service/status`, `report` | idem | `report` : pièce jointe, `Content-Security-Policy: sandbox`, `nosniff` |
+| `/api/kashef/service/watchstate`, `keep`, `revert` | session ou clé d'API OPNsense + privilège | `keep` et `revert` : POST et `confirm=1` ; `revert` refusé sans alerte en cours, et ne restaure que la copie locale `/var/db/kashef/baseline.xml` (0600), jamais rien venu du serveur |
 | `configd kashef *` | root local | paramètre unique validé (SHA-256) |
 
 ## Données personnelles et secrets
@@ -37,6 +38,11 @@
 
 ## Risques résiduels
 
+- **Analyse à chaque changement** (option décochée par défaut) : la copie expurgée part sans relecture à chaque
+  changement. C'est le seul cas où une copie quitte le pare-feu sans confirmation ; il faut l'avoir coché. Un serveur
+  Kashef compromis ne peut rien faire écrire sur le pare-feu : au pire, il annonce une fausse baisse et pousse
+  l'administrateur à revenir à sa propre configuration gardée. Le courriel ne part qu'à l'adresse de la clé (vérifiée
+  côté serveur), jamais à une adresse fournie par le greffon.
 - Un nom d'élément inconnu porteur d'un secret (greffon tiers) passerait : la copie est montrée pour cette raison.
 - Le plan d'adressage IP part tel quel.
 - Le rapport contient la topologie analysée : à traiter comme document confidentiel.

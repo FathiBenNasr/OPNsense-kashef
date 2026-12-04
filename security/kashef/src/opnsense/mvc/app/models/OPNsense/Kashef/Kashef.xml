@@ -37,5 +37,13 @@
             <Required>Y</Required>
             <Default>0</Default>
         </keep_summary>
+        <watch type="BooleanField">
+            <Required>Y</Required>
+            <Default>0</Default>
+        </watch>
+        <notify type="BooleanField">
+            <Required>Y</Required>
+            <Default>1</Default>
+        </notify>
     </items>
 </model>

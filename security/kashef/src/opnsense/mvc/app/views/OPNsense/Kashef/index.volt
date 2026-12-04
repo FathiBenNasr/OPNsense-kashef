@@ -145,8 +145,59 @@
                 poll();
             });
         });
+        // ---- watch-on-change: alert when the score went down, keep or go back
+        function watchState() {
+            ajaxGet("/api/kashef/service/watchstate", {}, function (w) {
+                var box = $("#kashef_watchbox").empty();
+                if (w.error && !w.hasOwnProperty("watch")) { box.append($("<div class='alert alert-danger'>").text(errText(w))); return; }
+                if (!w.watch) { box.append($("<p class='text-muted'>").text(K.w_off)); return; }
+                if (w.alert) {
+                    var al = $("<div class='alert alert-warning'>").append($("<p>").append($("<b>")
+                        .text(K.w_alert.replace("{b}", w.alert.before).replace("{a}", w.alert.after))));
+                    if (w.alert.notify === "sent") { al.append($("<p>").text(K.w_mail_sent)); }
+                    if (w.alert.notify === "no_address") { al.append($("<p>").text(K.w_mail_no_address)); }
+                    if ((w.changes || []).length) {
+                        al.append($("<p>").text(K.w_changes));
+                        var ul = $("<ul style='font-family:monospace; font-size:12px'>");
+                        $.each(w.changes, function (i, c) {
+                            ul.append($("<li>").text(c.path + ": " + (c.before === null ? "∅" : c.before) + " → " +
+                                (c.after === null ? "∅" : c.after)));
+                        });
+                        al.append(ul);
+                        if (w.changes_total > w.changes.length) {
+                            al.append($("<p>").text(K.w_more.replace("{n}", w.changes_total - w.changes.length)));
+                        }
+                    }
+                    al.append($("<button type='button' class='btn btn-default' id='keepAct'>").text(K.w_keep), " ",
+                        $("<button type='button' class='btn btn-danger' id='revertAct'>").text(K.w_revert));
+                    box.append(al);
+                }
+                if (w.last_time) {
+                    box.append($("<p>").text(K.w_last + " " + new Date(w.last_time * 1000).toLocaleString() +
+                        (w.last_id ? " — " + w.last_id : "")));
+                } else {
+                    box.append($("<p class='text-muted'>").text(K.w_none));
+                }
+                if (w.error) { box.append($("<p class='text-danger'>").text(K.w_error + " " + w.error)); }
+            });
+        }
+        $("#kashef_watchbox").on("click", "#keepAct", function () {
+            if (!window.confirm(K.w_keep_confirm)) { return; }
+            ajaxCall("/api/kashef/service/keep", {"confirm": "1"}, function (data) {
+                if (data.error) { showError(data); }
+                watchState();
+            });
+        });
+        $("#kashef_watchbox").on("click", "#revertAct", function () {
+            if (!window.confirm(K.w_revert_confirm)) { return; }
+            ajaxCall("/api/kashef/service/revert", {"confirm": "1"}, function (data) {
+                if (data.error) { showError(data); return; }
+                $("#kashef_watchbox").empty().append($("<div class='alert alert-info'>").text(K.w_reverted));
+            });
+        });
         keyInfo();
         poll();
+        watchState();
     });
 </script>
 
@@ -155,6 +206,11 @@
     <div class="col-md-12">
         <button class="btn btn-primary" id="saveAct" type="button"><b>{{ k['save'] }}</b> <i id="saveAct_progress"></i></button>
     </div>
+</div>
+
+<div class="content-box" style="padding: 1em;">
+    <h2 style="margin-top:0">{{ k['w_title'] }}</h2>
+    <div id="kashef_watchbox"></div>
 </div>
 
 <div class="content-box" style="padding: 1em;">

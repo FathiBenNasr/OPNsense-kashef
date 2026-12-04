@@ -1,0 +1,13 @@
+{
+  "revision_compte": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "    return hashlib.sha256(REVISION_RE.sub(b\"\", data)).hexdigest()", "    return hashlib.sha256(data).hexdigest()"],
+  "option_ignoree": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "    if not cfg[\"watch\"]:\n        return {\"status\": \"off\"}", "    if False:\n        return {\"status\": \"off\"}"],
+  "pas_d_attente": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "    if not settle and now() - os.path.getmtime(CONFIG) < SETTLE:", "    if False:"],
+  "baisse_ignoree": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "        if before is not None and after is not None and after < before:", "        if False:"],
+  "reference_avancee_malgre_alerte": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "        else:                                    # no drop (or back to the reference): this one becomes the reference\n            w.pop(\"alert\", None)\n            _keep_baseline(data, w)\n            w[\"baseline_score\"] = after", "        else:\n            w.pop(\"alert\", None)\n            w[\"baseline_score\"] = after\n        _keep_baseline(data, w)"],
+  "reference_score_precedent": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "        before = w.get(\"baseline_score\")\n", "        before = None\n"],
+  "secrets_dans_diff": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "    a = _flat(sanitise(old, identity=False)[0])\n    b = _flat(sanitise(new, identity=False)[0])", "    a = _flat(old)\n    b = _flat(new)"],
+  "notify_manuel": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "    if auto:\n        fields.append(", "    if True:\n        fields.append("],
+  "purge_manuelle": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "            delete(next(a for a in reversed(analyses) if a.get(\"auto\"))[\"id\"])", "            delete(analyses[-1][\"id\"])"],
+  "regle_ajoutee_eclatee": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "        if item and whole.get(item):", "        if False:"],
+  "keep_sans_score": ["security/kashef/src/opnsense/scripts/OPNsense/Kashef/kashef.py", "    if alert:\n        w[\"baseline_score\"] = alert[\"after\"]", "    if False:\n        pass"]
+}

@@ -10,12 +10,18 @@ server once the administrator has reviewed it, follow the analysis, fetch the re
     kashef.py keyrequest E N O   asks the Kashef server for a community key (base64url e-mail, name, organisation)
     kashef.py keystatus          follows the key request; once approved, the key is kept in apikey.pending (0600)
     kashef.py keydone            forgets the request and the pending key (the GUI saved it in the settings)
+    kashef.py watch [--settle]   watch-on-change (option, off by default): a changed configuration is sent, analysed,
+                                 its score compared with the previous one; a lower score raises an alert
+    kashef.py watchstate         the alert, if any, with the list of what changed since the kept configuration
+    kashef.py keep               the administrator keeps the change: the current configuration becomes the reference
 
 Nothing leaves the firewall except on `send`, and `send` only sends the exact bytes shown by `prepare` (same
-SHA-256). Secrets are removed before anything is written: password hashes, pre-shared keys, private keys, API
+SHA-256) — or, when the administrator turned watch-on-change on, on `watch`, which sends the same sanitised copy
+of each new configuration without asking again. Secrets are removed before anything is written: password hashes, pre-shared keys, private keys, API
 keys, OTP seeds, RADIUS / LDAP / SNMP / dynamic DNS secrets. Kashef does not need them. Only the Python standard
 library is used.
 """
+import fcntl
 import hashlib
 import hmac
 import json
@@ -30,7 +36,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.6.0"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.7.0"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
@@ -170,7 +176,8 @@ def settings(path=None):
         return ((el.text or d) if el is not None else d).strip()
     return {"server": get("server", "https://kashef.convergent.tn").rstrip("/"), "apikey": get("apikey"),
             "language": get("language", "en"), "identity": get("identity", "1") == "1",
-            "descriptions": get("descriptions", "0") == "1", "keep_summary": get("keep_summary", "0") == "1"}
+            "descriptions": get("descriptions", "0") == "1", "keep_summary": get("keep_summary", "0") == "1",
+            "watch": get("watch", "0") == "1", "notify": get("notify", "1") == "1"}
 
 
 def _write(path, data, mode=0o600):
@@ -360,9 +367,13 @@ def _save(analyses):
     _write(STATE, json.dumps({"analyses": analyses}))
 
 
-def send(reviewed_sha):
+def send(reviewed_sha, auto=False):
     cfg = settings()
     analyses = _analyses()
+    if auto:                                     # watch-on-change makes room by itself: its oldest analysis goes
+        while len(analyses) >= MAX_KEPT and any(a.get("auto") for a in analyses):
+            delete(next(a for a in reversed(analyses) if a.get("auto"))["id"])
+            analyses = _analyses()
     if len(analyses) >= MAX_KEPT:
         raise ValueError(f"{MAX_KEPT} reports are kept already: delete older ones first")
     with open(PENDING, "rb") as fh:
@@ -372,6 +383,8 @@ def send(reviewed_sha):
     boundary = uuid.uuid4().hex
     fields = [("device.external_id", device_id()), ("outputs", "pdf"), ("languages", cfg["language"]),
               ("keep_summary", "1" if cfg["keep_summary"] else "0")]
+    if auto:
+        fields.append(("notify", "1" if cfg["notify"] else "0"))
     parts = b"".join(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode() for k, v in fields)
     parts += (f"--{boundary}\r\nContent-Disposition: form-data; name=\"config\"; filename=\"config.xml\"\r\n"
               "Content-Type: application/xml\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
@@ -379,6 +392,8 @@ def send(reviewed_sha):
     if not ID_RE.match(res.get("id") or ""):
         raise ValueError("the server did not return an analysis id")
     st = {"id": res["id"], "sent": time.time(), "sha256": reviewed_sha, "status": res.get("status", "queued")}
+    if auto:
+        st["auto"] = True
     _save([st] + analyses)
     os.remove(PENDING)                                   # the copy was sent: nothing sanitised lingers on disk
     return st
@@ -403,6 +418,7 @@ def status():
             st["score"] = (res.get("score") or {}).get("overall")
             st["grade"] = (res.get("score") or {}).get("grade")
             st["alerts"] = (res.get("score") or {}).get("alerts", [])
+            st["notify"] = res.get("notify")
         elif st["status"] == "failed":
             st["error"] = res.get("error")
     if analyses:
@@ -430,6 +446,207 @@ def delete(aid):
     return {"status": "deleted", "id": aid}
 
 
+# ------------------------------------------------------------------ watch-on-change
+WATCH = os.path.join(STATE_DIR, "watch.json")
+BASELINE = os.path.join(STATE_DIR, "baseline.xml")     # the configuration kept as reference (0600, like /conf/backup)
+LOCK = os.path.join(STATE_DIR, "watch.lock")
+SETTLE = 90                                     # seconds without a new save before a change is analysed
+SETTLE_MAX = 900                                # ...but never wait longer than this
+WAIT_DONE = 600                                 # seconds to wait for the analysis
+MAX_CHANGES = 60
+REVISION_RE = re.compile(rb"<revision>.*?</revision>", re.S)
+
+
+def fingerprint(data):
+    """SHA-256 of a configuration without its <revision> block: saving without changing anything is not a change."""
+    return hashlib.sha256(REVISION_RE.sub(b"", data)).hexdigest()
+
+
+def _flat(data):
+    """{path: value} of the leaves of a configuration, secrets already replaced. MVC items are named by their uuid,
+    so that a rule moved or added does not make every following rule look changed."""
+    out = {}
+
+    def walk(el, path):
+        seen = {}
+        for c in el:
+            tag = _local(c.tag)
+            if tag == "revision":
+                continue
+            if c.get("uuid"):
+                key = f"{tag}[{c.get('uuid')[:8]}]"
+            else:
+                seen[tag] = seen.get(tag, 0) + 1
+                key = f"{tag}[{seen[tag]}]" if seen[tag] > 1 else tag
+            here = f"{path}/{key}" if path else key
+            if len(c):
+                walk(c, here)
+            else:
+                out[here] = (c.text or "").strip()
+    walk(ET.fromstring(data), "")
+    return out
+
+
+ITEM_RE = re.compile(r"^(.*?\[[0-9a-f]{8}\])/")
+
+
+def _summary(fields):
+    """One line for an item added or removed whole: its non-empty fields, description first."""
+    order = sorted(fields, key=lambda k: (k not in ("description", "descr"), k))
+    return "; ".join(f"{k}={fields[k]}" for k in order if fields[k])[:200]
+
+
+def changes(old, new):
+    """What changed between two configurations, as [{path, before, after}], secrets never shown. An item (rule,
+    alias…) added or removed whole is one line; a field that only appears empty is not a change."""
+    a = _flat(sanitise(old, identity=False)[0])
+    b = _flat(sanitise(new, identity=False)[0])
+    diff = [k for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k) and not (
+        (k not in a and b.get(k) == "") or (k not in b and a.get(k) == ""))]
+    whole = {}
+    for k in diff:                                   # items whose every field is new (or gone)
+        m = ITEM_RE.match(k)
+        if m:
+            item = m.group(1)
+            if item not in whole:
+                ka = [x for x in a if x.startswith(item + "/")]
+                kb = [x for x in b if x.startswith(item + "/")]
+                whole[item] = "added" if not ka else "removed" if not kb else None
+    out, done = [], set()
+    for k in diff:
+        m = ITEM_RE.match(k)
+        item = m.group(1) if m else None
+        if item and whole.get(item):
+            if item in done:
+                continue
+            done.add(item)
+            side = b if whole[item] == "added" else a
+            fields = {x[len(item) + 1:]: side[x] for x in side if x.startswith(item + "/")}
+            text = _summary(fields)
+            out.append({"path": item, "before": None if whole[item] == "added" else text,
+                        "after": text if whole[item] == "added" else None})
+        else:
+            out.append({"path": k, "before": None if k not in a else a[k][:120],
+                        "after": None if k not in b else b[k][:120]})
+    return out[:MAX_CHANGES], len(out)
+
+
+def _watch_state():
+    try:
+        with open(WATCH, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def _keep_baseline(data, w):
+    _write(BASELINE, data)
+    w["baseline"] = fingerprint(data)
+    w["baseline_time"] = time.time()
+
+
+def watch(settle=False, now=time.time, sleep=time.sleep):
+    """One round of watch-on-change (cron every 15 minutes, and the config hook after each save).
+    Unchanged configuration: nothing. Changed: the sanitised copy is sent, the score compared with the last one."""
+    cfg = settings()
+    if not cfg["watch"]:
+        return {"status": "off"}
+    if not re.match(r"^rs_[A-Za-z0-9_-]{30,80}$", cfg["apikey"]):
+        return {"status": "no_key"}
+    os.makedirs(STATE_DIR, mode=0o700, exist_ok=True)
+    lock = open(LOCK, "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return {"status": "busy"}                # another round runs: it will see this change too
+    try:
+        start = now()
+        while settle and now() - os.path.getmtime(CONFIG) < SETTLE and now() - start < SETTLE_MAX:
+            sleep(15)                            # the administrator is still saving: wait until it settles
+        with open(CONFIG, "rb") as fh:
+            data = fh.read()
+        w = _watch_state()
+        fp = fingerprint(data)
+        if fp == w.get("last"):
+            return {"status": "unchanged"}
+        if not settle and now() - os.path.getmtime(CONFIG) < SETTLE:
+            return {"status": "settling"}
+        if "baseline" not in w:                  # first round: this configuration is the reference
+            _keep_baseline(data, w)
+        summary = prepare()
+        try:
+            st = send(summary["sha256"], auto=True)
+        except urllib.error.HTTPError as e:
+            w["error"] = f"server answered {e.code}"
+            _write(WATCH, json.dumps(w))
+            raise
+        w.pop("error", None)
+        w["last"], w["last_id"], w["last_time"] = fp, st["id"], now()
+        _write(WATCH, json.dumps(w))
+        deadline = now() + WAIT_DONE
+        res = None
+        while now() < deadline:
+            res = next((a for a in status()["analyses"] if a["id"] == st["id"]), None)
+            if res and res["status"] in ("done", "failed"):
+                break
+            sleep(5)
+        if not res or res["status"] != "done":
+            return {"status": res["status"] if res else "unknown", "id": st["id"]}
+        w = _watch_state()
+        # the reference is the score of the kept configuration; before the first one, the last analysis sent
+        before = w.get("baseline_score")
+        if before is None:
+            before = next((a.get("score") for a in _analyses()
+                           if a["id"] != st["id"] and a.get("status") == "done" and a.get("score") is not None), None)
+        after = res.get("score")
+        if before is not None and after is not None and after < before:
+            w["alert"] = {"id": st["id"], "before": before, "after": after, "grade": res.get("grade"),
+                          "time": now(), "notify": res.get("notify")}
+        else:                                    # no drop (or back to the reference): this one becomes the reference
+            w.pop("alert", None)
+            _keep_baseline(data, w)
+            w["baseline_score"] = after
+        _write(WATCH, json.dumps(w))
+        return {"status": "analysed", "id": st["id"], "before": before, "after": after, "alert": "alert" in w}
+    finally:
+        fcntl.flock(lock, fcntl.LOCK_UN)
+        lock.close()
+
+
+def watchstate():
+    w = _watch_state()
+    out = {"watch": settings()["watch"], "last_time": w.get("last_time"), "last_id": w.get("last_id"),
+           "baseline_time": w.get("baseline_time"), "error": w.get("error")}
+    if "alert" in w:
+        out["alert"] = w["alert"]
+        try:
+            with open(BASELINE, "rb") as fh, open(CONFIG, "rb") as cur:
+                out["changes"], out["changes_total"] = changes(fh.read(), cur.read())
+        except (OSError, ValueError, ET.ParseError):
+            out["changes"], out["changes_total"] = [], 0
+    return out
+
+
+def keep():
+    """The administrator keeps the change: the alert goes and the current configuration becomes the reference."""
+    w = _watch_state()
+    alert = w.pop("alert", None)
+    with open(CONFIG, "rb") as fh:
+        _keep_baseline(fh.read(), w)
+    if alert:
+        w["baseline_score"] = alert["after"]
+    _write(WATCH, json.dumps(w))
+    return {"status": "kept"}
+
+
+def reverted():
+    """Called once the GUI restored the reference configuration: the alert goes; the next round analyses it."""
+    w = _watch_state()
+    w.pop("alert", None)
+    _write(WATCH, json.dumps(w))
+    return {"status": "reverted"}
+
+
 def main(argv):
     try:
         if argv[:1] == ["prepare"]:
@@ -448,9 +665,17 @@ def main(argv):
             out = keystatus()
         elif argv[:1] == ["keydone"]:
             out = keydone()
+        elif argv[:1] == ["watch"]:
+            out = watch(settle="--settle" in argv[1:])
+        elif argv[:1] == ["watchstate"]:
+            out = watchstate()
+        elif argv[:1] == ["keep"]:
+            out = keep()
+        elif argv[:1] == ["reverted"]:
+            out = reverted()
         else:
             out = {"error": "usage: kashef.py prepare | send <sha256> | status | delete <id> | info | keyrequest E N O | "
-                            "keystatus | keydone"}
+                            "keystatus | keydone | watch [--settle] | watchstate | keep | reverted"}
     except urllib.error.HTTPError as e:
         detail = e.read(2000).decode("utf-8", "replace")
         try:

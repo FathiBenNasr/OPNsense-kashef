@@ -18,6 +18,13 @@ WWW: https://kashef.convergent.tn
 Plugin Changelog
 ================
 
+0.7.0
+
+* Optional analysis of every configuration change: the score is
+  compared with the kept configuration's; a lower one raises an alert
+  in the system status, with "keep the change" or "go back"
+* Optional e-mail of each report to the address of the API key
+
 0.6.0
 
 * Each firewall is its own device at Kashef (identifier derived from

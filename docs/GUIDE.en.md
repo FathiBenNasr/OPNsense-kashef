@@ -26,6 +26,28 @@ fixed, findings that appeared. The public server erases reports after 7 days: to
 score and findings 90 days** (off by default). Only the score and the findings list then stay, 90 days after the
 analysis; neither the report nor the configuration.
 
+## Analyse every change
+
+Tick **Analyse every change** (and, if wanted, **E-mail each report**), then **Save**. From then on:
+
+1. After each save of the configuration, the plugin waits until the saves stop (90 seconds), prepares the same
+   sanitised copy as by hand and sends it without asking again. A save that changes nothing sends nothing. A check
+   every 15 minutes catches a change made outside the GUI.
+2. The score is compared with the **kept configuration**'s (the last one whose score did not go down, or the one you
+   kept).
+3. If it went down, the system status (top of every page) shows a "Kashef" alert. The **Analyse every change**
+   section of the plugin page shows the scores before and after, what changed (secrets hidden), and two buttons:
+   - **Keep the change**: the current configuration becomes the reference;
+   - **Go back to the kept configuration**: the **whole** kept configuration is restored (a new revision, visible in
+     System > Configuration > History), then every service is reloaded. Every change made since is undone, the
+     listed ones and any other.
+4. Firewall rules and aliases are not active before the click on **Apply**: the alert usually comes first, which
+   leaves time to go back without having applied.
+
+With a community key, the public server accepts 10 analyses per 24 hours: beyond, the round fails and the page says
+so; the next one retries. To make room, the plugin deletes its own oldest automatic analyses (never those sent by
+hand).
+
 ## Delete
 
 **Delete the report**, on the line of the chosen report (its id is shown before confirming), erases that analysis on

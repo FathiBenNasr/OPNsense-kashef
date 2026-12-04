@@ -12,7 +12,7 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 | | |
 |---|---|
-| Version | 0.6.0 |
+| Version | 0.7.0 |
 | Profile | plugin |
 | Parent software | OPNsense |
 | Licence | BSD-2-Clause |
@@ -30,6 +30,12 @@ A sample report is online: https://kashef.convergent.tn/sample
 - **Nothing leaves without you**: the exact copy is shown with its SHA-256; sending needs your confirmation and only
   accepts the copy with that fingerprint.
 - The audit report **comes back to the firewall** (English, French, German, Spanish, Italian or Arabic), as a download; score, grade, alerts.
+- **Analysis of every change** (option, off by default): after each save of the configuration (and every
+  15 minutes as a fallback), the sanitised copy is sent without asking again and its score compared with the kept
+  configuration's. If it went down, an alert shows in the system status of every page, with what changed (secrets
+  hidden) and two buttons: **Keep the change** or **Go back to the kept configuration** (the whole configuration,
+  then every service reloaded). For rules and aliases, the alert usually comes before the click on **Apply**. The
+  report can also be e-mailed to the address of the API key.
 - **Immediate deletion** of the report on the Kashef server and on the firewall, in one click.
 - Works with the Kashef public server (free key, requested from the plugin page and approved by hand).
 
@@ -60,7 +66,7 @@ Installed this way, the plugin does not show in **System › Firmware › Plugin
 Once installed, close root SSH access if it was opened only for this.
 
 **As a package** (tried on 3 December 2026 on OPNsense 26.7, FreeBSD 15.1): in an `opnsense/plugins` tree,
-`make package` in `security/kashef`, then `pkg add work/pkg/os-kashef-0.6.0.pkg` on the firewall. Installed this way,
+`make package` in `security/kashef`, then `pkg add work/pkg/os-kashef-0.7.0.pkg` on the firewall. Installed this way,
 the plugin shows in **System › Firmware › Plugins** and is removed with `pkg delete os-kashef`.
 
 Details and removal: [docs/ADMINISTRATION.en.md](docs/ADMINISTRATION.en.md#installation).

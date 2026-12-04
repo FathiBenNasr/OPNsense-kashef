@@ -4,6 +4,28 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.7.0] — 2026-12-04
+
+### Ajouté
+
+- **Analyse à chaque changement** (demande du propriétaire ; option « Analyser chaque changement », décochée par
+  défaut). Après chaque enregistrement de la configuration (crochet `rc.syshook.d/config/50-kashef`, plus une
+  vérification toutes les 15 minutes par `cron.d/kashef.cron`), une fois les enregistrements terminés, la copie
+  expurgée part sans nouvelle confirmation et sa note est comparée à celle de la **configuration gardée**. Une note
+  plus basse affiche une alerte dans l'état du système de chaque page (`KashefStatus`), et la page du greffon montre
+  ce qui a changé (secrets masqués, règles repérées par leur UUID) avec deux choix :
+  - **Garder le changement** : la configuration actuelle devient la référence ;
+  - **Revenir à la configuration gardée** : toute la configuration est restaurée depuis la copie locale, puis les
+    services sont rechargés (choix du propriétaire : toute la configuration plutôt que les seules règles).
+  Un enregistrement sans changement (seule la révision diffère) n'envoie rien. Pour les règles et les alias, l'alerte
+  arrive en général avant le clic sur **Appliquer**.
+- **Rapport par courriel** (option « Envoyer chaque rapport par courriel », cochée par défaut avec la précédente) : le
+  serveur Kashef (1.113.0) envoie le PDF et la note avant et après à l'adresse de la clé d'API, jamais à une adresse
+  fournie par le greffon.
+- Le greffon fait de la place lui-même : quand 20 rapports sont gardés, sa plus ancienne analyse automatique est
+  supprimée (jamais une analyse envoyée à la main).
+- Tests : `tests/test_watch.py`.
+
 ## [0.6.0] — 2026-12-04
 
 ### Modifié

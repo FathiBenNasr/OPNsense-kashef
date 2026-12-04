@@ -34,4 +34,16 @@
         <type>checkbox</type>
         <help>When a report is deleted, the Kashef server keeps its score and the list of its findings (no report, no configuration) 90 days after the analysis, so that the next report shows what improved or degraded. Off: deleting a report also erases them.</help>
     </field>
+    <field>
+        <id>kashef.watch</id>
+        <label>Analyse every change</label>
+        <type>checkbox</type>
+        <help>After each change of the configuration, send the sanitised copy without asking again and compare the score with the kept configuration. A lower score raises an alert at the top of every page, with the choice to keep the change or go back to the kept configuration.</help>
+    </field>
+    <field>
+        <id>kashef.notify</id>
+        <label>E-mail each report</label>
+        <type>checkbox</type>
+        <help>With "Analyse every change": the Kashef server e-mails each report to the address of the API key (the one verified when the key was requested).</help>
+    </field>
 </form>

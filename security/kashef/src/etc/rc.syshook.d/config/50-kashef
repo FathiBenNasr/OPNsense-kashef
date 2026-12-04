@@ -1,0 +1,5 @@
+#!/bin/sh
+# Kashef watch-on-change: after each configuration save, one round in the background (it waits until the saves
+# stop, then analyses the new configuration). Does nothing unless the option is on in Reporting > Kashef.
+/usr/sbin/daemon -f /usr/local/opnsense/scripts/OPNsense/Kashef/kashef.py watch --settle
+exit 0

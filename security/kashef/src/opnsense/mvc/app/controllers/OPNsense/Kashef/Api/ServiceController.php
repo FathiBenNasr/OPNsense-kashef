@@ -140,6 +140,53 @@ class ServiceController extends ApiControllerBase
     }
 
     /**
+     * Watch-on-change: the alert (score lower than the kept configuration's) and what changed since.
+     */
+    public function watchstateAction()
+    {
+        return $this->run('watchstate');
+    }
+
+    /**
+     * The administrator keeps the change: the current configuration becomes the reference.
+     */
+    public function keepAction()
+    {
+        if (!$this->request->isPost() || $this->request->getPost('confirm') !== '1') {
+            return ['error' => 'POST and confirmation required'];
+        }
+        return $this->run('keep');
+    }
+
+    /**
+     * The administrator goes back to the kept configuration: the whole configuration is restored from the
+     * reference copy (never from anything the Kashef server sent), saved as a new revision, then every service
+     * is reloaded a few seconds later, after this answer has left.
+     */
+    public function revertAction()
+    {
+        if (!$this->request->isPost() || $this->request->getPost('confirm') !== '1') {
+            return ['error' => 'POST and confirmation required'];
+        }
+        $state = $this->run('watchstate');
+        if (empty($state['alert'])) {
+            return ['error' => 'no alert: nothing to go back from'];
+        }
+        $file = '/var/db/kashef/baseline.xml';
+        if (!is_file($file)) {
+            return ['error' => 'the kept configuration is missing'];
+        }
+        $cnf = \OPNsense\Core\Config::getInstance();
+        if (!$cnf->restoreBackup($file)) {
+            return ['error' => 'the kept configuration could not be restored'];
+        }
+        $cnf->save();
+        $this->run('reverted');
+        (new Backend())->configdRun('service reload delay');
+        return ['status' => 'reverted'];
+    }
+
+    /**
      * The PDF report of one analysis, named by its id (?id=an_…).
      */
     public function reportAction()

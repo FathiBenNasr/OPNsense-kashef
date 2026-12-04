@@ -17,6 +17,7 @@
 | `/ui/kashef/` | OPNsense session + privilege | ACL `page-reporting-kashef` |
 | `/api/kashef/service/prepare`, `send`, `delete` | session or OPNsense API key + privilege | POST required; `send` requires `reviewed=1` and a 64-hex-digit SHA-256 |
 | `/api/kashef/service/status`, `report` | same | `report`: attachment, `Content-Security-Policy: sandbox`, `nosniff` |
+| `/api/kashef/service/watchstate`, `keep`, `revert` | OPNsense session or API key + privilege | `keep` and `revert`: POST and `confirm=1`; `revert` refused without a pending alert, and restores only the local copy `/var/db/kashef/baseline.xml` (0600), never anything from the server |
 | `configd kashef *` | local root | parameters validated (SHA-256, e-mail address) |
 
 ## Personal data and secrets
@@ -37,6 +38,11 @@
 
 ## Residual risks
 
+- **Analyse every change** (option, off by default): the sanitised copy leaves without review at each change. It is
+  the only case where a copy leaves the firewall without confirmation; it must have been ticked. A compromised Kashef
+  server cannot have anything written on the firewall: at worst it announces a false drop and pushes the
+  administrator back to their own kept configuration. The e-mail goes only to the key's address (verified on the
+  server side), never to an address given by the plugin.
 - An unknown element name carrying a secret (third-party plugin) would go through: the copy is shown for that reason.
 - The IP addressing plan leaves as is.
 - The report contains the analysed topology: treat it as a confidential document.
