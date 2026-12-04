@@ -18,6 +18,10 @@ WWW: https://kashef.convergent.tn
 Plugin Changelog
 ================
 
+0.5.2
+
+* Download and delete buttons with the icons of the OPNsense grids
+
 0.5.1
 
 * Option: keep score and findings 90 days on the Kashef server after a

@@ -4,6 +4,14 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.5.2] — 2026-12-04
+
+### Modifié
+
+- **Boutons de la liste des rapports aux icônes d'OPNsense** (demande du propriétaire) : télécharger
+  `fa-cloud-download`, supprimer `fa-trash-o`, sur des boutons `btn-xs btn-default` avec infobulle, comme dans les
+  tableaux d'OPNsense (`opnsense_bootgrid.js`).
+
 ## [0.5.1] — 2026-12-03
 
 ### Ajouté

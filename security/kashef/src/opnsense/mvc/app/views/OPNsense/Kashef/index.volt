@@ -90,16 +90,21 @@
                 var score = (a.score !== undefined && a.score !== null)
                     ? a.score + "/100 (" + a.grade + ")" + ((a.alerts || []).length ? " — " + K.urgent : "") : "";
                 var acts = $("<td>");
+                // same buttons and icons as the OPNsense grids (opnsense_bootgrid.js): text in the tooltip
                 if (a.report) {
-                    acts.append($("<a class='btn btn-xs btn-primary'>")
-                        .attr("href", "/api/kashef/service/report?id=" + encodeURIComponent(a.id)).text(K.download), " ");
+                    acts.append($("<a class='btn btn-xs btn-default bootgrid-tooltip'>")
+                        .attr("href", "/api/kashef/service/report?id=" + encodeURIComponent(a.id))
+                        .attr("title", K.download).attr("aria-label", K.download)
+                        .append($("<span class='fa fa-fw fa-cloud-download'>")), " ");
                 }
-                acts.append($("<button type='button' class='btn btn-xs btn-default kashef-del'>")
-                    .attr("data-id", a.id).text(K.delete));
+                acts.append($("<button type='button' class='btn btn-xs btn-default bootgrid-tooltip kashef-del'>")
+                    .attr("data-id", a.id).attr("title", K.delete).attr("aria-label", K.delete)
+                    .append($("<span class='fa fa-fw fa-trash-o'>")));
                 rows.append($("<tr>").append($("<td>").text(sent), $("<td>").append($("<code>").text(a.id)),
                     $("<td>").append(st), $("<td>").text(score), acts));
                 if (a.status === "queued" || a.status === "running") { pending = true; }
             });
+            rows.find(".bootgrid-tooltip").tooltip({container: "body"});
             $("#kashef_reports").toggle((data.analyses || []).length > 0);
             $("#kashef_none").toggle((data.analyses || []).length === 0);
             if (pending) { setTimeout(poll, 5000); }
