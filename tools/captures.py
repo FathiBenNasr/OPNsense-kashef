@@ -60,6 +60,14 @@ def fake_answers():
         "info_key": {"plugin_version": k.VERSION, "email": "admin@example.org", "hostname": "opn-demo",
                      "has_key": True},
         "prepare": summary,
+        "visibility": {"raqib": True, "norules": False, "undo": ["crowdsec"], "items": [
+            {"id": "target", "state": "on", "personal": False, "count": None},
+            {"id": "ids", "state": "off", "personal": False, "count": 3},
+            {"id": "crowdsec", "state": "on", "personal": False, "count": None},
+            {"id": "defaultblock", "state": "on", "personal": False, "count": None},
+            {"id": "rules", "state": "off", "personal": False, "count": 4},
+            {"id": "unbound", "state": "off", "personal": True, "count": None}]},
+        "watch_off": {"watch": False},
         "status_none": {"status": "none", "analyses": []},
         "status_done": {"status": "running", "analyses": [
             {"id": "an_" + hashlib.sha256(out).hexdigest()[:24], "sent": 1796336000, "status": "running"},
@@ -89,11 +97,26 @@ def main():
         page.route("**/api/kashef/service/prepare*", answer("prepare"))
         page.route(re.compile(r".*/api/kashef/service/(send|delete|keyrequest|keystatus|keydone).*"),
                    lambda route: route.abort())                    # nothing is ever sent from the bench
+        page.route(re.compile(r".*/api/kashef/service/(keep|revert).*"), lambda route: route.abort())
+        page.route("**/api/kashef/service/watchstate*", answer("watch_off"))
+        page.route("**/api/kashef/settings/set*", lambda route: route.abort())
         page.goto(base + "/")
         page.fill("#usernamefld", user)
         page.fill("#passwordfld", pw)
         page.click("button[name=login]")
         page.wait_for_load_state("networkidle")
+
+        # the account holds the audit privilege only: the real firewall must refuse it the logging page
+        for verb, path in (("get", "get"), ("post", "apply"), ("post", "undo")):
+            r = getattr(ctx.request, verb)(base + "/api/kashef/visibility/" + path, max_redirects=0)
+            print("visibility/" + path, "without its privilege: HTTP", r.status)
+            if r.status not in (302, 401, 403) or "items" in r.text():      # OPNsense refuses by a redirect to /
+                raise SystemExit("the logging page is open to an account without its privilege")
+        page.goto(base + "/ui/kashef/")
+        page.wait_for_load_state("networkidle")
+        print("logging section shown without its privilege:", page.locator("#kashef_visibility").is_visible())
+        page.route("**/api/kashef/visibility/get*", answer("visibility"))
+        page.route(re.compile(r".*/api/kashef/visibility/(apply|undo).*"), lambda route: route.abort())
 
         def shot(name, full=False):
             page.evaluate(HIDE_HOST)
@@ -116,8 +139,16 @@ def main():
         page.route("**/api/kashef/service/status*", answer("status_done"))
         page.goto(base + "/ui/kashef/")
         page.wait_for_selector("#kashef_reports tbody tr")
-        page.locator("#kashef_reports").scroll_into_view_if_needed()
+        page.locator("#kashef_reports .kashef-pick").nth(1).check()
+        page.locator("#kashef_reports .kashef-pick").nth(2).check()
+        page.wait_for_timeout(6000)                                # the list is redrawn every 5 s: the ticks must stay
+        if page.locator("#kashef_reports .kashef-pick:checked").count() != 2 or page.locator("#kashef_delsel").is_disabled():
+            raise SystemExit("the selection was lost when the list was redrawn")
+        page.locator("#kashef_delsel").scroll_into_view_if_needed()
         shot("rapports.png")
+        page.locator(".kashef-vis[value=ids]").check()
+        page.locator("#visUndo").scroll_into_view_if_needed()
+        shot("journalisation.png")
         b.close()
 
 

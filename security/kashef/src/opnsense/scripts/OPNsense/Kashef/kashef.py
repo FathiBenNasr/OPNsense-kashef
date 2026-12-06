@@ -5,7 +5,7 @@ server once the administrator has reviewed it, follow the analysis, fetch the re
     kashef.py prepare            sanitised copy of /conf/config.xml -> /var/db/kashef/pending.xml, JSON summary
     kashef.py send <sha256>      sends pending.xml, only if its SHA-256 is the one the administrator reviewed
     kashef.py status             lists the analyses sent; fetches each PDF report when it is ready
-    kashef.py delete <id>        deletes one analysis on the server and its report on the firewall
+    kashef.py delete <id>[,<id>] deletes analyses on the server and their reports on the firewall
     kashef.py info               administrator e-mail and host name (to prefill the key request), request state
     kashef.py keyrequest E N O   asks the Kashef server for a community key (base64url e-mail, name, organisation)
     kashef.py keystatus          follows the key request; once approved, the key is kept in apikey.pending (0600)
@@ -36,7 +36,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.7.0"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.8.0"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
@@ -446,6 +446,23 @@ def delete(aid):
     return {"status": "deleted", "id": aid}
 
 
+def delete_many(ids):
+    """Deletes the analyses named (comma-separated). Every id is checked before the first one goes; a server error on
+    one leaves it listed and does not stop the others."""
+    ids = list(dict.fromkeys(ids.split(",")))
+    known = {a["id"] for a in _analyses()}
+    if not 0 < len(ids) <= MAX_KEPT * 2 or any(not report_path(i) or i not in known for i in ids):
+        raise ValueError("unknown analysis")
+    deleted, failed = [], []
+    for i in ids:
+        try:
+            delete(i)
+            deleted.append(i)
+        except (OSError, ValueError):                    # HTTPError and URLError are OSErrors
+            failed.append(i)
+    return {"status": "partial" if failed else "deleted", "deleted": deleted, "failed": failed}
+
+
 # ------------------------------------------------------------------ watch-on-change
 WATCH = os.path.join(STATE_DIR, "watch.json")
 BASELINE = os.path.join(STATE_DIR, "baseline.xml")     # the configuration kept as reference (0600, like /conf/backup)
@@ -656,7 +673,7 @@ def main(argv):
         elif argv[:1] == ["status"]:
             out = status()
         elif argv[:1] == ["delete"] and len(argv) == 2:
-            out = delete(argv[1])
+            out = delete_many(argv[1]) if "," in argv[1] else delete(argv[1])
         elif argv[:1] == ["info"]:
             out = info()
         elif argv[:1] == ["keyrequest"] and len(argv) == 4:

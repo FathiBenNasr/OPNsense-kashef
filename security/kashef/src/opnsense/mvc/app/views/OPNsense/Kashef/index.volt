@@ -82,6 +82,7 @@
         function showStatus(data) {
             if (data.error) { showError(data); return; }
             $("#kashef_status").empty();
+            var ticked = picked();                               // the list is redrawn while an analysis runs
             var rows = $("#kashef_reports tbody").empty(), pending = false;
             $.each(data.analyses || [], function (i, a) {
                 var sent = a.sent ? new Date(a.sent * 1000).toLocaleString() : "";
@@ -100,15 +101,47 @@
                 acts.append($("<button type='button' class='btn btn-xs btn-default bootgrid-tooltip kashef-del'>")
                     .attr("data-id", a.id).attr("title", K.delete).attr("aria-label", K.delete)
                     .append($("<span class='fa fa-fw fa-trash-o'>")));
-                rows.append($("<tr>").append($("<td>").text(sent), $("<td>").append($("<code>").text(a.id)),
+                var box = $("<input type='checkbox' class='kashef-pick'>").val(a.id)
+                    .attr("aria-label", K.select + " " + a.id).prop("checked", ticked.indexOf(a.id) >= 0);
+                rows.append($("<tr>").append($("<td>").append(box), $("<td>").text(sent), $("<td>").append($("<code>").text(a.id)),
                     $("<td>").append(st), $("<td>").text(score), acts));
                 if (a.status === "queued" || a.status === "running") { pending = true; }
             });
             rows.find(".bootgrid-tooltip").tooltip({container: "body"});
+            pickState();
             $("#kashef_reports").toggle((data.analyses || []).length > 0);
             $("#kashef_none").toggle((data.analyses || []).length === 0);
             if (pending) { setTimeout(poll, 5000); }
         }
+        // selection, as in the OPNsense grids: one line, all lines, one button for the selected ones
+        function picked() {
+            return $("#kashef_reports .kashef-pick:checked").map(function () { return this.value; }).get();
+        }
+        function pickState() {
+            var n = picked().length, all = $("#kashef_reports .kashef-pick").length;
+            $("#kashef_pickall").prop("checked", n > 0 && n === all).prop("indeterminate", n > 0 && n < all);
+            $("#kashef_delsel").prop("disabled", n === 0);
+        }
+        $("#kashef_reports").on("change", ".kashef-pick", pickState);
+        $("#kashef_pickall").change(function () {
+            $("#kashef_reports .kashef-pick").prop("checked", this.checked);
+            pickState();
+        });
+        $("#kashef_delsel").click(function () {
+            var ids = picked();
+            if (!ids.length || !window.confirm(K.delete_sel_confirm.replace("{n}", ids.length))) { return; }
+            $(this).prop("disabled", true);
+            ajaxCall("/api/kashef/service/delete", {"id": ids.join(",")}, function (data) {
+                $("#kashef_reports .kashef-pick").prop("checked", false);
+                ajaxGet("/api/kashef/service/status", {}, function (st) {
+                    showStatus(st);
+                    if (data.error) { showError(data); }
+                    if ((data.failed || []).length) {
+                        showError({"error": K.delete_failed.replace("{n}", data.failed.length)});
+                    }
+                });
+            });
+        });
         function poll() { ajaxGet("/api/kashef/service/status", {}, showStatus); }
         $("#kashef_reports").on("click", ".kashef-del", function () {
             var id = $(this).attr("data-id");
@@ -195,6 +228,65 @@
                 $("#kashef_watchbox").empty().append($("<div class='alert alert-info'>").text(K.w_reverted));
             });
         });
+        // ---- logging for Raqib: shown only to who holds the privilege, nothing ticked beforehand
+        function visState(note) {
+            ajaxGet("/api/kashef/visibility/get", {}, function (d, status) {
+                if (status !== "success" || !d || !d.items) { return; }
+                $("#kashef_visibility").show();
+                var box = $("#kashef_visbox").empty(), off = 0;
+                if (note) { box.append(note); }
+                if (!d.raqib) { box.append($("<p class='text-muted'>").text(K.v_notclient)); return; }
+                var tb = $("<tbody>");
+                $.each(d.items, function (i, x) {
+                    var name = $("<td>").append($("<b>").text(K["v_" + x.id]), $("<br>"),
+                        $("<small class='text-muted'>").text(K["v_" + x.id + "_help"].replace("{n}", x.count)));
+                    if (x.id === "ids" && (x.count === 0 || d.norules)) {
+                        name.append($("<br>"), $("<small class='text-danger'>").text(K.v_ids_norules));
+                    }
+                    var act = $("<td>");
+                    if (x.state === "off") {
+                        off += 1;
+                        act.append($("<input type='checkbox' class='kashef-vis'>").val(x.id)
+                            .attr("data-personal", x.personal ? "1" : "0").attr("aria-label", K["v_" + x.id]));
+                    }
+                    tb.append($("<tr>").append(act, name, $("<td>").append($("<span class='label'>")
+                        .addClass(x.state === "on" ? "label-success" : "label-warning")
+                        .text(x.state === "on" ? K.v_on : K.v_off))));
+                });
+                box.append($("<table class='table table-condensed table-striped'>").append(tb));
+                if (off) {
+                    box.append($("<button type='button' class='btn btn-primary' id='visApply' disabled>").text(K.v_apply), " ");
+                } else {
+                    box.append($("<p>").text(K.v_all));
+                }
+                if ((d.undo || []).length) {
+                    box.append($("<button type='button' class='btn btn-default' id='visUndo'>").text(K.v_undo));
+                }
+            });
+        }
+        function visDone(data) {
+            var bad = data.error || (data.failed || []).length;
+            visState($("<div class='alert'>").addClass(bad ? "alert-danger" : "alert-info")
+                .text(data.error || (bad ? K.v_partial + " " + data.failed.join(", ") : K.v_done)));
+        }
+        $("#kashef_visbox").on("change", ".kashef-vis", function () {
+            $("#visApply").prop("disabled", $(".kashef-vis:checked").length === 0);
+        });
+        $("#kashef_visbox").on("click", "#visApply", function () {
+            var sel = $(".kashef-vis:checked"), personal = sel.filter("[data-personal=1]").length > 0;
+            var names = sel.map(function () { return "- " + K["v_" + this.value]; }).get().join("\n");
+            if (!sel.length || !window.confirm(K.v_confirm + "\n\n" + names)) { return; }
+            if (personal && !window.confirm(K.v_confirm_dns)) { return; }
+            $(this).prop("disabled", true);
+            ajaxCall("/api/kashef/visibility/apply", {"confirm": "1", "personal": personal ? "1" : "0",
+                "items": sel.map(function () { return this.value; }).get().join(",")}, visDone);
+        });
+        $("#kashef_visbox").on("click", "#visUndo", function () {
+            if (!window.confirm(K.v_undo_confirm)) { return; }
+            $(this).prop("disabled", true);
+            ajaxCall("/api/kashef/visibility/undo", {"confirm": "1"}, visDone);
+        });
+        visState();
         keyInfo();
         poll();
         watchState();
@@ -254,9 +346,18 @@
     <h3>{{ k['reports'] }}</h3>
     <p id="kashef_none" class="text-muted">{{ k['no_reports'] }}</p>
     <table id="kashef_reports" class="table table-condensed table-striped" style="display:none">
-        <thead><tr><th>{{ k['col_sent'] }}</th><th>{{ k['analysis'] }}</th><th>{{ k['col_status'] }}</th>
+        <thead><tr><th style="width:2em"><input type="checkbox" id="kashef_pickall" aria-label="{{ k['select_all'] }}"></th>
+            <th>{{ k['col_sent'] }}</th><th>{{ k['analysis'] }}</th><th>{{ k['col_status'] }}</th>
             <th>{{ k['score'] }}</th><th></th></tr></thead>
         <tbody></tbody>
+        <tfoot><tr><td colspan="5"></td><td><button type="button" class="btn btn-xs btn-default" id="kashef_delsel" disabled
+            title="{{ k['delete_sel'] }}" aria-label="{{ k['delete_sel'] }}"><span class="fa fa-fw fa-trash-o"></span></button></td></tr></tfoot>
     </table>
+</div>
+
+<div class="content-box" id="kashef_visibility" style="padding: 1em; display:none">
+    <h2 style="margin-top:0">{{ k['v_title'] }}</h2>
+    <p>{{ k['v_intro'] }}</p>
+    <div id="kashef_visbox"></div>
 </div>
 <p class="text-muted" style="margin-top:.5em; font-size:12px">{{ k['version'] }} os-kashef {{ kversion }}</p>

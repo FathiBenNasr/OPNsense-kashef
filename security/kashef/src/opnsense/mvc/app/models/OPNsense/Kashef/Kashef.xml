@@ -45,5 +45,8 @@
             <Required>Y</Required>
             <Default>1</Default>
         </notify>
+        <visibility_undo type="TextField">
+            <Mask>/^[A-Za-z0-9+\/=]*$/</Mask>
+        </visibility_undo>
     </items>
 </model>

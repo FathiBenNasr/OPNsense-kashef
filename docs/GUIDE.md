@@ -4,6 +4,8 @@
 
 ## Obtenir une clé
 
+![Page du greffon sans clé : réglages et formulaire de demande](captures/cle.png)
+
 Sur https://kashef.convergent.tn/api-key, remplir le formulaire. Garder le lien personnel affiché : une fois la
 demande approuvée, il montre la clé, une seule fois.
 
@@ -13,6 +15,8 @@ demande approuvée, il montre la clé, une seule fois.
 **Enregistrer**.
 
 ## Faire auditer la configuration
+
+![Copie nettoyée à relire, avec son empreinte et ce qui a été retiré](captures/relecture.png)
 
 1. **Préparer la copie**. La page affiche l'empreinte SHA-256, la liste de ce qui a été retiré ou remplacé, et la
    copie complète.
@@ -52,7 +56,27 @@ Avec une clé communautaire, le serveur public accepte 10 analyses par 24 heures
 page le dit ; le suivant réessaie. Pour faire de la place, le greffon supprime ses propres analyses automatiques les
 plus anciennes (jamais celles envoyées à la main).
 
+## Préparer les journaux pour Raqib
+
+![Ce que le pare-feu envoie ou non à Raqib, une ligne cochée](captures/journalisation.png)
+
+Pour les clients de Raqib seulement, une fois l'envoi des journaux réglé. La section **Journalisation pour Raqib** liste
+ce que le pare-feu envoie déjà et ce qu'il n'envoie pas.
+
+1. Cocher les lignes voulues. Rien n'est coché d'avance.
+2. Cliquer sur **Activer les lignes cochées** et confirmer. Les requêtes DNS demandent une seconde confirmation : elles
+   montrent les sites visités par chaque personne, qui doit en être informée.
+3. Le service concerné est rechargé. Redémarrer Suricata en mode IPS ou le résolveur DNS peut couper quelques secondes :
+   choisir un moment calme.
+
+**Annuler les changements faits ici** remet les réglages comme avant, sans toucher à ceux que vous avez changés vous-même
+depuis. Il faut le privilège « Reporting: Kashef logging for Raqib ».
+
 ## Supprimer
+
+![Rapports avec état, note et cases à cocher, deux lignes sélectionnées](captures/rapports.png)
+
+Pour plusieurs rapports : cocher leurs lignes, ou la case de l'en-tête pour tous, puis la corbeille au bas du tableau.
 
 **Supprimer le rapport**, sur la ligne du rapport choisi (l'identifiant est rappelé avant confirmation), efface cette
 analyse sur le serveur Kashef et son PDF sur le pare-feu ; les autres rapports restent. Option décochée, la note et

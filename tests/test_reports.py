@@ -51,6 +51,27 @@ class Reports(unittest.TestCase):
         self.assertEqual([A2], [a["id"] for a in k.status()["analyses"]])
         self.assertTrue(os.path.exists(k.report_path(A2)))
 
+    def test_several_deleted_at_once(self):
+        k = plugin()
+        a3 = "an_" + "3" * 24
+        k._save([{"id": i, "sent": 1, "status": "done"} for i in (A1, A2, a3)])
+        with self.assertRaises(ValueError):
+            k.delete_many(A1 + ",an_" + "9" * 24)                      # one unknown: none deleted
+        for bad in ("", ",", A1 + ",../state", A1 + ","):
+            with self.assertRaises(ValueError):
+                k.delete_many(bad)
+        self.assertEqual(3, len(k._analyses()))
+        real = k._request
+
+        def down(cfg, method, path, *a, **kw):
+            if A2 in path:
+                raise OSError("server down")
+            return real(cfg, method, path, *a, **kw)
+        k._request = down
+        out = k.delete_many(",".join((A1, A2, a3, A1)))
+        self.assertEqual(([A1, a3], [A2], "partial"), (out["deleted"], out["failed"], out["status"]))
+        self.assertEqual([A2], [a["id"] for a in k._analyses()])       # still listed: can be tried again
+
     def test_finished_reports_not_fetched_again(self):
         k = plugin()
         k._save([{"id": A1, "sent": 1, "status": "queued"}])

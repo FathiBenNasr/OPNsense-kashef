@@ -73,7 +73,7 @@ class ServiceController extends ApiControllerBase
     }
 
     /**
-     * Deletes one analysis (server copy, PDF on the firewall, line on the page), named by its id.
+     * Deletes analyses (server copy, PDF on the firewall, line on the page), named by their ids, comma-separated.
      */
     public function deleteAction()
     {
@@ -81,7 +81,7 @@ class ServiceController extends ApiControllerBase
             return ['error' => 'POST required'];
         }
         $id = (string)$this->request->getPost('id');
-        if (!preg_match('/^an_[0-9a-f]{24}$/', $id)) {
+        if (!preg_match('/^an_[0-9a-f]{24}(,an_[0-9a-f]{24}){0,39}$/D', $id)) {
             return ['error' => 'invalid analysis id'];
         }
         return $this->run('delete', [$id]);

@@ -4,6 +4,25 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.8.0] — 2026-12-06
+
+### Ajouté
+
+- **Supprimer plusieurs rapports d'un coup** (demande du propriétaire) : une case par ligne, une case pour tout
+  sélectionner et un bouton pour la sélection, comme dans les tableaux d'OPNsense. Un rapport que le serveur n'a pas pu
+  supprimer reste dans la liste.
+- **Journalisation pour Raqib** (demande du propriétaire) : la page montre ce que le pare-feu n'envoie pas encore et
+  l'active si l'administrateur le coche et confirme : alertes Suricata, blocages de CrowdSec, refus par défaut, règles
+  sans journalisation, destination trop filtrée, requêtes DNS (données personnelles : confirmation séparée). Rien n'est
+  coché d'avance, et tout s'annule depuis la page.
+- Réservé aux pare-feu qui envoient déjà leurs journaux à Raqib en TLS avec un certificat émis par lui.
+- La page prévient quand Suricata tourne sans aucun jeu de règles installé.
+
+### Sécurité
+
+- Nouveau privilège « Reporting: Kashef logging for Raqib » : lire les audits ne donne pas le droit de changer la
+  journalisation. La liste des réglages est fixe et locale : aucun serveur ne peut la choisir ni la déclencher.
+
 ## [0.7.0] — 2026-12-04
 
 ### Ajouté

@@ -527,6 +527,232 @@ class Texts
                 'clave de API (la verificada al solicitarla).',
             'Con «Analizza ogni modifica»: il server Kashef invia ogni report per e-mail all\'indirizzo della ' .
                 'chiave API (quello verificato alla richiesta).'],
+        'select' => ['Select',
+            'Sélectionner',
+            'Auswählen',
+            'Seleccionar',
+            'Seleziona'],
+        'select_all' => ['Select all reports',
+            'Sélectionner tous les rapports',
+            'Alle Berichte auswählen',
+            'Seleccionar todos los informes',
+            'Seleziona tutti i report'],
+        'delete_sel' => ['Delete the selected reports',
+            'Supprimer les rapports sélectionnés',
+            'Ausgewählte Berichte löschen',
+            'Eliminar los informes seleccionados',
+            'Elimina i report selezionati'],
+        'delete_sel_confirm' => ['Delete {n} report(s) from this firewall and from the Kashef server?',
+            'Supprimer {n} rapport(s) de ce pare-feu et du serveur Kashef ?',
+            '{n} Bericht(e) von dieser Firewall und vom Kashef-Server löschen?',
+            '¿Eliminar {n} informe(s) de este cortafuegos y del servidor Kashef?',
+            'Eliminare {n} report da questo firewall e dal server Kashef?'],
+        'delete_failed' => ['{n} report(s) could not be deleted from the server and stay listed: try again ' .
+            'later.',
+            '{n} rapport(s) n\'ont pas pu être supprimés du serveur et restent dans la liste : ' .
+                'réessayez plus tard.',
+            '{n} Bericht(e) konnten auf dem Server nicht gelöscht werden und bleiben in der Liste: ' .
+                'später erneut versuchen.',
+            '{n} informe(s) no se pudieron eliminar del servidor y siguen en la lista: inténtelo más ' .
+                'tarde.',
+            '{n} report non eliminati dal server restano in elenco: riprovare più tardi.'],
+        'v_title' => ['Logging for Raqib',
+            'Journalisation pour Raqib',
+            'Protokollierung für Raqib',
+            'Registro para Raqib',
+            'Registrazione per Raqib'],
+        'v_intro' => ['What this firewall does not send to Raqib yet. Nothing changes until you tick a ' .
+            'line and confirm; each change is a new revision of the configuration and can be ' .
+            'undone here.',
+            'Ce que ce pare-feu n\'envoie pas encore à Raqib. Rien ne change avant que vous ayez coché ' .
+                'une ligne et confirmé ; chaque changement est une nouvelle révision de la configuration et ' .
+                's\'annule ici.',
+            'Was diese Firewall noch nicht an Raqib sendet. Nichts ändert sich, bevor Sie eine Zeile ' .
+                'ankreuzen und bestätigen; jede Änderung ist eine neue Revision der Konfiguration und kann ' .
+                'hier rückgängig gemacht werden.',
+            'Lo que este cortafuegos aún no envía a Raqib. Nada cambia hasta que marque una línea y ' .
+                'confirme; cada cambio es una nueva revisión de la configuración y se puede deshacer aquí.',
+            'Ciò che questo firewall non invia ancora a Raqib. Nulla cambia finché non si spunta una ' .
+                'riga e si conferma; ogni modifica è una nuova revisione della configurazione e si può ' .
+                'annullare qui.'],
+        'v_notclient' => ['Reserved for Raqib clients: this firewall has no enabled TLS log destination ' .
+            'with a certificate issued by Raqib (System > Settings > Logging > Remote).',
+            'Réservé aux clients de Raqib : ce pare-feu n\'a aucune destination de journaux TLS active ' .
+                'avec un certificat émis par Raqib (Système > Paramètres > Journalisation > Distant).',
+            'Nur für Raqib-Kunden: Diese Firewall hat kein aktives TLS-Protokollziel mit einem von ' .
+                'Raqib ausgestellten Zertifikat (System > Einstellungen > Protokollierung > Remote).',
+            'Reservado a los clientes de Raqib: este cortafuegos no tiene ningún destino de registros ' .
+                'TLS activo con un certificado emitido por Raqib (Sistema > Configuración > Registro > ' .
+                'Remoto).',
+            'Riservato ai clienti Raqib: questo firewall non ha alcuna destinazione TLS attiva con un ' .
+                'certificato emesso da Raqib (Sistema > Impostazioni > Registrazione > Remoto).'],
+        'v_on' => ['sent',
+            'envoyé',
+            'gesendet',
+            'enviado',
+            'inviato'],
+        'v_off' => ['not sent',
+            'non envoyé',
+            'nicht gesendet',
+            'no enviado',
+            'non inviato'],
+        'v_apply' => ['Turn on the ticked lines',
+            'Activer les lignes cochées',
+            'Angekreuzte Zeilen aktivieren',
+            'Activar las líneas marcadas',
+            'Attiva le righe spuntate'],
+        'v_undo' => ['Undo the changes made here',
+            'Annuler les changements faits ici',
+            'Hier gemachte Änderungen rückgängig machen',
+            'Deshacer los cambios hechos aquí',
+            'Annulla le modifiche fatte qui'],
+        'v_all' => ['Everything this page knows is sent to Raqib.',
+            'Tout ce que cette page connaît est envoyé à Raqib.',
+            'Alles, was diese Seite kennt, wird an Raqib gesendet.',
+            'Todo lo que esta página conoce se envía a Raqib.',
+            'Tutto ciò che questa pagina conosce è inviato a Raqib.'],
+        'v_done' => ['Done. The service concerned has been reloaded.',
+            'C\'est fait. Le service concerné a été rechargé.',
+            'Erledigt. Der betroffene Dienst wurde neu geladen.',
+            'Hecho. El servicio afectado se ha recargado.',
+            'Fatto. Il servizio interessato è stato ricaricato.'],
+        'v_partial' => ['The configuration is saved, but a reload failed:',
+            'La configuration est enregistrée, mais un rechargement a échoué :',
+            'Die Konfiguration ist gespeichert, aber ein Neuladen ist fehlgeschlagen:',
+            'La configuración está guardada, pero falló una recarga:',
+            'La configurazione è salvata, ma un ricaricamento è fallito:'],
+        'v_confirm' => ['Change the configuration of this firewall and reload the services concerned?',
+            'Modifier la configuration de ce pare-feu et recharger les services concernés ?',
+            'Die Konfiguration dieser Firewall ändern und die betroffenen Dienste neu laden?',
+            '¿Cambiar la configuración de este cortafuegos y recargar los servicios afectados?',
+            'Modificare la configurazione di questo firewall e ricaricare i servizi interessati?'],
+        'v_confirm_dns' => ['DNS queries show which sites each person visits: personal data. Have the ' .
+            'users been informed, and do you agree to send them to Raqib?',
+            'Les requêtes DNS montrent les sites que chaque personne visite : ce sont des données ' .
+                'personnelles. Les utilisateurs en sont-ils informés, et acceptez-vous de les envoyer à ' .
+                'Raqib ?',
+            'DNS-Anfragen zeigen, welche Websites jede Person besucht: personenbezogene Daten. Sind die ' .
+                'Benutzer informiert, und stimmen Sie dem Senden an Raqib zu?',
+            'Las consultas DNS muestran los sitios que visita cada persona: son datos personales. ¿Se ' .
+                'ha informado a los usuarios y acepta enviarlas a Raqib?',
+            'Le richieste DNS mostrano i siti visitati da ogni persona: sono dati personali. Gli utenti ' .
+                'sono informati e si accetta di inviarle a Raqib?'],
+        'v_undo_confirm' => ['Turn off again what was turned on from this page?',
+            'Désactiver ce qui a été activé depuis cette page ?',
+            'Wieder ausschalten, was auf dieser Seite aktiviert wurde?',
+            '¿Desactivar lo que se activó desde esta página?',
+            'Disattivare ciò che è stato attivato da questa pagina?'],
+        'v_target' => ['Every program and level',
+            'Tous les programmes et niveaux',
+            'Alle Programme und Stufen',
+            'Todos los programas y niveles',
+            'Tutti i programmi e livelli'],
+        'v_target_help' => ['The destination to Raqib filters some programs, levels or facilities: what it ' .
+            'filters never arrives. Restarts the log service.',
+            'La destination vers Raqib filtre des programmes, des niveaux ou des catégories : ce ' .
+                'qu\'elle filtre n\'arrive jamais. Redémarre le service de journaux.',
+            'Das Ziel zu Raqib filtert Programme, Stufen oder Kategorien: Gefiltertes kommt nie an. ' .
+                'Startet den Protokolldienst neu.',
+            'El destino hacia Raqib filtra programas, niveles o categorías: lo filtrado nunca llega. ' .
+                'Reinicia el servicio de registros.',
+            'La destinazione verso Raqib filtra programmi, livelli o categorie: ciò che filtra non ' .
+                'arriva mai. Riavvia il servizio di log.'],
+        'v_ids' => ['Intrusion detection alerts (Suricata)',
+            'Alertes de détection d\'intrusion (Suricata)',
+            'Alarme der Angriffserkennung (Suricata)',
+            'Alertas de detección de intrusiones (Suricata)',
+            'Avvisi di rilevamento intrusioni (Suricata)'],
+        'v_ids_help' => ['Alerts with their signature, category and details (EVE format). Rulesets ' .
+            'enabled: {n}. Restarts Suricata; in IPS mode, traffic can pause a few seconds.',
+            'Alertes avec leur signature, leur catégorie et leurs détails (format EVE). Jeux de règles ' .
+                'activés : {n}. Redémarre Suricata ; en mode IPS, le trafic peut s\'interrompre quelques ' .
+                'secondes.',
+            'Alarme mit Signatur, Kategorie und Details (EVE-Format). Aktive Regelsätze: {n}. Startet ' .
+                'Suricata neu; im IPS-Modus kann der Verkehr einige Sekunden stocken.',
+            'Alertas con su firma, categoría y detalles (formato EVE). Conjuntos de reglas activos: ' .
+                '{n}. Reinicia Suricata; en modo IPS el tráfico puede detenerse unos segundos.',
+            'Avvisi con firma, categoria e dettagli (formato EVE). Insiemi di regole attivi: {n}. ' .
+                'Riavvia Suricata; in modalità IPS il traffico può fermarsi alcuni secondi.'],
+        'v_ids_norules' => ['No ruleset is installed: Suricata runs but detects nothing (Services > ' .
+            'Intrusion Detection > Administration > Download).',
+            'Aucun jeu de règles n\'est installé : Suricata tourne mais ne détecte rien (Services > ' .
+                'Détection d\'intrusion > Administration > Téléchargement).',
+            'Kein Regelsatz ist installiert: Suricata läuft, erkennt aber nichts (Dienste > ' .
+                'Einbruchserkennung > Administration > Download).',
+            'No hay ningún conjunto de reglas instalado: Suricata funciona pero no detecta nada (Servicios ' .
+                '> Detección de intrusiones > Administración > Descargar).',
+            'Nessun insieme di regole installato: Suricata gira ma non rileva nulla (Servizi > Rilevamento ' .
+                'intrusioni > Amministrazione > Download).'],
+        'v_crowdsec' => ['Connections blocked by CrowdSec',
+            'Connexions bloquées par CrowdSec',
+            'Von CrowdSec blockierte Verbindungen',
+            'Conexiones bloqueadas por CrowdSec',
+            'Connessioni bloccate da CrowdSec'],
+        'v_crowdsec_help' => ['One log line per connection refused because of CrowdSec\'s lists. Reloads ' .
+            'the filter rules.',
+            'Une ligne de journal par connexion refusée à cause des listes de CrowdSec. Recharge les ' .
+                'règles de filtrage.',
+            'Eine Protokollzeile je Verbindung, die wegen der CrowdSec-Listen abgelehnt wird. Lädt die ' .
+                'Filterregeln neu.',
+            'Una línea de registro por conexión rechazada por las listas de CrowdSec. Recarga las ' .
+                'reglas de filtrado.',
+            'Una riga di log per ogni connessione rifiutata dalle liste di CrowdSec. Ricarica le regole ' .
+                'di filtro.'],
+        'v_defaultblock' => ['Connections refused by default',
+            'Connexions refusées par défaut',
+            'Standardmäßig abgelehnte Verbindungen',
+            'Conexiones rechazadas por defecto',
+            'Connessioni rifiutate per impostazione predefinita'],
+        'v_defaultblock_help' => ['What no rule allows: scans and attempts. Reloads the filter rules.',
+            'Ce qu\'aucune règle n\'autorise : balayages et tentatives. Recharge les règles de filtrage.',
+            'Was keine Regel erlaubt: Scans und Versuche. Lädt die Filterregeln neu.',
+            'Lo que ninguna regla permite: escaneos e intentos. Recarga las reglas de filtrado.',
+            'Ciò che nessuna regola consente: scansioni e tentativi. Ricarica le regole di filtro.'],
+        'v_rules' => ['Filter rules that log nothing',
+            'Règles de filtrage qui ne journalisent rien',
+            'Filterregeln ohne Protokoll',
+            'Reglas de filtrado que no registran nada',
+            'Regole di filtro che non registrano nulla'],
+        'v_rules_help' => ['Enabled rules without logging: {n}. This item sends the most lines. Reloads ' .
+            'the filter rules.',
+            'Règles actives sans journalisation : {n}. C\'est la ligne qui envoie le plus de journaux. ' .
+                'Recharge les règles de filtrage.',
+            'Aktive Regeln ohne Protokollierung: {n}. Dieser Punkt sendet die meisten Zeilen. Lädt die ' .
+                'Filterregeln neu.',
+            'Reglas activas sin registro: {n}. Es la línea que más registros envía. Recarga las reglas ' .
+                'de filtrado.',
+            'Regole attive senza registrazione: {n}. È la voce che invia più righe. Ricarica le regole ' .
+                'di filtro.'],
+        'v_unbound' => ['DNS queries and replies (Unbound)',
+            'Requêtes et réponses DNS (Unbound)',
+            'DNS-Anfragen und -Antworten (Unbound)',
+            'Consultas y respuestas DNS (Unbound)',
+            'Richieste e risposte DNS (Unbound)'],
+        'v_unbound_help' => ['Personal data: asked separately. Finds infected machines by the names they ' .
+            'ask for. Restarts the DNS resolver (a few seconds without DNS).',
+            'Données personnelles : confirmation séparée. Repère les machines infectées par les noms ' .
+                'qu\'elles demandent. Redémarre le résolveur DNS (quelques secondes sans DNS).',
+            'Personenbezogene Daten: gesondert gefragt. Findet infizierte Geräte anhand der angefragten ' .
+                'Namen. Startet den DNS-Resolver neu (einige Sekunden ohne DNS).',
+            'Datos personales: confirmación aparte. Detecta equipos infectados por los nombres que ' .
+                'consultan. Reinicia el resolutor DNS (unos segundos sin DNS).',
+            'Dati personali: conferma separata. Individua le macchine infette dai nomi richiesti. ' .
+                'Riavvia il resolver DNS (alcuni secondi senza DNS).'],
+        'v_dnsmasq' => ['DNS queries and replies (Dnsmasq)',
+            'Requêtes et réponses DNS (Dnsmasq)',
+            'DNS-Anfragen und -Antworten (Dnsmasq)',
+            'Consultas y respuestas DNS (Dnsmasq)',
+            'Richieste e risposte DNS (Dnsmasq)'],
+        'v_dnsmasq_help' => ['Personal data: asked separately. Finds infected machines by the names they ' .
+            'ask for. Restarts the DNS resolver (a few seconds without DNS).',
+            'Données personnelles : confirmation séparée. Repère les machines infectées par les noms ' .
+                'qu\'elles demandent. Redémarre le résolveur DNS (quelques secondes sans DNS).',
+            'Personenbezogene Daten: gesondert gefragt. Findet infizierte Geräte anhand der angefragten ' .
+                'Namen. Startet den DNS-Resolver neu (einige Sekunden ohne DNS).',
+            'Datos personales: confirmación aparte. Detecta equipos infectados por los nombres que ' .
+                'consultan. Reinicia el resolutor DNS (unos segundos sin DNS).',
+            'Dati personali: conferma separata. Individua le macchine infette dai nomi richiesti. ' .
+                'Riavvia il resolver DNS (alcuni secondi senza DNS).'],
     ];
 
     public static function lang($gui)

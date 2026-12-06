@@ -18,6 +18,12 @@ WWW: https://kashef.convergent.tn
 Plugin Changelog
 ================
 
+0.8.0
+
+* Select several reports, or all, and delete them at once
+* Logging for Raqib: shows what the firewall does not send yet and turns
+  on what the administrator ticks; separate privilege, can be undone
+
 0.7.0
 
 * Optional analysis of every configuration change: the score is

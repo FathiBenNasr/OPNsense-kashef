@@ -3,7 +3,15 @@
         <name>Reporting: Kashef audit</name>
         <patterns>
             <pattern>ui/kashef/*</pattern>
-            <pattern>api/kashef/*</pattern>
+            <pattern>api/kashef/service/*</pattern>
+            <pattern>api/kashef/settings/*</pattern>
         </patterns>
     </page-reporting-kashef>
+    <page-reporting-kashef-visibility>
+        <name>Reporting: Kashef logging for Raqib</name>
+        <patterns>
+            <pattern>ui/kashef/*</pattern>
+            <pattern>api/kashef/visibility/*</pattern>
+        </patterns>
+    </page-reporting-kashef-visibility>
 </acl>

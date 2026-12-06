@@ -3,11 +3,27 @@
 [[capture]]
 fichier = "cle.png"
 page = "/ui/kashef/ (sans clé)"
+titre = { fr = "Demande de clé", en = "Key request" }
+alt = { fr = "Page du greffon sans clé : réglages et formulaire de demande", en = "Plugin page without a key: settings and request form" }
+commande = "OPN_URL=https://<pare-feu>:<port> COMPTE=<compte> MOTDEPASSE=… python3 tools/captures.py"
 
 [[capture]]
 fichier = "relecture.png"
 page = "/ui/kashef/ (Préparer la copie)"
+titre = { fr = "Relecture de la copie", en = "Review of the copy" }
+alt = { fr = "Copie nettoyée à relire, avec son empreinte et ce qui a été retiré", en = "Sanitised copy to review, with its fingerprint and what was removed" }
+commande = "OPN_URL=https://<pare-feu>:<port> COMPTE=<compte> MOTDEPASSE=… python3 tools/captures.py"
 
 [[capture]]
 fichier = "rapports.png"
 page = "/ui/kashef/ (liste des rapports)"
+titre = { fr = "Liste des rapports", en = "List of reports" }
+alt = { fr = "Rapports avec état, note et cases à cocher, deux lignes sélectionnées", en = "Reports with status, score and checkboxes, two lines selected" }
+commande = "OPN_URL=https://<pare-feu>:<port> COMPTE=<compte> MOTDEPASSE=… python3 tools/captures.py"
+
+[[capture]]
+fichier = "journalisation.png"
+page = "/ui/kashef/ (Journalisation pour Raqib)"
+titre = { fr = "Journalisation pour Raqib", en = "Logging for Raqib" }
+alt = { fr = "Ce que le pare-feu envoie ou non à Raqib, une ligne cochée", en = "What the firewall sends to Raqib or not, one line ticked" }
+commande = "OPN_URL=https://<pare-feu>:<port> COMPTE=<compte> MOTDEPASSE=… python3 tools/captures.py"

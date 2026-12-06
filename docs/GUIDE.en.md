@@ -4,6 +4,8 @@
 
 ## Get a key
 
+![Plugin page without a key: settings and request form](captures/cle.png)
+
 On https://kashef.convergent.tn/api-key, fill in the form. Keep the personal link shown: once the request is
 approved it shows the key, once.
 
@@ -12,6 +14,8 @@ approved it shows the key, once.
 **Reporting > Kashef audit**: paste the key, choose the report language, leave "Pseudonymise names" ticked, **Save**.
 
 ## Have the configuration audited
+
+![Sanitised copy to review, with its fingerprint and what was removed](captures/relecture.png)
 
 1. **Prepare the copy**. The page shows the SHA-256, the list of what was removed or replaced, and the full copy.
 2. Read the copy. If something must not leave, do not send.
@@ -48,7 +52,27 @@ With a community key, the public server accepts 10 analyses per 24 hours: beyond
 so; the next one retries. To make room, the plugin deletes its own oldest automatic analyses (never those sent by
 hand).
 
+## Prepare the logs for Raqib
+
+![What the firewall sends to Raqib or not, one line ticked](captures/journalisation.png)
+
+For Raqib clients only, once log sending is set up. **Logging for Raqib** lists what the firewall already sends and what
+it does not.
+
+1. Tick the lines you want. Nothing is ticked beforehand.
+2. Click **Turn on the ticked lines** and confirm. DNS queries ask for a second confirmation: they show the sites each
+   person visits, who must be informed.
+3. The service concerned is reloaded. Restarting Suricata in IPS mode or the DNS resolver can interrupt traffic for a few
+   seconds: choose a quiet moment.
+
+**Undo the changes made here** puts the settings back, without touching those you changed yourself since. The privilege
+"Reporting: Kashef logging for Raqib" is needed.
+
 ## Delete
+
+![Reports with status, score and checkboxes, two lines selected](captures/rapports.png)
+
+For several reports: tick their lines, or the box in the header for all, then the bin at the bottom of the table.
 
 **Delete the report**, on the line of the chosen report (its id is shown before confirming), erases that analysis on
 the Kashef server and its PDF on the firewall; the other reports stay. With the option off, the score and findings

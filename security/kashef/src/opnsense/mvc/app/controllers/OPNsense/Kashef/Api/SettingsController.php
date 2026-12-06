@@ -34,4 +34,13 @@ class SettingsController extends ApiMutableModelControllerBase
 {
     protected static $internalModelName = 'kashef';
     protected static $internalModelClass = 'OPNsense\Kashef\Kashef';
+
+    /**
+     * What the logging page can undo is written by VisibilityController only (another privilege): saving the settings
+     * keeps the stored value, whatever was posted.
+     */
+    protected function setActionHook()
+    {
+        $this->getModel()->visibility_undo = (string)(new \OPNsense\Kashef\Kashef())->visibility_undo;
+    }
 }
