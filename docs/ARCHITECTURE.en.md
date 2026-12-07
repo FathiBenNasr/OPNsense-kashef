@@ -4,7 +4,7 @@
 
 ## Goals and constraints
 
-Have an OPNsense configuration audited by a Kashef server without ever handing over a secret, and without a single
+Have an OPNsense configuration audited by our Kashef server without ever handing over a secret, and without a single
 byte leaving without the administrator's explicit decision. Constraints: the format and licence of the
 `opnsense/plugins` repository (PHP MVC, `configd`, BSD 2-Clause), OPNsense's own Python with no dependency, the Kashef
 public server.

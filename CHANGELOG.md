@@ -11,7 +11,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ### Documentation
 
-- README : ce que couvrent les essais contre un serveur Kashef, et ce qu'ils demandent.
+- README : les essais qui dialoguent avec Kashef ne tournent que chez nous.
 - Installation par le dépôt de paquets ; l'analyse à chaque changement figure dans le chapitre Exploitation.
 
 ## [0.8.0] — 2026-12-06
@@ -226,5 +226,5 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
   l'analyse, téléchargement du rapport, suppression sur le serveur et localement.
 - Nettoyage : secrets retirés (mots de passe, clés, OTP, RADIUS, LDAP, SNMP, DNS dynamique, OpenVPN, WireGuard, clé
   du greffon), drapeaux et communautés par défaut conservés, noms pseudonymisés de façon cohérente ; DTD refusées.
-- Tests : nettoyage, refus d'une autre empreinte et du HTTP, parcours complet contre un serveur Kashef local en HTTPS.
+- Tests : nettoyage, refus d'une autre empreinte et du HTTP, parcours complet avec Kashef en HTTPS.
   Non encore essayé sur un OPNsense réel.

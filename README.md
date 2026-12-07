@@ -2,7 +2,7 @@
 
 **Français** · [English](README.en.md)
 
-> Greffon OPNsense qui fait auditer la configuration du pare-feu par un serveur [Kashef](https://kashef.convergent.tn)
+> Greffon OPNsense qui fait auditer la configuration du pare-feu par notre serveur [Kashef](https://kashef.convergent.tn)
 > sans livrer ses secrets : il prépare une copie nettoyée, vous la montre avec son empreinte SHA-256, ne l'envoie
 > qu'après votre confirmation, puis rapporte le rapport d'audit sur le pare-feu. Pour les administrateurs OPNsense
 > qui veulent un avis indépendant sur leurs règles et leur durcissement.
@@ -135,14 +135,11 @@ pare-feu. Détail : [docs/SECURITE.md](docs/SECURITE.md). Signaler une vulnérab
 ```sh
 python3 -m unittest discover -s tests
 phpunit --no-configuration tests/VisibilityTest.php
-KASHEF_SRC=/chemin/vers/kashef python3 -m unittest discover -s tests   # avec les essais contre un serveur Kashef
 ```
 
 Les tests couvrent le nettoyage (secrets retirés, constats conservés, pseudonymes cohérents, refus des DTD),
-l'envoi refusé pour une autre empreinte et le refus du HTTP. Deux autres essais font dialoguer le script du greffon avec
-un vrai serveur Kashef lancé en local en HTTPS : la demande de clé, puis préparation, envoi, suivi, téléchargement du
-PDF et suppression. Ils demandent les sources du serveur Kashef, qui n'est pas distribué, et sont sautés sans elles.
-Aucun essai ne couvre l'interface PHP sur un OPNsense réel.
+l'envoi refusé pour une autre empreinte et le refus du HTTP. Les essais qui dialoguent avec Kashef ne tournent que chez
+nous et sont sautés ailleurs. Aucun essai ne couvre l'interface PHP sur un OPNsense réel.
 
 ## Dépannage
 

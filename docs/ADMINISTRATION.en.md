@@ -93,7 +93,7 @@ Free key, approved by hand; 10 analyses per 24 hours; 5 MB per copy; reports del
 |---|---|---|
 | "no valid API key in the settings" | key missing or mistyped | paste the `rs_…` key again, save |
 | "the Kashef server must be an https:// address" | `http://` address | use `https://` |
-| "server answered 401" | key revoked or from another server | request a new key |
+| "server answered 401" | key revoked or unknown | request a new key |
 | "server answered 429" | daily quota reached | try again the next day |
 | "server answered 413" | copy too large (over 5 MB) | remove bulky data (Zenarmor, logs) |
 | "the prepared copy changed since it was reviewed" | prepared again, or the configuration changed | prepare, review, send again |

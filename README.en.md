@@ -2,7 +2,7 @@
 
 [Français](README.md) · **English**
 
-> OPNsense plugin that has the firewall configuration audited by a [Kashef](https://kashef.convergent.tn) server
+> OPNsense plugin that has the firewall configuration audited by our [Kashef](https://kashef.convergent.tn) server
 > without handing over its secrets: it prepares a sanitised copy, shows it to you with its SHA-256, sends it only
 > after you confirm, and brings the audit report back to the firewall. For OPNsense administrators who want an
 > independent review of their rules and hardening.
@@ -133,14 +133,11 @@ Report a vulnerability: [SECURITY.md](SECURITY.md).
 ```sh
 python3 -m unittest discover -s tests
 phpunit --no-configuration tests/VisibilityTest.php
-KASHEF_SRC=/path/to/kashef python3 -m unittest discover -s tests   # with the tests against a Kashef server
 ```
 
 The tests cover sanitising (secrets removed, findings kept, consistent pseudonyms, DTDs refused), sending refused
-for another fingerprint and plain HTTP refused. Two more tests run the plugin's script against a real Kashef server
-started locally over HTTPS: the key request, then prepare, send, status, PDF download and deletion. They need the source
-of the Kashef server, which is not distributed, and are skipped without it. No test covers the PHP page on a real
-OPNsense.
+for another fingerprint and plain HTTP refused. The tests that talk to Kashef run on our side only and are skipped
+elsewhere. No test covers the PHP page on a real OPNsense.
 
 ## Troubleshooting
 

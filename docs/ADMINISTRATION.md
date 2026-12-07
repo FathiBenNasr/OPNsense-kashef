@@ -93,7 +93,7 @@ aussitôt par « Supprimer le rapport ». Avis de confidentialité : https://kas
 |---|---|---|
 | « no valid API key in the settings » | clé absente ou mal copiée | recoller la clé `rs_…`, enregistrer |
 | « the Kashef server must be an https:// address » | adresse en `http://` | utiliser `https://` |
-| « server answered 401 » | clé révoquée ou d'un autre serveur | demander une nouvelle clé |
+| « server answered 401 » | clé révoquée ou inconnue | demander une nouvelle clé |
 | « server answered 429 » | quota du jour atteint | réessayer le lendemain |
 | « server answered 413 » | copie trop grande (plus de 5 Mo) | retirer des données volumineuses (Zenarmor, journaux) |
 | « the prepared copy changed since it was reviewed » | la copie a été préparée à nouveau ou la configuration a changé | préparer, relire, renvoyer |
