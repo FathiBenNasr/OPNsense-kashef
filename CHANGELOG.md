@@ -4,6 +4,15 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+### Ajouté
+
+- **Notre propre dépôt de paquets**, signé (RSA 4096) : le greffon s'installe par `pkg install` et se met à jour avec
+  OPNsense. Paquet pour OPNsense 26.7 (amd64) ; le greffon lui-même ne change pas.
+
+### Documentation
+
+- Installation par le dépôt de paquets ; l'analyse à chaque changement figure dans le chapitre Exploitation.
+
 ## [0.8.0] — 2026-12-06
 
 ### Ajouté

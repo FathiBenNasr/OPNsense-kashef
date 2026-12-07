@@ -44,31 +44,32 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | Composant | Version | Remarque |
 |---|---|---|
-| OPNsense | 24.7 ou plus récent | parcours complet essayé le 2 décembre 2026 sur un pare-feu de test (greffon 0.2.2) |
+| OPNsense | 26.7, amd64 | version pour laquelle le paquet est construit et essayé |
 | Python | 3, celui d'OPNsense | bibliothèque standard seulement |
 | Clé d'API Kashef | — | demandée depuis la page du greffon (lien de confirmation par courriel, puis approbation), ou https://kashef.convergent.tn/api-key |
 
 ## Installation
 
-Le greffon n'est pas encore publié dans les dépôts OPNsense : il s'installe par le script d'essai, en root sur le
-pare-feu, sans construire de paquet.
+Le greffon vient de notre propre dépôt de paquets, signé. Le paquet est construit pour **OPNsense 26.7, amd64**. En
+root sur le pare-feu (SSH ou option 8 de la console) :
 
 ```sh
-# sur le poste qui détient le dépôt
-git archive --format=tar.gz -o os-kashef.tgz HEAD
-scp os-kashef.tgz root@<pare-feu>:/root/
-# sur le pare-feu (SSH ou option 8 de la console)
-mkdir -p /root/os-kashef && tar xzf /root/os-kashef.tgz -C /root/os-kashef
-sh /root/os-kashef/tools/install-dev.sh          # désinstaller : … install-dev.sh remove
+mkdir -p /usr/local/etc/pkg/fingerprints/Convergent/trusted /usr/local/etc/pkg/fingerprints/Convergent/revoked
+fetch -o /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent https://cdn.convergent.tn/opnsense/convergent.fingerprint
+cat /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent
+fetch -o /usr/local/etc/pkg/repos/convergent.conf https://cdn.convergent.tn/opnsense/convergent.conf
+pkg update -r Convergent
+pkg install -r Convergent os-kashef
 ```
 
-Le script copie les fichiers, vide les caches du menu et des droits, et relance `configd` ; recharger ensuite
-l'interface. Installé ainsi, le greffon n'apparaît pas dans **Système › Firmware › Extensions** : sa version se lit
-sur sa page. Une fois l'installation faite, refermer l'accès SSH root s'il n'était ouvert que pour elle.
+Avant `pkg update`, comparer l'empreinte affichée par `cat` à celle-ci ; si elle diffère, s'arrêter et nous écrire :
 
-**Par paquet** (essayé le 3 décembre 2026 sur OPNsense 26.7, FreeBSD 15.1) : dans un arbre `opnsense/plugins`,
-`make package` dans `security/kashef`, puis `pkg add work/pkg/os-kashef-0.8.0.pkg` sur le pare-feu. Installé ainsi,
-le greffon apparaît dans **Système › Firmware › Extensions** et se retire par `pkg delete os-kashef`.
+```text
+86a202eacd56b1bd6031b9d25eceefd29164bfee0df5d3f7eb524512fbc5af9b
+```
+
+Le greffon apparaît ensuite dans **Système › Firmware › Extensions** et se retire par `pkg delete os-kashef`. Refermer
+l'accès SSH root s'il n'était ouvert que pour l'installation.
 
 Détail et désinstallation : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#installation).
 
@@ -87,7 +88,7 @@ Référence complète : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#configur
 ## Utilisation
 
 1. **Rapports > Kashef audit** : **Demander une clé** (lien de confirmation par courriel, puis approbation par
-   l'exploitant ; le greffon récupère et enregistre la clé seul), ou coller une clé `rs_…` reçue de Kashef
+   l'exploitant ; le greffon récupère et enregistre la clé seul), ou coller une clé `rs_…` reçue de
    Kashef ; enregistrer.
 2. **Préparer la copie** : lire la copie nettoyée et la liste de ce qui a été retiré.
 3. Cocher « J'ai relu cette copie », puis **Envoyer à Kashef**.
@@ -167,7 +168,7 @@ Les changements de chaque version : [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 
-BSD-2-Clause, celle du dépôt `opnsense/plugins` — texte complet dans [LICENSE](LICENSE).
+BSD-2-Clause, celle des greffons OPNsense — texte complet dans [LICENSE](LICENSE).
 
 ## Auteur
 

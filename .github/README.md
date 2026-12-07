@@ -44,31 +44,32 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 | Component | Version | Note |
 |---|---|---|
-| OPNsense | 24.7 or newer | full run tried on 2 December 2026 on a test firewall (plugin 0.2.2) |
+| OPNsense | 26.7, amd64 | the version the package is built for and tried on |
 | Python | 3, OPNsense's | standard library only |
 | Kashef API key | — | requested from the plugin page (confirmation link by e-mail, then approval), or https://kashef.convergent.tn/api-key |
 
 ## Installation
 
-The plugin is not yet published in the OPNsense repositories: it is installed with the trial script, as root on
-the firewall, without building a package.
+The plugin comes from our own signed package repository. The package is built for **OPNsense 26.7, amd64**. As root on
+the firewall (SSH or console option 8):
 
 ```sh
-# on the machine holding the repository
-git archive --format=tar.gz -o os-kashef.tgz HEAD
-scp os-kashef.tgz root@<firewall>:/root/
-# on the firewall (SSH or console option 8)
-mkdir -p /root/os-kashef && tar xzf /root/os-kashef.tgz -C /root/os-kashef
-sh /root/os-kashef/tools/install-dev.sh          # remove: … install-dev.sh remove
+mkdir -p /usr/local/etc/pkg/fingerprints/Convergent/trusted /usr/local/etc/pkg/fingerprints/Convergent/revoked
+fetch -o /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent https://cdn.convergent.tn/opnsense/convergent.fingerprint
+cat /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent
+fetch -o /usr/local/etc/pkg/repos/convergent.conf https://cdn.convergent.tn/opnsense/convergent.conf
+pkg update -r Convergent
+pkg install -r Convergent os-kashef
 ```
 
-The script copies the files, clears the menu and ACL caches and restarts `configd`; then reload the web GUI.
-Installed this way, the plugin does not show in **System › Firmware › Plugins**: its version is shown on its page.
-Once installed, close root SSH access if it was opened only for this.
+Before `pkg update`, compare the fingerprint shown by `cat` with this one; if it differs, stop and write to us:
 
-**As a package** (tried on 3 December 2026 on OPNsense 26.7, FreeBSD 15.1): in an `opnsense/plugins` tree,
-`make package` in `security/kashef`, then `pkg add work/pkg/os-kashef-0.8.0.pkg` on the firewall. Installed this way,
-the plugin shows in **System › Firmware › Plugins** and is removed with `pkg delete os-kashef`.
+```text
+86a202eacd56b1bd6031b9d25eceefd29164bfee0df5d3f7eb524512fbc5af9b
+```
+
+The plugin then shows in **System › Firmware › Plugins** and is removed with `pkg delete os-kashef`. Close root SSH
+access if it was opened only for the installation.
 
 Details and removal: [docs/ADMINISTRATION.en.md](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/ADMINISTRATION.en.md#installation).
 
@@ -166,7 +167,7 @@ Changes of each version: [CHANGELOG.md](https://github.com/FathiBenNasr/OPNsense
 
 ## Licence
 
-BSD-2-Clause, the licence of the `opnsense/plugins` repository — full text in [LICENSE](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/LICENSE).
+BSD-2-Clause, the licence of the OPNsense plugins — full text in [LICENSE](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/LICENSE).
 
 ## Author
 

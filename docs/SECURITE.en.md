@@ -47,3 +47,6 @@
 - An unknown element name carrying a secret (third-party plugin) would go through: the copy is shown for that reason.
 - The IP addressing plan leaves as is.
 - The report contains the analysed topology: treat it as a confidential document.
+- **Package repository**: adding it means trusting our signing key, since a package installs as root. Its priority is
+  below OPNsense's and its private key is neither on a firewall nor in the web server's files
+  ([decision 0002, in French](adr/0002-depot-de-paquets.md)).

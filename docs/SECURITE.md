@@ -47,3 +47,6 @@
 - Un nom d'élément inconnu porteur d'un secret (greffon tiers) passerait : la copie est montrée pour cette raison.
 - Le plan d'adressage IP part tel quel.
 - Le rapport contient la topologie analysée : à traiter comme document confidentiel.
+- **Dépôt de paquets** : l'ajouter, c'est faire confiance à notre clé de signature, car un paquet s'installe en root. Sa
+  priorité est inférieure à celle d'OPNsense et sa clé privée n'est ni sur un pare-feu ni dans les fichiers du serveur web
+  ([décision 0002](adr/0002-depot-de-paquets.md)).

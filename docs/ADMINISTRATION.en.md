@@ -4,7 +4,25 @@
 
 ## Installation
 
-The plugin follows the `opnsense/plugins` repository layout (`security/kashef`). Until it is published there:
+The plugin comes from our own signed package repository. The package is built for **OPNsense 26.7, amd64**. As root on
+the firewall (SSH or console option 8):
+
+```sh
+mkdir -p /usr/local/etc/pkg/fingerprints/Convergent/trusted /usr/local/etc/pkg/fingerprints/Convergent/revoked
+fetch -o /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent https://cdn.convergent.tn/opnsense/convergent.fingerprint
+cat /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent
+fetch -o /usr/local/etc/pkg/repos/convergent.conf https://cdn.convergent.tn/opnsense/convergent.conf
+pkg update -r Convergent
+pkg install -r Convergent os-kashef
+```
+
+Before `pkg update`, compare the fingerprint shown by `cat` with this one; if it differs, stop and write to us:
+
+```text
+86a202eacd56b1bd6031b9d25eceefd29164bfee0df5d3f7eb524512fbc5af9b
+```
+
+**Building the package yourself**: the plugin follows the `opnsense/plugins` repository layout (`security/kashef`).
 
 ```sh
 # on a FreeBSD / OPNsense build machine with the opnsense/plugins tree
@@ -24,7 +42,8 @@ to administrators allowed to decide to send the configuration.
 **Trial without a package** (test firewall): copy the repository to the firewall, then as root
 `sh tools/install-dev.sh`; remove with `sh tools/install-dev.sh remove`.
 
-**Removal**: `pkg delete os-kashef`, then delete `/var/db/kashef` (local copy, state and report). The settings stay
+**Removal**: `pkg delete os-kashef`, remove `/usr/local/etc/pkg/repos/convergent.conf` and
+`/usr/local/etc/pkg/fingerprints/Convergent`, then delete `/var/db/kashef` (local copy, state and report). The settings stay
 in `config.xml` under `OPNsense/kashef` until removed in the GUI.
 
 ## Configuration
@@ -33,7 +52,7 @@ in `config.xml` under `OPNsense/kashef` until removed in the GUI.
 |---|---|---|
 | `server` | `https://kashef.convergent.tn` | Kashef server; `https://` required, no path |
 | `apikey` | — | `rs_…` key; requested from the plugin page, or at https://kashef.convergent.tn/api-key |
-| `language` | `en` | report language: `en`, `fr`, `ar` |
+| `language` | `en` | report language: `en`, `fr`, `de`, `es`, `it`, `ar` |
 | `keep_summary` | `0` | keep score and findings 90 days after the report is deleted, for the changes in the next report |
 | `identity` | `1` | pseudonymises hosts, domain, users, e-mail, contacts, MAC addresses |
 | `descriptions` | `0` | also pseudonymises rule and object descriptions |
@@ -50,13 +69,14 @@ Local files, all `0600` in `/var/db/kashef` (`0700`):
 
 ## Operation
 
-Nothing runs in the background: every action starts from a click. The last analysis's state is in
+Every action starts from a click, unless "Analyse every change" is ticked: an analysis then starts after each save of
+the configuration, with a check every 15 minutes. The last analysis's state is in
 `/var/db/kashef/state.json`; the OPNsense system log keeps the `configd` messages ("Kashef: …"). One analysis is
 followed at a time: preparing a new one replaces the pending copy.
 
 ## Upgrade
 
-`pkg upgrade os-kashef` (or **System > Firmware > Plugins** once published). Settings are kept; a pending copy
+`pkg upgrade os-kashef` (or **System > Firmware**, with the OPNsense updates). Settings are kept; a pending copy
 (`pending.xml`) must be prepared again.
 
 ## Public server limits
@@ -76,7 +96,22 @@ Free key, approved by hand; 10 analyses per 24 hours; 5 MB per copy; reports del
 | "the prepared copy changed since it was reviewed" | prepared again, or the configuration changed | prepare, review, send again |
 | certificate error | the firewall does not trust the server certificate | check the firewall clock and the server's certificate chain |
 
-## Checks before submitting to OPNsense
+## Publishing a version in the package repository
+
+1. Build the package from the version's tag (checks below), then on the build machine:
+   `mkdir -p r/All && cp os-kashef-*.pkg r/All/ && pkg repo r`. Copy `r` to the publishing server.
+2. Sign; the key leaves Vault through a pipe, never a file. The output folder must not exist:
+
+   ```sh
+   vault kv get -field=private_key <key-path> | python3 tools/pkgrepo.py sign r "dist/opnsense/FreeBSD:15:amd64"
+   ```
+
+3. Put online: `sh tools/publish-repo.sh <web folder>` (verifies first, then copies the packages before the catalogues).
+
+**Compromised key**: create a new key, publish the new fingerprint, and ask every administrator to move the old one from
+`trusted` to `revoked`: `pkg` then refuses any catalogue signed with it.
+
+## Checks before publishing
 
 Tried on 3 December 2026 on OPNsense 26.7 (FreeBSD 15.1), plugin 0.4.5: all clean.
 

@@ -8,7 +8,7 @@ modele_donnees = false    # true si classes ou tables : diagramme de classes ou 
 licence = "BSD-2-Clause"  # identifiant SPDX, identique au fichier LICENSE
 
 # Écart motivé à la politique de licence, ou licence imposée par un projet d'origine :
-licence_motif = "Licence imposée par le dépôt opnsense/plugins, où le greffon doit être publié."
+licence_motif = "Licence des greffons OPNsense (dépôt opnsense/plugins), dont le greffon reprend le format."
 # Fork d'un projet tiers : son URL. Sa licence s'impose.
 # amont = "https://…"
 # Dossiers que le vérificateur ignore (documentation tierce, gabarits) :

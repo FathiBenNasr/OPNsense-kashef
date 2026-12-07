@@ -4,7 +4,25 @@
 
 ## Installation
 
-Le greffon suit le format du dépôt `opnsense/plugins` (`security/kashef`). Tant qu'il n'y est pas publié :
+Le greffon vient de notre propre dépôt de paquets, signé. Le paquet est construit pour **OPNsense 26.7, amd64**. En
+root sur le pare-feu (SSH ou option 8 de la console) :
+
+```sh
+mkdir -p /usr/local/etc/pkg/fingerprints/Convergent/trusted /usr/local/etc/pkg/fingerprints/Convergent/revoked
+fetch -o /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent https://cdn.convergent.tn/opnsense/convergent.fingerprint
+cat /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent
+fetch -o /usr/local/etc/pkg/repos/convergent.conf https://cdn.convergent.tn/opnsense/convergent.conf
+pkg update -r Convergent
+pkg install -r Convergent os-kashef
+```
+
+Avant `pkg update`, comparer l'empreinte affichée par `cat` à celle-ci ; si elle diffère, s'arrêter et nous écrire :
+
+```text
+86a202eacd56b1bd6031b9d25eceefd29164bfee0df5d3f7eb524512fbc5af9b
+```
+
+**Construire le paquet soi-même** : le greffon suit le format du dépôt `opnsense/plugins` (`security/kashef`).
 
 ```sh
 # sur une machine de construction FreeBSD / OPNsense avec l'arbre opnsense/plugins
@@ -24,7 +42,8 @@ aux seuls administrateurs qui peuvent décider d'envoyer la configuration.
 **Essai sans paquet** (pare-feu de test) : copier le dépôt sur le pare-feu, puis en root
 `sh tools/install-dev.sh` ; retrait par `sh tools/install-dev.sh remove`.
 
-**Désinstallation** : `pkg delete os-kashef`, puis supprimer `/var/db/kashef` (copie, état et rapport locaux). Les
+**Désinstallation** : `pkg delete os-kashef`, retirer `/usr/local/etc/pkg/repos/convergent.conf` et
+`/usr/local/etc/pkg/fingerprints/Convergent`, puis supprimer `/var/db/kashef` (copie, état et rapport locaux). Les
 réglages restent dans `config.xml` sous `OPNsense/kashef` jusqu'à leur suppression dans l'interface.
 
 ## Configuration
@@ -33,7 +52,7 @@ réglages restent dans `config.xml` sous `OPNsense/kashef` jusqu'à leur suppres
 |---|---|---|
 | `server` | `https://kashef.convergent.tn` | serveur Kashef ; `https://` obligatoire, sans chemin |
 | `apikey` | — | clé `rs_…` ; demandée depuis la page du greffon, ou sur https://kashef.convergent.tn/api-key |
-| `language` | `en` | langue du rapport : `en`, `fr`, `ar` |
+| `language` | `en` | langue du rapport : `en`, `fr`, `de`, `es`, `it`, `ar` |
 | `keep_summary` | `0` | garder note et constats 90 jours après suppression du rapport, pour l'évolution du rapport suivant |
 | `identity` | `1` | pseudonymise hôtes, domaine, utilisateurs, courriels, contacts, adresses MAC |
 | `descriptions` | `0` | pseudonymise aussi les descriptions des règles et objets |
@@ -50,13 +69,14 @@ Actions `configd` : `kashef prepare`, `kashef send <sha256>`, `kashef status`, `
 
 ## Exploitation
 
-Rien ne tourne en arrière-plan : chaque action part d'un clic. L'état de la dernière analyse est dans
+Chaque action part d'un clic, sauf si l'option « Analyser chaque changement » est cochée : une analyse part alors après
+chaque enregistrement de la configuration, avec une vérification toutes les 15 minutes. L'état de la dernière analyse est dans
 `/var/db/kashef/state.json` ; le journal système d'OPNsense garde les messages `configd` (« Kashef: … »). Une seule
 analyse est suivie à la fois : en préparer une nouvelle remplace la copie en attente.
 
 ## Mise à jour
 
-`pkg upgrade os-kashef` (ou via **Système > Firmware > Greffons** une fois publié). Les réglages sont conservés ; une
+`pkg upgrade os-kashef` (ou **Système > Firmware**, avec les mises à jour d'OPNsense). Les réglages sont conservés ; une
 copie en attente (`pending.xml`) doit être préparée à nouveau.
 
 ## Serveur public : limites
@@ -76,7 +96,22 @@ aussitôt par « Supprimer le rapport ». Avis de confidentialité : https://kas
 | « the prepared copy changed since it was reviewed » | la copie a été préparée à nouveau ou la configuration a changé | préparer, relire, renvoyer |
 | erreur de certificat | le pare-feu ne fait pas confiance au certificat du serveur | vérifier l'heure du pare-feu et la chaîne de certification du serveur |
 
-## Contrôles avant soumission à OPNsense
+## Publier une version dans le dépôt de paquets
+
+1. Construire le paquet depuis l'étiquette de la version (contrôles ci-dessous), puis, sur la machine de construction :
+   `mkdir -p r/All && cp os-kashef-*.pkg r/All/ && pkg repo r`. Copier `r` sur le serveur de publication.
+2. Signer ; la clé sort de Vault par un tube, jamais par un fichier. Le dossier de sortie ne doit pas exister :
+
+   ```sh
+   vault kv get -field=private_key <chemin-de-la-clé> | python3 tools/pkgrepo.py sign r "dist/opnsense/FreeBSD:15:amd64"
+   ```
+
+3. Mettre en ligne : `sh tools/publish-repo.sh <dossier web>` (vérifie d'abord, puis copie les paquets avant les catalogues).
+
+**Clé compromise** : créer une nouvelle clé, publier la nouvelle empreinte, et demander à chaque administrateur de
+déplacer l'ancienne de `trusted` vers `revoked` : `pkg` refuse alors tout catalogue signé par elle.
+
+## Contrôles avant publication
 
 Essayés le 3 décembre 2026 sur OPNsense 26.7 (FreeBSD 15.1), greffon 0.4.5 : tous propres.
 
