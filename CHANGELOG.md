@@ -4,10 +4,17 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.8.1] — 2026-12-07
+
+### Modifié
+
+- **Description du paquet** (demande du propriétaire) : Kashef y est présenté comme notre service en ligne, et non comme
+  un serveur que l'on pourrait installer chez soi.
+
 ### Ajouté
 
 - **Notre propre dépôt de paquets**, signé (RSA 4096) : le greffon s'installe par `pkg install` et se met à jour avec
-  OPNsense. Paquet pour OPNsense 26.7 (amd64) ; le greffon lui-même ne change pas.
+  OPNsense. Paquet pour OPNsense 26.7 (amd64).
 
 ### Documentation
 

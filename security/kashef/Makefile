@@ -1,6 +1,6 @@
 PLUGIN_NAME=		kashef
-PLUGIN_VERSION=		0.8.0
-PLUGIN_COMMENT=		Audit report of the configuration by a Kashef server, secrets removed first
+PLUGIN_VERSION=		0.8.1
+PLUGIN_COMMENT=		Configuration audit report by the Kashef online service, secrets removed first
 PLUGIN_MAINTAINER=	contact@convergent.tn
 PLUGIN_WWW=		https://kashef.convergent.tn
 
