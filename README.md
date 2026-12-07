@@ -55,9 +55,9 @@ root sur le pare-feu (SSH ou option 8 de la console) :
 
 ```sh
 mkdir -p /usr/local/etc/pkg/fingerprints/Convergent/trusted /usr/local/etc/pkg/fingerprints/Convergent/revoked
-fetch -o /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent https://cdn.convergent.tn/opnsense/convergent.fingerprint
+fetch -o /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent https://pkg.convergent.tn/opnsense/convergent.fingerprint
 cat /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent
-fetch -o /usr/local/etc/pkg/repos/convergent.conf https://cdn.convergent.tn/opnsense/convergent.conf
+fetch -o /usr/local/etc/pkg/repos/convergent.conf https://pkg.convergent.tn/opnsense/convergent.conf
 pkg update -r Convergent
 pkg install -r Convergent os-kashef
 ```

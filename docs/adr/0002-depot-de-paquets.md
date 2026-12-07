@@ -17,7 +17,7 @@ nous-mêmes. Un administrateur doit pouvoir l'installer et le mettre à jour san
 
 ## Décision
 
-Dépôt statique `https://cdn.convergent.tn/opnsense/${ABI}`, signé en RSA 4096, mode `fingerprints` de `pkg`. La clé
+Dépôt statique `https://pkg.convergent.tn/opnsense/${ABI}`, signé en RSA 4096, mode `fingerprints` de `pkg`. La clé
 privée vit dans Vault, arrive à l'outil par l'entrée standard et n'est jamais écrite dans un fichier. La priorité du
 dépôt (5) est inférieure à celle d'OPNsense (11).
 

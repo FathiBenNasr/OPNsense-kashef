@@ -9,9 +9,9 @@ root sur le pare-feu (SSH ou option 8 de la console) :
 
 ```sh
 mkdir -p /usr/local/etc/pkg/fingerprints/Convergent/trusted /usr/local/etc/pkg/fingerprints/Convergent/revoked
-fetch -o /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent https://cdn.convergent.tn/opnsense/convergent.fingerprint
+fetch -o /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent https://pkg.convergent.tn/opnsense/convergent.fingerprint
 cat /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent
-fetch -o /usr/local/etc/pkg/repos/convergent.conf https://cdn.convergent.tn/opnsense/convergent.conf
+fetch -o /usr/local/etc/pkg/repos/convergent.conf https://pkg.convergent.tn/opnsense/convergent.conf
 pkg update -r Convergent
 pkg install -r Convergent os-kashef
 ```
@@ -21,6 +21,9 @@ Avant `pkg update`, comparer l'empreinte affichée par `cat` à celle-ci ; si el
 ```text
 86a202eacd56b1bd6031b9d25eceefd29164bfee0df5d3f7eb524512fbc5af9b
 ```
+
+OPNsense ne prend pas en charge les dépôts ajoutés à la main : en cas de problème de mise à jour du pare-feu, désactiver
+d'abord le nôtre (`enabled: no` dans `convergent.conf`).
 
 **Construire le paquet soi-même** : le greffon suit le format du dépôt `opnsense/plugins` (`security/kashef`).
 
