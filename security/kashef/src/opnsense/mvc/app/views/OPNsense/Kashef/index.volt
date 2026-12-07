@@ -8,12 +8,31 @@
         mapDataToFormUI({'frm_settings': "/api/kashef/settings/get"}).done(function () {
             formatTokenizersUI();
             $('.selectpicker').selectpicker('refresh');
+            zenState();
         });
         $("#saveAct").click(function () {
             saveFormToEndpoint("/api/kashef/settings/set", 'frm_settings', function () {
                 $("#saveAct_progress").removeClass("fa fa-spinner fa-pulse");
                 keyInfo();
+                zenState();
             }, true);
+        });
+
+        // ---- Zenarmor: offered only where it is installed, off until the administrator chooses it
+        var zenInstalled = false;
+        function zenState() {
+            var on = $("#kashef\\.zenarmor").prop("checked");
+            $("#row_kashef\\.zenarmor").toggle(zenInstalled);
+            $("#kashef_zenoffer").toggle(zenInstalled && !on);
+            $("#kashef_zenon").toggle(zenInstalled && on);
+        }
+        $("#zenAct").click(function () {
+            ajaxCall("/api/kashef/settings/set", {"kashef": {"zenarmor": "1"}}, function (data) {
+                if (data.result !== "saved") { showError({"error": data.error || data.result || "?"}); return; }
+                $("#kashef\\.zenarmor").prop("checked", true);
+                $("#kashef_review").hide();                      // a copy prepared before does not hold them
+                zenState();
+            });
         });
 
         // ---- API key: requested from here, saved by the server side of this page, never shown
@@ -39,6 +58,8 @@
         function keyCheck() { ajaxCall("/api/kashef/service/keystatus", {}, keyState); }
         function keyInfo() {
             ajaxGet("/api/kashef/service/info", {}, function (data) {
+                zenInstalled = data.zenarmor === true;
+                zenState();
                 if (data.has_key) { $("#kashef_keyok").show(); $("#kashef_keybox").hide(); return; }
                 $("#kashef_keyok").hide();
                 $("#kashef_keybox").show();
@@ -163,6 +184,9 @@
                 var ul = $("#kashef_removed").empty();
                 $.each(data.removed || {}, function (k, v) { ul.append($("<li>").text(k + ": " + v)); });
                 $("#kashef_preview").val(data.preview);
+                $("#kashef_zenbox").toggle(!!data.zenarmor);
+                $("#kashef_zentitle").text(data.zenarmor ? K.z_preview.replace("{n}", data.zenarmor.policies) : "");
+                $("#kashef_zenpreview").val(data.zenarmor ? data.zenarmor.preview : "");
                 $("#kashef_reviewed").prop("checked", false);
                 $("#kashef_review").show();
             });
@@ -329,6 +353,12 @@
 
 <div class="content-box" style="padding: 1em;">
     <p>{{ k['intro'] }}</p>
+    <div id="kashef_zenoffer" class="alert alert-info" style="display:none">
+        <p>{{ k['z_offer'] }}</p>
+        <p><small>{{ k['f_zenarmor_help'] }}</small></p>
+        <button class="btn btn-default" id="zenAct" type="button">{{ k['f_zenarmor'] }}</button>
+    </div>
+    <p id="kashef_zenon" style="display:none">{{ k['z_on'] }}</p>
     <button class="btn btn-default" id="prepareAct" type="button">{{ k['prepare'] }} <i id="prepare_progress"></i></button>
 
     <div id="kashef_review" style="display:none; margin-top:1em;">
@@ -336,6 +366,10 @@
         <p>{{ k['removed'] }}:</p>
         <ul id="kashef_removed"></ul>
         <textarea id="kashef_preview" readonly rows="18" style="width:100%; font-family:monospace; font-size:12px;"></textarea>
+        <div id="kashef_zenbox" style="display:none; margin-top:1em;">
+            <p id="kashef_zentitle"></p>
+            <textarea id="kashef_zenpreview" readonly rows="12" aria-labelledby="kashef_zentitle" style="width:100%; font-family:monospace; font-size:12px;"></textarea>
+        </div>
         <div class="checkbox"><label><input type="checkbox" id="kashef_reviewed"> {{ k['reviewed'] }}</label></div>
         <button class="btn btn-primary" id="sendAct" type="button" disabled>{{ k['send'] }} <i id="send_progress"></i></button>
     </div>

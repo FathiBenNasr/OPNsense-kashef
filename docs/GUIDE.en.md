@@ -30,6 +30,18 @@ fixed, findings that appeared. The public server erases reports after 7 days: to
 score and findings 90 days** (off by default). Only the score and the findings list then stay, 90 days after the
 analysis; neither the report nor the configuration.
 
+## Audit Zenarmor too
+
+Zenarmor's policies are not in the OPNsense configuration. Where it is installed, the page offers **Also audit Zenarmor**
+(off by default; also in the settings). Then:
+
+1. **Prepare the copy** shows a second box, **Joined Zenarmor settings**: everything that leaves from Zenarmor, one line per
+   setting, what belongs to your site first, its lists of applications and categories last.
+2. The report has a Zenarmor chapter: policies, dangerous categories let through, exceptions, interfaces.
+
+User names, groups and MAC addresses of the policies are pseudonymised like the rest; the names of policies and lists are too
+with **Pseudonymise descriptions**. Sites and networks stay: they are what is audited.
+
 ## Analyse every change
 
 Tick **Analyse every change** (and, if wanted, **E-mail each report**), then **Save**. From then on:
@@ -50,6 +62,9 @@ Tick **Analyse every change** (and, if wanted, **E-mail each report**), then **S
      listed ones and any other.
 4. Firewall rules and aliases are not active before the click on **Apply**: the alert usually comes first, which
    leaves time to go back without having applied.
+
+With **Also audit Zenarmor**, a change made in Zenarmor alone does not start an analysis; it counts at the next change of the
+configuration. **Go back to the kept configuration** does not touch Zenarmor's policies.
 
 With a community key, the public server accepts 10 analyses per 24 hours: beyond, the round fails and the page says
 so; the next one retries. To make room, the plugin deletes its own oldest automatic analyses (never those sent by

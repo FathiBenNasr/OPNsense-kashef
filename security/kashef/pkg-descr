@@ -10,6 +10,10 @@ names pseudonymised. It shows the exact copy and its SHA-256; nothing is sent
 until the administrator has reviewed it and confirmed. The report comes back
 to the firewall and can be deleted from the Kashef server at once.
 
+Where Zenarmor is installed, its policies can be audited too (option, off by
+default): only its filtering settings are joined to the copy, never its
+passwords, API keys, users or traffic reports.
+
 An API key is needed (free, approved by hand): request it from the plugin page
 or at https://kashef.convergent.tn/api-key
 
@@ -17,6 +21,11 @@ WWW: https://kashef.convergent.tn
 
 Plugin Changelog
 ================
+
+0.9.0
+
+* Zenarmor detected: offers to audit its policies with the configuration
+  (off by default; what is joined is shown before sending)
 
 0.8.2
 

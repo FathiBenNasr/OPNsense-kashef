@@ -487,6 +487,53 @@ class Texts
             'Letzter Durchlauf fehlgeschlagen:',
             'Última pasada fallida:',
             'Ultimo passaggio non riuscito:'],
+        'f_zenarmor' => ['Also audit Zenarmor',
+            'Auditer aussi Zenarmor',
+            'Auch Zenarmor prüfen',
+            'Auditar también Zenarmor',
+            'Verificare anche Zenarmor'],
+        'f_zenarmor_help' => ['Join the Zenarmor policies to the copy: categories, applications and sites blocked or ' .
+                'allowed, protected interfaces, TLS inspection. Its passwords, API keys, user list and ' .
+                'traffic reports never leave the firewall. With "Analyse every change", a change made in ' .
+                'Zenarmor alone does not start an analysis.',
+            'Joindre à la copie les politiques de Zenarmor : catégories, applications et sites ' .
+                'bloqués ou autorisés, interfaces protégées, inspection TLS. Ses mots de passe, clés ' .
+                'd\'API, liste d\'utilisateurs et rapports de trafic ne quittent jamais le pare-feu. Avec ' .
+                '« Analyser chaque changement », un changement fait seulement dans Zenarmor ne lance pas ' .
+                'd\'analyse.',
+            'Der Kopie die Zenarmor-Richtlinien beifügen: gesperrte oder erlaubte Kategorien, ' .
+                'Anwendungen und Websites, geschützte Schnittstellen, TLS-Inspektion. Passwörter, ' .
+                'API-Schlüssel, Benutzerliste und Verkehrsberichte von Zenarmor verlassen die Firewall ' .
+                'nie. Mit „Jede Änderung analysieren“ löst eine nur in Zenarmor vorgenommene Änderung ' .
+                'keine Analyse aus.',
+            'Añadir a la copia las políticas de Zenarmor: categorías, aplicaciones y sitios ' .
+                'bloqueados o permitidos, interfaces protegidas, inspección TLS. Sus contraseñas, claves ' .
+                'de API, lista de usuarios e informes de tráfico nunca salen del cortafuegos. Con ' .
+                '«Analizar cada cambio», un cambio hecho solo en Zenarmor no inicia ningún análisis.',
+            'Aggiungere alla copia i criteri di Zenarmor: categorie, applicazioni e siti bloccati o ' .
+                'consentiti, interfacce protette, ispezione TLS. Le sue password, le chiavi API, ' .
+                'l\'elenco degli utenti e i report sul traffico non lasciano mai il firewall. Con ' .
+                '«Analizza ogni modifica», una modifica fatta solo in Zenarmor non avvia alcuna analisi.'],
+        'z_offer' => ['Zenarmor is installed on this firewall. Its policies are not in the OPNsense ' .
+                'configuration: without them, the report cannot say what Zenarmor lets through.',
+            'Zenarmor est installé sur ce pare-feu. Ses politiques ne sont pas dans la configuration ' .
+                'd\'OPNsense : sans elles, le rapport ne peut pas dire ce que Zenarmor laisse passer.',
+            'Zenarmor ist auf dieser Firewall installiert. Seine Richtlinien stehen nicht in der ' .
+                'OPNsense-Konfiguration: Ohne sie kann der Bericht nicht sagen, was Zenarmor durchlässt.',
+            'Zenarmor está instalado en este cortafuegos. Sus políticas no están en la configuración ' .
+                'de OPNsense: sin ellas, el informe no puede decir qué deja pasar Zenarmor.',
+            'Zenarmor è installato su questo firewall. I suoi criteri non sono nella configurazione ' .
+                'di OPNsense: senza di essi il report non può dire che cosa Zenarmor lascia passare.'],
+        'z_on' => ['The Zenarmor policies will be joined to the copy.',
+            'Les politiques de Zenarmor seront jointes à la copie.',
+            'Die Zenarmor-Richtlinien werden der Kopie beigefügt.',
+            'Las políticas de Zenarmor se añadirán a la copia.',
+            'I criteri di Zenarmor saranno aggiunti alla copia.'],
+        'z_preview' => ['Joined Zenarmor settings (policies: {n})',
+            'Réglages de Zenarmor joints (politiques : {n})',
+            'Beigefügte Zenarmor-Einstellungen (Richtlinien: {n})',
+            'Ajustes de Zenarmor añadidos (políticas: {n})',
+            'Impostazioni di Zenarmor aggiunte (criteri: {n})'],
         'f_watch' => ['Analyse every change',
             'Analyser chaque changement',
             'Jede Änderung analysieren',

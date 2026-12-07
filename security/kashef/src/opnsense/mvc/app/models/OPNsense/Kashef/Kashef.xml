@@ -37,6 +37,10 @@
             <Required>Y</Required>
             <Default>0</Default>
         </keep_summary>
+        <zenarmor type="BooleanField">
+            <Required>Y</Required>
+            <Default>0</Default>
+        </zenarmor>
         <watch type="BooleanField">
             <Required>Y</Required>
             <Default>0</Default>

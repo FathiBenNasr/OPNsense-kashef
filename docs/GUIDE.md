@@ -32,6 +32,18 @@ ou en baisse, constats corrigés, constats apparus. Le serveur public efface les
 au-delà, cocher **Garder la note et les constats 90 jours** (décoché par défaut). Seuls la note et la liste des
 constats restent alors, 90 jours après l'analyse ; ni le rapport ni la configuration.
 
+## Auditer aussi Zenarmor
+
+Les politiques de Zenarmor ne sont pas dans la configuration d'OPNsense. Quand il est installé, la page propose
+**Auditer aussi Zenarmor** (décoché par défaut ; aussi dans les réglages). Ensuite :
+
+1. **Préparer la copie** montre une seconde zone, **Réglages de Zenarmor joints** : tout ce qui part de Zenarmor, une ligne
+   par réglage, ce qui est propre à votre site d'abord, ses listes d'applications et de catégories à la fin.
+2. Le rapport contient un chapitre Zenarmor : politiques, catégories dangereuses laissées passer, exceptions, interfaces.
+
+Les noms d'utilisateurs, groupes et adresses MAC des politiques sont pseudonymisés comme le reste ; les noms des politiques
+et des listes le sont avec **Pseudonymiser les descriptions**. Les sites et les réseaux restent : ils sont l'objet de l'audit.
+
 ## Analyser chaque changement
 
 Cocher **Analyser chaque changement** (et, si souhaité, **Envoyer chaque rapport par courriel**), puis
@@ -54,6 +66,9 @@ Cocher **Analyser chaque changement** (et, si souhaité, **Envoyer chaque rappor
      faits depuis sont annulés, ceux de la liste comme les autres.
 4. Pour les règles de pare-feu et les alias, rien n'est actif avant le clic sur **Appliquer** : l'alerte arrive en
    général avant, ce qui laisse le temps de revenir en arrière sans avoir appliqué.
+
+Avec **Auditer aussi Zenarmor**, un changement fait seulement dans Zenarmor ne lance pas d'analyse ; il est pris en compte au
+changement suivant de la configuration. **Revenir à la configuration gardée** ne touche pas aux politiques de Zenarmor.
 
 Avec une clé communautaire, le serveur public accepte 10 analyses par 24 heures : au-delà, le passage échoue et la
 page le dit ; le suivant réessaie. Pour faire de la place, le greffon supprime ses propres analyses automatiques les

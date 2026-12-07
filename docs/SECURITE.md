@@ -27,7 +27,12 @@
   `apikeys`), clés privées (`prv`, `privkey`), clés pré-partagées, secrets RADIUS / LDAP / SNMP / DNS dynamique, clés
   OpenVPN, et la clé du greffon. Communautés `public` / `private` conservées : ce sont des constats.
 - **Données personnelles** : noms d'utilisateurs, courriels, contacts, adresses MAC et noms d'hôtes pseudonymisés par
-  défaut. Les adresses IP et les descriptions restent (descriptions pseudonymisables).
+  défaut ; une adresse de courriel est remplacée dans tout champ, descriptions comprises. Les adresses IP et les
+  descriptions restent (descriptions pseudonymisables).
+- **Zenarmor** (option décochée par défaut) : sa base `settings.db` contient un mot de passe de messagerie, des clés d'API et
+  des utilisateurs. Elle est lue sans être modifiée et n'est jamais envoyée : une base neuve reçoit une liste fixe de tables
+  et de colonnes (`ZEN_TABLES`), sans les politiques supprimées ni les listes inutilisées. Une base illisible fait échouer la
+  préparation. Un site bloqué par adresse complète part sans ce qui suit le `?`.
 - **Règles automatiques** (`/tmp/rules.debug`) : seuls le libellé pf, l'action, les interfaces, le sens, la
   journalisation et la description sont joints — jamais une adresse, un port ou une table. Leurs descriptions suivent
   le réglage de pseudonymisation des descriptions ; au plus 2 000 règles.

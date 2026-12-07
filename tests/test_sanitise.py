@@ -61,6 +61,25 @@ class Sanitise(unittest.TestCase):
         out2, _ = k.sanitise(CONF, identity=False)
         self.assertIn(b"fw-paris-01", out2)
 
+    def test_addresses_in_any_field(self):
+        """Given names pseudonymised, then no e-mail address leaves, whatever the field that holds it (0.8.2 let through
+        those of Zenarmor's section of config.xml, with its customer number)."""
+        conf = b"""<opnsense><OPNsense><Zenarmor><general><clientemail>Boss@acme.example</clientemail>
+          <customerid>CUST-4242</customerid><CloudManagementUUID>11111111-2222</CloudManagementUUID></general>
+          <dns><localDomain>corp.acme.example</localDomain></dns>
+          <reports><mail><username>boss@acme.example</username><recipients>{"a":"it@acme.example","b":"boss@acme.example"}</recipients>
+          <server>smtp.example</server></mail></reports></Zenarmor></OPNsense>
+          <filter><rule><descr>asked by it@acme.example</descr></rule></filter></opnsense>"""
+        out, s = k.sanitise(conf)
+        for x in (b"acme", b"CUST-4242", b"11111111-2222"):
+            self.assertNotIn(x, out.replace(b"Boss", b"boss"), x)
+        r = ET.fromstring(out).find("OPNsense/Zenarmor")
+        self.assertEqual("mail1@example.lan", r.findtext("general/clientemail"))
+        self.assertEqual("mail1@example.lan", r.findtext("reports/mail/username"))       # same person, same pseudonym
+        self.assertEqual('{"a":"mail2@example.lan","b":"mail1@example.lan"}', r.findtext("reports/mail/recipients"))
+        self.assertEqual("smtp.example", r.findtext("reports/mail/server"))
+        self.assertIn(b"boss@acme.example", k.sanitise(conf, identity=False)[0])
+
     def test_refuses(self):
         with self.assertRaises(ValueError):
             k.sanitise(b"<?xml version='1.0'?><!DOCTYPE x [<!ENTITY a 'b'>]><opnsense/>")

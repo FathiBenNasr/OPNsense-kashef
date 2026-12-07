@@ -27,7 +27,11 @@
   keys (`prv`, `privkey`), pre-shared keys, RADIUS / LDAP / SNMP / dynamic DNS secrets, OpenVPN keys, and the
   plugin's own key. `public` / `private` communities are kept: they are findings.
 - **Personal data**: user names, e-mail addresses, contacts, MAC addresses and host names are pseudonymised by
-  default. IP addresses and descriptions stay (descriptions can be pseudonymised).
+  default; an e-mail address is replaced in any field, descriptions included. IP addresses and descriptions stay
+  (descriptions can be pseudonymised).
+- **Zenarmor** (option, off by default): its `settings.db` holds a mail password, API keys and users. It is read without being
+  changed and never sent: a new database receives a fixed list of tables and columns (`ZEN_TABLES`), without deleted policies
+  or unused lists. If it cannot be read, the preparation fails. A site blocked by full address leaves without what follows `?`.
 - **Automatic rules** (`/tmp/rules.debug`): only the pf label, action, interfaces, direction, log flag and description
   are joined — never an address, a port or a table. Their descriptions follow the description pseudonymisation
   setting; 2,000 rules at most.

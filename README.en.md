@@ -12,7 +12,7 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 | | |
 |---|---|
-| Version | 0.8.2 |
+| Version | 0.9.0 |
 | Profile | plugin |
 | Parent software | OPNsense |
 | Licence | BSD-2-Clause |
@@ -27,6 +27,8 @@ A sample report is online: https://kashef.convergent.tn/sample
   log collector (Raqib) can match their `filterlog` lines.
 - Optional **pseudonymisation**: host, domain and user names, e-mail, MAC addresses (and descriptions). Kashef's
   findings stay the same, checked on the test configuration.
+- **Zenarmor audited too** (option, offered where it is installed): its policies are joined to the copy and shown before
+  sending; never its passwords, API keys, users or traffic reports.
 - **Nothing leaves without you**: the exact copy is shown with its SHA-256; sending needs your confirmation and only
   accepts the copy with that fingerprint.
 - The audit report **comes back to the firewall** (English, French, German, Spanish, Italian or Arabic), as a download; score, grade, alerts.
@@ -85,6 +87,7 @@ Details and removal: [docs/ADMINISTRATION.en.md](docs/ADMINISTRATION.en.md#insta
 | Report language | English | English, French, German, Spanish, Italian or Arabic |
 | Pseudonymise names | yes | hosts, domain, users, e-mail, contacts, MAC addresses |
 | Pseudonymise descriptions | no | rule and object descriptions (report harder to read) |
+| Also audit Zenarmor | no | joins its policies to the copy; shown only where Zenarmor is installed |
 
 Full reference: [docs/ADMINISTRATION.en.md](docs/ADMINISTRATION.en.md#configuration).
 

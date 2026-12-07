@@ -20,23 +20,30 @@ SHA-256) — or, when the administrator turned watch-on-change on, on `watch`, w
 of each new configuration without asking again. Secrets are removed before anything is written: password hashes, pre-shared keys, private keys, API
 keys, OTP seeds, RADIUS / LDAP / SNMP / dynamic DNS secrets. Kashef does not need them. Only the Python standard
 library is used.
+
+Option `zenarmor` (off by default, offered when Zenarmor is installed): its policies are joined to the copy. They live
+in its own database, next to passwords, API keys and users: that file is never sent. A new database is built with the
+tables and columns of ZEN_TABLES only, and everything it holds is shown before sending.
 """
 import fcntl
 import hashlib
 import hmac
+import io
 import json
 import os
 import re
 import secrets
+import sqlite3
 import ssl
 import sys
+import tarfile
 import time
 import urllib.error
 import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.8.2"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.9.0"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
@@ -61,7 +68,10 @@ SECRET_RE = re.compile(r"^(password|passwd|pass|passphrase|.*-?password|bcrypt-h
 FLAG_RE = re.compile(r"^(|0|1|yes|no|on|off|true|false|enabled|disabled|\d{1,6})$", re.I)
 SUBTREES = {"apikeys"}                          # removed whole: API key / secret pairs of users
 DEFAULT_COMMUNITIES = {"public", "private"}     # kept as is: Kashef flags a default community name
-IDENTITY_TAGS = {"hostname", "domain", "email", "contact", "location", "fullname", "comment"}
+IDENTITY_TAGS = {"hostname", "domain", "email", "contact", "location", "fullname", "comment",
+                 "localdomain", "customerid", "cloudmanagementuuid"}      # the last three: Zenarmor's section
+# an address in any other field (mail sender and recipients, Zenarmor account, description…)
+EMAIL_ANY_RE = re.compile(r"[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.){1,8}[A-Za-z]{2,24}\b")
 
 
 def _local(tag):
@@ -108,7 +118,7 @@ def auto_rules(text):
     return list(out.values())
 
 
-def sanitise(data, identity=True, descriptions=False, automatic=None):
+def sanitise(data, identity=True, descriptions=False, automatic=None, pseud=None):
     """-> (sanitised XML bytes, summary dict). Raises ValueError for something that is not an OPNsense config."""
     if len(data) > MAX_BYTES * 4:
         raise ValueError("configuration too large")
@@ -117,7 +127,7 @@ def sanitise(data, identity=True, descriptions=False, automatic=None):
     root = ET.fromstring(data)
     if _local(root.tag) not in ("opnsense", "pfsense"):
         raise ValueError("not an OPNsense configuration")
-    removed, pseud = {}, Pseudonyms()
+    removed, pseud = {}, pseud or Pseudonyms()
 
     def count(k):
         removed[k] = removed.get(k, 0) + 1
@@ -139,7 +149,8 @@ def sanitise(data, identity=True, descriptions=False, automatic=None):
                     count(tag)
             elif len(el) == 0 and text and identity:
                 if tag in IDENTITY_TAGS:
-                    el.text = {"hostname": pseud.of("host", text), "domain": "example.lan"}.get(tag, PLACEHOLDER)
+                    el.text = {"hostname": pseud.of("host", text), "domain": "example.lan",
+                               "localdomain": "example.lan"}.get(tag, PLACEHOLDER)
                     count("identity:" + tag)
                 elif tag == "name" and path[-1:] == ["user"]:
                     el.text = pseud.of("user", text)
@@ -147,6 +158,9 @@ def sanitise(data, identity=True, descriptions=False, automatic=None):
                 elif tag == "mac" and re.match(r"^[0-9A-Fa-f:.-]{12,17}$", text):
                     el.text = pseud.mac(text)
                     count("identity:mac")
+                elif "@" in text and EMAIL_ANY_RE.search(text):
+                    el.text = EMAIL_ANY_RE.sub(lambda m: pseud.of("mail", m.group(0).lower()) + "@example.lan", text)
+                    count("identity:email")
             if len(el) == 0 and text and descriptions and tag in ("descr", "description"):
                 el.text = pseud.of("note", text)
                 count("descriptions")
@@ -167,6 +181,182 @@ def sanitise(data, identity=True, descriptions=False, automatic=None):
                  "automatic_rules": len(automatic or [])}
 
 
+# ------------------------------------------------------------------ Zenarmor
+ZEN_DBS = ("/usr/local/zenarmor/userdefined/config/settings.db", "/usr/local/sensei/userdefined/config/settings.db")
+MAX_ZEN_ROWS = 500000
+# the only tables and columns that can leave the firewall; what belongs to this site first, Zenarmor's catalogues last
+ZEN_TABLES = {
+    "sensei_version": ("id", "version"),
+    "policies": ("id", "name", "usernames", "groups", "interfaces", "vlans", "networks", "macaddresses", "directions",
+                 "delete_status", "status", "block_untrusted_devices", "webcategory_type", "sort_number", "is_cloud",
+                 "is_centralized", "safe_search", "tls_enabled", "tls_webs_all", "tls_lazy_inspection", "block_ech"),
+    "interface_settings": ("mode", "lan_interface", "lan_desc", "wan_interface", "wan_desc", "tags"),
+    "global_sites": ("site", "action", "status"),
+    "shun_networks": ("network", "status"),
+    "scheduled_report": ("enabled", "mail_server_connection_security"),
+    "schedules": ("id", "name"),
+    "policies_schedules": ("policy_id", "schedule_id"),
+    "policy_custom_web_categories": ("policy_id", "custom_web_categories_id"),
+    "custom_web_categories": ("id", "name", "action"),
+    "custom_web_category_sites": ("custom_web_categories_id", "site"),
+    "policy_url_blocks": ("policy_id", "host", "path", "status"),
+    "policy_tls_domains": ("policy_id", "domain", "is_disabled"),
+    "policy_file_reputation": ("policy_id", "enabled", "action"),
+    "policy_web_categories": ("policy_id", "web_categories_id", "action"),
+    "policy_app_categories": ("policy_id", "application_id", "action"),
+    "tls_pinned_cert_sites": ("action",),
+    "web_categories": ("id", "name", "is_security_category", "is_advanced"),
+    "application_categories": ("id", "name"),
+    "applications": ("id", "name", "application_category_id"),
+}
+ZEN_SITES = {("global_sites", "site"), ("custom_web_category_sites", "site"), ("policy_url_blocks", "host"),
+             ("policy_tls_domains", "domain")}
+ZEN_NOTES = {("policies", "name"), ("custom_web_categories", "name"), ("schedules", "name"),
+             ("interface_settings", "lan_desc"), ("interface_settings", "wan_desc")}
+
+
+def zen_db():
+    """Path of Zenarmor's settings on this firewall, or None when it is not installed."""
+    return next((p for p in ZEN_DBS if os.path.isfile(p)), None)
+
+
+def zen_read(path):
+    """{table: (columns, types, rows)} of ZEN_TABLES, as they are now. Read only, in one transaction (Zenarmor may be
+    writing). What belongs to a deleted policy, or to a list no policy uses, is left out."""
+    out, total = {}, 0
+    try:
+        c = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=10, isolation_level=None)
+        try:
+            c.execute("BEGIN")
+            tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            for table, wanted in ZEN_TABLES.items():
+                if table not in tables:
+                    continue
+                have = {r[1]: r[2].upper() for r in c.execute(f"PRAGMA table_info({table})")}
+                cols = [x for x in wanted if x in have]
+                if not cols:
+                    continue
+                names = ", ".join(f'"{x}"' for x in cols)
+                rows = [list(r) for r in c.execute(f"SELECT {names} FROM {table} ORDER BY rowid LIMIT {MAX_ZEN_ROWS + 1}")]
+                total += len(rows)
+                if total > MAX_ZEN_ROWS:
+                    raise ValueError("Zenarmor settings too large")
+                # the declared type decides how SQLite compares a policy number with a text
+                out[table] = (cols, ["INTEGER" if "INT" in have[x] else "TEXT" for x in cols], rows)
+        finally:
+            c.close()
+    except sqlite3.Error as e:
+        raise ValueError(f"Zenarmor settings could not be read ({e}): try again, or untick the Zenarmor option")
+    if "policies" not in out or not {"id", "name"} <= set(out["policies"][0]):
+        raise ValueError("Zenarmor settings of an unknown form: untick the Zenarmor option")
+
+    def keep(table, col, ids):
+        if table in out and col in out[table][0]:
+            i = out[table][0].index(col)
+            out[table][2][:] = [r for r in out[table][2] if str(r[i]) in ids]
+
+    def ids(table, col):
+        return {str(r[out[table][0].index(col)]) for r in out[table][2]} if table in out and col in out[table][0] else set()
+
+    if "delete_status" in out["policies"][0]:
+        i = out["policies"][0].index("delete_status")
+        out["policies"][2][:] = [r for r in out["policies"][2] if not r[i]]
+    for table in ZEN_TABLES:
+        keep(table, "policy_id", ids("policies", "id"))
+    used = ids("policy_custom_web_categories", "custom_web_categories_id")
+    keep("custom_web_categories", "id", used)
+    keep("custom_web_category_sites", "custom_web_categories_id", used)
+    keep("schedules", "id", ids("policies_schedules", "schedule_id"))
+    return out
+
+
+def zen_sanitise(tables, identity, descriptions, pseud, domain=""):
+    """Pseudonymises the rows in place, like the configuration (same names, same pseudonyms). -> {what: count}"""
+    removed = {}
+    domain = (domain or "").strip().strip(".").lower()
+    domain = domain if "." in domain else ""             # "lan" or "tn" alone would also match other sites
+
+    def count(k):
+        removed[k] = removed.get(k, 0) + 1
+
+    def each(value, fn):
+        return ",".join(fn(x.strip()) for x in re.split(r"[,;]", value) if x.strip())
+
+    def site(value):
+        low = value.lower()
+        if domain and (low == domain or low.endswith("." + domain)):
+            count("zenarmor:domain")
+            return value[:len(value) - len(domain)] + "example.lan"
+        return value
+
+    for table, (cols, _, rows) in tables.items():
+        for row in rows:
+            for i, col in enumerate(cols):
+                v = row[i]
+                if isinstance(v, bytes):
+                    v = row[i] = v.decode("utf-8", "replace")
+                if not isinstance(v, str) or not v:
+                    continue
+                if (table, col) == ("policy_url_blocks", "path"):
+                    v = re.split(r"[?#]", v)[0]          # a query string can carry a token
+                if identity and table == "policies" and col in ("usernames", "groups", "macaddresses"):
+                    kind = {"usernames": "user", "groups": "group"}.get(col)
+                    v = each(v, (lambda x: pseud.of(kind, x)) if kind else pseud.mac)
+                    count("zenarmor:" + col)
+                elif identity and (table, col) in ZEN_SITES:
+                    v = site(v)
+                if descriptions and (table, col) in ZEN_NOTES and not (table == "policies" and str(row[cols.index("id")]) == "0"):
+                    v = pseud.of("note", v)
+                    count("zenarmor:names")
+                row[i] = v
+    return removed
+
+
+def zen_build(tables):
+    """A new SQLite database holding these rows and nothing else -> its bytes."""
+    path = os.path.join(STATE_DIR, "zenarmor.tmp")
+    os.makedirs(STATE_DIR, mode=0o700, exist_ok=True)
+    try:
+        if os.path.lexists(path):
+            os.remove(path)
+        os.close(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+        c = sqlite3.connect(path)
+        try:
+            for table, (cols, types, rows) in tables.items():
+                c.execute(f"CREATE TABLE {table} (" + ", ".join(f'"{x}" {t}' for x, t in zip(cols, types)) + ")")
+                c.executemany(f"INSERT INTO {table} VALUES ({', '.join('?' * len(cols))})", rows)
+            c.commit()
+        finally:
+            c.close()
+        with open(path, "rb") as fh:
+            return fh.read()
+    finally:
+        for p in (path, path + "-journal"):
+            if os.path.lexists(p):
+                os.remove(p)
+
+
+def zen_text(tables):
+    """Everything the joined database holds, one line per row, for the administrator to read before sending."""
+    out = []
+    for table, (cols, _, rows) in tables.items():
+        out.append(f"== {table} ({len(rows)}): " + " | ".join(cols))
+        out += [" | ".join("" if v is None else str(v).replace("\r", " ").replace("\n", " ") for v in r) for r in rows]
+        out.append("")
+    return "\n".join(out)
+
+
+def zen_join(config, db):
+    """The sanitised configuration and the joined database in one archive, the form of a Zenarmor backup."""
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+        for name, data in (("config.xml", config), ("settings.db", db)):
+            ti = tarfile.TarInfo(name)
+            ti.size, ti.mode = len(data), 0o600
+            tar.addfile(ti, io.BytesIO(data))
+    return buf.getvalue()
+
+
 # ------------------------------------------------------------------ settings and state
 def settings(path=None):
     r = ET.parse(path or CONFIG).getroot().find("OPNsense/kashef")
@@ -177,6 +367,7 @@ def settings(path=None):
     return {"server": get("server", "https://kashef.convergent.tn").rstrip("/"), "apikey": get("apikey"),
             "language": get("language", "en"), "identity": get("identity", "1") == "1",
             "descriptions": get("descriptions", "0") == "1", "keep_summary": get("keep_summary", "0") == "1",
+            "zenarmor": get("zenarmor", "0") == "1",
             "watch": get("watch", "0") == "1", "notify": get("notify", "1") == "1"}
 
 
@@ -262,6 +453,7 @@ def info(path=None):
     users.sort(key=lambda u: (u.findtext("name") != "root", u.findtext("scope") != "system"))
     email = next((u.findtext("email").strip() for u in users if (u.findtext("email") or "").strip()), "")
     out = {"plugin_version": VERSION, "device_id": device_id(), "email": email if EMAIL_RE.match(email) else "", "hostname": (r.findtext("system/hostname") or "").strip(),
+           "zenarmor": zen_db() is not None,
            "has_key": bool(re.match(r"^rs_[A-Za-z0-9_-]{30,80}$", settings(path)["apikey"]))}
     try:
         with open(KEYREQ, encoding="utf-8") as fh:
@@ -334,9 +526,22 @@ def prepare(data=None):
             automatic = auto_rules(fh.read())
     except OSError:
         automatic = None                                 # no pf ruleset yet: the copy goes without automatic rules
-    out, summary = sanitise(data, cfg["identity"], cfg["descriptions"], automatic)
-    _write(PENDING, out)
+    pseud = Pseudonyms()
+    out, summary = sanitise(data, cfg["identity"], cfg["descriptions"], automatic, pseud)
     summary["preview"] = out.decode("utf-8", "replace")
+    path = zen_db() if cfg.get("zenarmor") else None
+    if path:
+        tables = zen_read(path)
+        # digest of the settings themselves: pseudonyms change with every copy. It stays on the firewall
+        digest = hashlib.sha256(json.dumps(tables, sort_keys=True, default=repr).encode()).hexdigest()
+        domain = ET.fromstring(data).findtext("system/domain")
+        summary["removed"].update(zen_sanitise(tables, cfg["identity"], cfg["descriptions"], pseud, domain))
+        out = zen_join(out, zen_build(tables))
+        if len(out) > MAX_BYTES:
+            raise ValueError(f"copy with Zenarmor over {MAX_BYTES // (1024 * 1024)} MB: untick the Zenarmor option")
+        summary.update(sha256=hashlib.sha256(out).hexdigest(), size=len(out),
+                       zenarmor={"policies": len(tables["policies"][2]), "digest": digest, "preview": zen_text(tables)})
+    _write(PENDING, out)
     return summary
 
 
@@ -387,8 +592,9 @@ def send(reviewed_sha, auto=False, notify=True):
     if auto:
         fields.append(("notify", "1" if cfg["notify"] and notify else "0"))
     parts = b"".join(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode() for k, v in fields)
-    parts += (f"--{boundary}\r\nContent-Disposition: form-data; name=\"config\"; filename=\"config.xml\"\r\n"
-              "Content-Type: application/xml\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
+    name, kind = ("config.tar.gz", "application/gzip") if data[:2] == b"\x1f\x8b" else ("config.xml", "application/xml")
+    parts += (f"--{boundary}\r\nContent-Disposition: form-data; name=\"config\"; filename=\"{name}\"\r\n"
+              f"Content-Type: {kind}\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
     res = _request(cfg, "POST", "/api/v1/analyses", parts, {"Content-Type": f"multipart/form-data; boundary={boundary}"})
     if not ID_RE.match(res.get("id") or ""):
         raise ValueError("the server did not return an analysis id")
@@ -579,25 +785,34 @@ def _wait(aid, now, sleep):
     return res
 
 
-def _reference_score(w, res, now, sleep):
+def _zen_digest(summary):
+    return (summary.get("zenarmor") or {}).get("digest", "")
+
+
+def _reference_score(w, res, now, sleep, zen=""):
     """The score the new one is compared with: the kept configuration's, by the same server version. A server update
     adds checks, and its CVE data change daily: either lowers the score of a configuration nobody touched. The kept
     configuration is then analysed again, without e-mail, and that analysis deleted. If it cannot be, the old score
-    is used: better a doubtful alert than a missed one."""
+    is used: better a doubtful alert than a missed one.
+    Same thing when Zenarmor's settings, or the option that joins them, changed since (`zen`, their digest): both
+    configurations are then scored with the Zenarmor settings of now. The alert is about the configuration only, the
+    one thing "go back" can restore."""
     before, after = w.get("baseline_score"), res.get("score")
     if before is None or after is None:
         return before
-    same = res.get("engine") == w.get("baseline_engine")
+    same = res.get("engine") == w.get("baseline_engine") and zen == w.get("baseline_zen", "")
     if same and (after >= before or w.get("baseline_day") == _day(now())):
         return before
     sent = None
     try:
         with open(BASELINE, "rb") as fh:
-            sent = send(prepare(fh.read())["sha256"], auto=True, notify=False)["id"]
+            summary = prepare(fh.read())
+        sent = send(summary["sha256"], auto=True, notify=False)["id"]
         ref = _wait(sent, now, sleep)
         if ref and ref["status"] == "done" and ref.get("score") is not None and ref.get("engine") == res.get("engine"):
             before = w["baseline_score"] = ref["score"]
             w["baseline_engine"], w["baseline_day"] = ref.get("engine"), _day(now())
+            w["baseline_zen"] = _zen_digest(summary)
     except (OSError, ValueError, ET.ParseError):         # HTTPError (daily quota…) is an OSError
         pass
     if not sent and os.path.exists(PENDING):
@@ -638,7 +853,13 @@ def watch(settle=False, now=time.time, sleep=time.sleep):
             return {"status": "settling"}
         if "baseline" not in w:                  # first round: this configuration is the reference
             _keep_baseline(data, w)
-        summary = prepare(data)
+        try:
+            summary = prepare(data)
+        except ValueError as e:                  # shown on the page: otherwise the watch would stop in silence
+            w["error"] = str(e)
+            _write(WATCH, json.dumps(w))
+            raise
+        zen = _zen_digest(summary)
         try:
             st = send(summary["sha256"], auto=True)
         except urllib.error.HTTPError as e:
@@ -654,14 +875,15 @@ def watch(settle=False, now=time.time, sleep=time.sleep):
         w = _watch_state()
         after = res.get("score")
         # this configuration is the kept one (first round, or undone by hand): nothing to compare
-        before = after if fp == w.get("baseline") else _reference_score(w, res, now, sleep)
+        before = after if fp == w.get("baseline") else _reference_score(w, res, now, sleep, zen)
         if before is not None and after is not None and after < before:
             w["alert"] = {"id": st["id"], "before": before, "after": after, "grade": res.get("grade"),
-                          "time": now(), "notify": res.get("notify"), "engine": res.get("engine")}
+                          "time": now(), "notify": res.get("notify"), "engine": res.get("engine"), "zen": zen}
         else:                                    # no drop (or back to the reference): this one becomes the reference
             w.pop("alert", None)
             _keep_baseline(data, w)
             w["baseline_score"], w["baseline_engine"], w["baseline_day"] = after, res.get("engine"), _day(now())
+            w["baseline_zen"] = zen
         _write(WATCH, json.dumps(w))
         return {"status": "analysed", "id": st["id"], "before": before, "after": after, "alert": "alert" in w}
     finally:
@@ -692,6 +914,7 @@ def keep():
     if alert:
         w["baseline_score"], w["baseline_engine"] = alert["after"], alert.get("engine")
         w["baseline_day"] = _day(alert["time"])
+        w["baseline_zen"] = alert.get("zen", "")
     _write(WATCH, json.dumps(w))
     return {"status": "kept"}
 

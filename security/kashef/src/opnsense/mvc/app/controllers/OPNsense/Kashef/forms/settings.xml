@@ -35,6 +35,12 @@
         <help>When a report is deleted, the Kashef server keeps its score and the list of its findings (no report, no configuration) 90 days after the analysis, so that the next report shows what improved or degraded. Off: deleting a report also erases them.</help>
     </field>
     <field>
+        <id>kashef.zenarmor</id>
+        <label>Also audit Zenarmor</label>
+        <type>checkbox</type>
+        <help>Join the Zenarmor policies to the copy: categories, applications and sites blocked or allowed, protected interfaces, TLS inspection. Its passwords, API keys, user list and traffic reports never leave the firewall. With "Analyse every change", a change made in Zenarmor alone does not start an analysis.</help>
+    </field>
+    <field>
         <id>kashef.watch</id>
         <label>Analyse every change</label>
         <type>checkbox</type>

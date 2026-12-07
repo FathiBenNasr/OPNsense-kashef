@@ -37,7 +37,7 @@ cp -R security/kashef /usr/plugins/security/
 cd /usr/plugins/security/kashef
 make package
 # sur le pare-feu
-pkg add os-kashef-0.8.2.pkg
+pkg add os-kashef-0.9.0.pkg
 ```
 
 Copier l'arbre par `git -c tar.umask=0022 archive` : un `git archive` simple pose les fichiers en 775, et le paquet
@@ -63,6 +63,7 @@ réglages restent dans `config.xml` sous `OPNsense/kashef` jusqu'à leur suppres
 | `keep_summary` | `0` | garder note et constats 90 jours après suppression du rapport, pour l'évolution du rapport suivant |
 | `identity` | `1` | pseudonymise hôtes, domaine, utilisateurs, courriels, contacts, adresses MAC |
 | `descriptions` | `0` | pseudonymise aussi les descriptions des règles et objets |
+| `zenarmor` | `0` | joint les politiques de Zenarmor, s'il est installé |
 
 Fichiers locaux, tous en `0600` dans `/var/db/kashef` (`0700`) :
 
@@ -100,6 +101,7 @@ aussitôt par « Supprimer le rapport ». Avis de confidentialité : https://kas
 | « server answered 401 » | clé révoquée ou inconnue | demander une nouvelle clé |
 | « server answered 429 » | quota du jour atteint | réessayer le lendemain |
 | « server answered 413 » | copie trop grande (plus de 5 Mo) | retirer des données volumineuses (Zenarmor, journaux) |
+| « Zenarmor settings could not be read » | base de Zenarmor occupée ou d'une forme inconnue | réessayer, ou décocher « Auditer aussi Zenarmor » |
 | « the prepared copy changed since it was reviewed » | la copie a été préparée à nouveau ou la configuration a changé | préparer, relire, renvoyer |
 | erreur de certificat | le pare-feu ne fait pas confiance au certificat du serveur | vérifier l'heure du pare-feu et la chaîne de certification du serveur |
 

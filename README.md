@@ -12,7 +12,7 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | | |
 |---|---|
-| Version | 0.8.2 |
+| Version | 0.9.0 |
 | Profil | greffon |
 | Logiciel parent | OPNsense |
 | Licence | BSD-2-Clause |
@@ -27,6 +27,8 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 - **Règles automatiques jointes** (section `kashef_auto_rules`, visible dans la copie relue) : refus par défaut,
   anti-verrouillage, bogons… lues dans `/tmp/rules.debug`, avec leur seul libellé pf, action, interfaces, sens et
   description. Un collecteur de journaux (Raqib) peut ainsi rattacher leurs lignes `filterlog`.
+- **Zenarmor audité aussi** (option, proposée quand il est installé) : ses politiques sont jointes à la copie et montrées
+  avant l'envoi ; jamais ses mots de passe, ses clés d'API, ses utilisateurs ni ses rapports de trafic.
 - **Rien ne part sans vous** : la copie exacte s'affiche avec son SHA-256 ; l'envoi exige votre confirmation et
   n'accepte que la copie de cette empreinte.
 - Rapport d'audit **rapporté sur le pare-feu** (anglais, français, allemand, espagnol, italien ou arabe), téléchargeable ; note, lettre, alertes.
@@ -86,6 +88,7 @@ Détail et désinstallation : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#in
 | Langue du rapport | anglais | anglais, français, allemand, espagnol, italien ou arabe |
 | Pseudonymiser les noms | oui | hôtes, domaine, utilisateurs, courriels, contacts, adresses MAC |
 | Pseudonymiser les descriptions | non | descriptions des règles et objets (rapport moins lisible) |
+| Auditer aussi Zenarmor | non | joint ses politiques à la copie ; visible seulement si Zenarmor est installé |
 
 Référence complète : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#configuration).
 

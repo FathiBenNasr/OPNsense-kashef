@@ -4,6 +4,26 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.9.0] — 2026-12-08
+
+### Ajouté
+
+- **Audit de Zenarmor** (demande du propriétaire). Quand Zenarmor est installé, la page le dit et propose de joindre ses
+  politiques à la copie : catégories, applications et sites bloqués ou autorisés, interfaces protégées, inspection TLS.
+  Le rapport contient alors le chapitre Zenarmor de Kashef. Option décochée par défaut.
+- Ce qui est joint s'affiche en entier avant l'envoi, sous la copie de la configuration ; une seule empreinte couvre les deux.
+- Avec l'analyse à chaque changement, un changement fait dans Zenarmor n'est pas attribué à la configuration : la
+  configuration gardée est d'abord renotée avec les réglages actuels de Zenarmor. Un changement fait seulement dans
+  Zenarmor ne lance pas d'analyse.
+
+### Sécurité
+
+- **Adresses de courriel** : malgré la pseudonymisation, celles que Zenarmor ou un autre greffon range dans des champs à
+  lui (compte, expéditeur, destinataires des rapports) partaient dans la copie, comme le numéro de client, l'identifiant
+  cloud et le domaine local de Zenarmor. Toute adresse est maintenant remplacée, quel que soit le champ.
+- La base de Zenarmor contient aussi un mot de passe de messagerie, des clés d'API et des utilisateurs : elle n'est jamais
+  envoyée. Une base neuve est construite avec une liste fixe de tables et de colonnes. Test : `tests/test_zenarmor.py`.
+
 ## [0.8.2] — 2026-12-07
 
 ### Corrigé
