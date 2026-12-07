@@ -11,6 +11,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ### Documentation
 
+- README : ce que couvrent les essais contre un serveur Kashef, et ce qu'ils demandent.
 - Installation par le dépôt de paquets ; l'analyse à chaque changement figure dans le chapitre Exploitation.
 
 ## [0.8.0] — 2026-12-06

@@ -134,12 +134,14 @@ Report a vulnerability: [SECURITY.md](https://github.com/FathiBenNasr/OPNsense-k
 ```sh
 python3 -m unittest discover -s tests
 phpunit --no-configuration tests/VisibilityTest.php
-KASHEF_SRC=/path/to/kashef python3 -m unittest discover -s tests   # with the end-to-end test
+KASHEF_SRC=/path/to/kashef python3 -m unittest discover -s tests   # with the tests against a Kashef server
 ```
 
 The tests cover sanitising (secrets removed, findings kept, consistent pseudonyms, DTDs refused), sending refused
-for another fingerprint, plain HTTP refused, and a full run against a real Kashef server started locally over
-HTTPS. They do not cover the PHP page on a real OPNsense.
+for another fingerprint and plain HTTP refused. Two more tests run the plugin's script against a real Kashef server
+started locally over HTTPS: the key request, then prepare, send, status, PDF download and deletion. They need the source
+of the Kashef server, which is not distributed, and are skipped without it. No test covers the PHP page on a real
+OPNsense.
 
 ## Troubleshooting
 

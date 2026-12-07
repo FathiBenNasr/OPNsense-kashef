@@ -135,12 +135,14 @@ pare-feu. Détail : [docs/SECURITE.md](docs/SECURITE.md). Signaler une vulnérab
 ```sh
 python3 -m unittest discover -s tests
 phpunit --no-configuration tests/VisibilityTest.php
-KASHEF_SRC=/chemin/vers/kashef python3 -m unittest discover -s tests   # avec l'essai de bout en bout
+KASHEF_SRC=/chemin/vers/kashef python3 -m unittest discover -s tests   # avec les essais contre un serveur Kashef
 ```
 
 Les tests couvrent le nettoyage (secrets retirés, constats conservés, pseudonymes cohérents, refus des DTD),
-l'envoi refusé pour une autre empreinte, le refus du HTTP, et un parcours complet contre un vrai serveur Kashef
-lancé en local en HTTPS. Ils ne couvrent pas l'interface PHP sur un OPNsense réel.
+l'envoi refusé pour une autre empreinte et le refus du HTTP. Deux autres essais font dialoguer le script du greffon avec
+un vrai serveur Kashef lancé en local en HTTPS : la demande de clé, puis préparation, envoi, suivi, téléchargement du
+PDF et suppression. Ils demandent les sources du serveur Kashef, qui n'est pas distribué, et sont sautés sans elles.
+Aucun essai ne couvre l'interface PHP sur un OPNsense réel.
 
 ## Dépannage
 

@@ -59,6 +59,7 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual([second["id"], first["id"]], [a["id"] for a in st["analyses"]])   # newest first
             self.assertEqual(["done", "done"], [a["status"] for a in st["analyses"]], st)
             pdf = all(a["report"] for a in st["analyses"])          # False where the server cannot print PDFs
+            print("PDF fetched" if pdf else "PDF not checked: this server cannot print PDFs", file=sys.stderr)
             for a in (first, second) if pdf else ():
                 self.assertGreater(os.path.getsize(k.report_path(a["id"])), 1000)
             k.delete(first["id"])                                    # only that one goes
@@ -66,7 +67,7 @@ class EndToEnd(unittest.TestCase):
             self.assertFalse(os.path.exists(k.report_path(first["id"])))
             self.assertEqual(pdf, os.path.exists(k.report_path(second["id"])))
             k.delete(second["id"])
-            self.assertEqual(sorted(os.listdir(k.STATE_DIR)), ["state.json"])
+            self.assertEqual({"state.json"}, set(os.listdir(k.STATE_DIR)) - {"device_id"})   # kept without a host UUID
             self.assertEqual([], k.status()["analyses"])
         finally:
             srv.shutdown()
