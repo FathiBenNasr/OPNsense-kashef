@@ -39,7 +39,10 @@ Tick **Analyse every change** (and, if wanted, **E-mail each report**), then **S
    every 15 minutes catches a change made outside the GUI.
 2. The score is compared with the **kept configuration**'s (the last one whose score did not go down, or the one you
    kept).
-3. If it went down, the system status (top of every page) shows a "Kashef" alert. The **Analyse every change**
+3. If the Kashef server changed version since, or if the score went down on another day, the kept configuration is
+   first analysed again, without e-mail, so that both scores come from the same server. This analysis counts towards the
+   daily limit and its report is deleted at once.
+4. If the score went down, the system status (top of every page) shows a "Kashef" alert. The **Analyse every change**
    section of the plugin page shows the scores before and after, what changed (secrets hidden), and two buttons:
    - **Keep the change**: the current configuration becomes the reference;
    - **Go back to the kept configuration**: the **whole** kept configuration is restored (a new revision, visible in

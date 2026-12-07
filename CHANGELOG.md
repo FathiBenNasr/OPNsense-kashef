@@ -4,6 +4,20 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.8.2] — 2026-12-07
+
+### Corrigé
+
+- **Analyse à chaque changement : plus de fausse alerte quand seul le serveur Kashef a changé.** De nouveaux contrôles
+  côté serveur faisaient baisser la note d'une configuration inchangée. La configuration gardée est maintenant renotée
+  par la même version du serveur avant la comparaison ; à l'inverse, un serveur plus indulgent ne masque plus une vraie
+  baisse. Si cette seconde analyse est impossible (limite du jour), l'alerte est maintenue.
+- La première analyse n'est plus comparée à une analyse plus ancienne faite à la main : elle sert de référence.
+
+### Documentation
+
+- **Installation par l'interface d'OPNsense** : installé par `pkg install`, le greffon s'affichait « misconfigured ».
+
 ## [0.8.1] — 2026-12-07
 
 ### Modifié

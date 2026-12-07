@@ -13,7 +13,7 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 | | |
 |---|---|
-| Version | 0.8.1 |
+| Version | 0.8.2 |
 | Profile | plugin |
 | Parent software | OPNsense |
 | Licence | BSD-2-Clause |
@@ -59,7 +59,6 @@ fetch -o /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent https://p
 cat /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent
 fetch -o /usr/local/etc/pkg/repos/convergent.conf https://pkg.convergent.tn/opnsense/convergent.conf
 pkg update -r Convergent
-pkg install -r Convergent os-kashef
 ```
 
 Before `pkg update`, compare the fingerprint shown by `cat` with this one; if it differs, stop and write to us:
@@ -68,7 +67,12 @@ Before `pkg update`, compare the fingerprint shown by `cat` with this one; if it
 86a202eacd56b1bd6031b9d25eceefd29164bfee0df5d3f7eb524512fbc5af9b
 ```
 
-The plugin then shows in **System › Firmware › Plugins** and is removed with `pkg delete os-kashef`. Close root SSH
+Then, in the GUI: **System › Firmware › Plugins**, click "Click to view the community plugins" and install **os-kashef**
+(or, on the command line, `configctl firmware install os-kashef`). Do not install it with `pkg install`: OPNsense would
+not record it in its configuration and would list it as "misconfigured". Already done? In the same place: **Resolve
+plugin conflicts › Reset all local conflicts**.
+
+The plugin is removed in the same place. Close root SSH
 access if it was opened only for the installation.
 
 Details and removal: [docs/ADMINISTRATION.en.md](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/ADMINISTRATION.en.md#installation).

@@ -13,7 +13,6 @@ fetch -o /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent https://p
 cat /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent
 fetch -o /usr/local/etc/pkg/repos/convergent.conf https://pkg.convergent.tn/opnsense/convergent.conf
 pkg update -r Convergent
-pkg install -r Convergent os-kashef
 ```
 
 Before `pkg update`, compare the fingerprint shown by `cat` with this one; if it differs, stop and write to us:
@@ -21,6 +20,11 @@ Before `pkg update`, compare the fingerprint shown by `cat` with this one; if it
 ```text
 86a202eacd56b1bd6031b9d25eceefd29164bfee0df5d3f7eb524512fbc5af9b
 ```
+
+Then, in the GUI: **System › Firmware › Plugins**, click "Click to view the community plugins" and install **os-kashef**
+(or, on the command line, `configctl firmware install os-kashef`). Do not install it with `pkg install`: OPNsense would
+not record it in its configuration and would list it as "misconfigured". Already done? In the same place: **Resolve
+plugin conflicts › Reset all local conflicts**.
 
 OPNsense does not support repositories added by hand: if a firewall update fails, first disable ours (`enabled: no` in
 `convergent.conf`).
@@ -33,7 +37,7 @@ cp -R security/kashef /usr/plugins/security/
 cd /usr/plugins/security/kashef
 make package
 # on the firewall
-pkg add os-kashef-0.8.1.pkg
+pkg add os-kashef-0.8.2.pkg
 ```
 
 Copy the tree with `git -c tar.umask=0022 archive`: a plain `git archive` writes the files as 775, and the package
@@ -45,7 +49,7 @@ to administrators allowed to decide to send the configuration.
 **Trial without a package** (test firewall): copy the repository to the firewall, then as root
 `sh tools/install-dev.sh`; remove with `sh tools/install-dev.sh remove`.
 
-**Removal**: `pkg delete os-kashef`, remove `/usr/local/etc/pkg/repos/convergent.conf` and
+**Removal**: remove os-kashef in **System › Firmware › Plugins**, then `/usr/local/etc/pkg/repos/convergent.conf` and
 `/usr/local/etc/pkg/fingerprints/Convergent`, then delete `/var/db/kashef` (local copy, state and report). The settings stay
 in `config.xml` under `OPNsense/kashef` until removed in the GUI.
 
@@ -79,7 +83,7 @@ followed at a time: preparing a new one replaces the pending copy.
 
 ## Upgrade
 
-`pkg upgrade os-kashef` (or **System > Firmware**, with the OPNsense updates). Settings are kept; a pending copy
+**System › Firmware**, with the OPNsense updates. Settings are kept; a pending copy
 (`pending.xml`) must be prepared again.
 
 ## Public server limits

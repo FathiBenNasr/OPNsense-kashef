@@ -42,7 +42,10 @@ Cocher **Analyser chaque changement** (et, si souhaité, **Envoyer chaque rappor
    n'envoie rien. Une vérification toutes les 15 minutes rattrape un changement fait hors de l'interface.
 2. La note est comparée à celle de la **configuration gardée** (la dernière dont la note n'a pas baissé, ou celle
    que vous avez gardée).
-3. Si elle baisse, l'état du système (en haut de chaque page) affiche une alerte « Kashef ». La section **Analyse à
+3. Si le serveur Kashef a changé de version depuis, ou si la note baisse un autre jour, la configuration gardée est
+   d'abord analysée de nouveau, sans courriel : les deux notes viennent ainsi du même serveur. Cette analyse compte dans
+   la limite du jour et son rapport est supprimé aussitôt.
+4. Si la note baisse, l'état du système (en haut de chaque page) affiche une alerte « Kashef ». La section **Analyse à
    chaque changement** de la page du greffon montre les notes avant et après, ce qui a changé (secrets masqués), et
    deux boutons :
    - **Garder le changement** : la configuration actuelle devient la référence ;

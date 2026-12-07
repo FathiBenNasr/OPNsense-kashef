@@ -18,6 +18,11 @@ WWW: https://kashef.convergent.tn
 Plugin Changelog
 ================
 
+0.8.2
+
+* Analysis of every change: no more alert when only the Kashef server
+  changed; the kept configuration is scored again by the same version
+
 0.8.1
 
 * Package description: Kashef is our online service

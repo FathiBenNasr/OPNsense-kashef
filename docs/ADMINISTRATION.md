@@ -13,7 +13,6 @@ fetch -o /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent https://p
 cat /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent
 fetch -o /usr/local/etc/pkg/repos/convergent.conf https://pkg.convergent.tn/opnsense/convergent.conf
 pkg update -r Convergent
-pkg install -r Convergent os-kashef
 ```
 
 Avant `pkg update`, comparer l'empreinte affichée par `cat` à celle-ci ; si elle diffère, s'arrêter et nous écrire :
@@ -21,6 +20,11 @@ Avant `pkg update`, comparer l'empreinte affichée par `cat` à celle-ci ; si el
 ```text
 86a202eacd56b1bd6031b9d25eceefd29164bfee0df5d3f7eb524512fbc5af9b
 ```
+
+Puis, dans l'interface : **Système › Firmware › Extensions**, cliquer sur « Click to view the community plugins » et
+installer **os-kashef** (ou, en ligne de commande, `configctl firmware install os-kashef`). Ne pas l'installer par
+`pkg install` : OPNsense ne l'inscrirait pas dans sa configuration et l'afficherait « misconfigured ». C'est déjà fait ?
+Au même endroit : **Resolve plugin conflicts › Reset all local conflicts**.
 
 OPNsense ne prend pas en charge les dépôts ajoutés à la main : en cas de problème de mise à jour du pare-feu, désactiver
 d'abord le nôtre (`enabled: no` dans `convergent.conf`).
@@ -33,7 +37,7 @@ cp -R security/kashef /usr/plugins/security/
 cd /usr/plugins/security/kashef
 make package
 # sur le pare-feu
-pkg add os-kashef-0.8.1.pkg
+pkg add os-kashef-0.8.2.pkg
 ```
 
 Copier l'arbre par `git -c tar.umask=0022 archive` : un `git archive` simple pose les fichiers en 775, et le paquet
@@ -45,7 +49,7 @@ aux seuls administrateurs qui peuvent décider d'envoyer la configuration.
 **Essai sans paquet** (pare-feu de test) : copier le dépôt sur le pare-feu, puis en root
 `sh tools/install-dev.sh` ; retrait par `sh tools/install-dev.sh remove`.
 
-**Désinstallation** : `pkg delete os-kashef`, retirer `/usr/local/etc/pkg/repos/convergent.conf` et
+**Désinstallation** : retirer os-kashef dans **Système › Firmware › Extensions**, puis `/usr/local/etc/pkg/repos/convergent.conf` et
 `/usr/local/etc/pkg/fingerprints/Convergent`, puis supprimer `/var/db/kashef` (copie, état et rapport locaux). Les
 réglages restent dans `config.xml` sous `OPNsense/kashef` jusqu'à leur suppression dans l'interface.
 
@@ -79,7 +83,7 @@ analyse est suivie à la fois : en préparer une nouvelle remplace la copie en a
 
 ## Mise à jour
 
-`pkg upgrade os-kashef` (ou **Système > Firmware**, avec les mises à jour d'OPNsense). Les réglages sont conservés ; une
+**Système › Firmware**, avec les mises à jour d'OPNsense. Les réglages sont conservés ; une
 copie en attente (`pending.xml`) doit être préparée à nouveau.
 
 ## Serveur public : limites

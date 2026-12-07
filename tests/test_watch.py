@@ -5,6 +5,7 @@ import importlib.util
 import os
 import tempfile
 import unittest
+import urllib.error
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(os.path.dirname(HERE), "security", "kashef", "src", "opnsense", "scripts", "OPNsense", "Kashef",
@@ -32,18 +33,21 @@ def plugin(watch=True, notify=True):
     k.opts = {"watch": watch, "notify": notify}
     k.settings = lambda path=None: {"server": "https://kashef.example", "apikey": "rs_" + "x" * 40, "language": "fr",
                                     "identity": True, "descriptions": False, "keep_summary": False, **k.opts}
-    k.calls, k.scores, k.n = [], [], [0]
+    k.calls, k.scores, k.n, k.engine, k.refuse = [], [], [0], "1.0.0", set()
 
     def fake(cfg, method, path, body=None, headers=None, raw=False):
         k.calls.append((method, path, body))
         if method == "POST":
             k.n[0] += 1
+            if k.n[0] in k.refuse:
+                raise urllib.error.HTTPError(path, 429, "quota", {}, None)
             return {"id": "an_%024x" % k.n[0], "status": "queued"}
         if raw:
             return b"%PDF-1.7"
         if method == "GET":
             i = int(path.rsplit("_", 1)[1], 16)
             return {"status": "done", "score": {"overall": k.scores[i - 1], "grade": "C"}, "notify": "sent",
+                    "rulescope_version": k.engine,
                     "files": [{"kind": "pdf", "url": f"/api/v1/analyses/{path.rsplit('/', 1)[1]}/files/r.pdf"}]}
         return {}
     k._request = fake
@@ -118,6 +122,86 @@ class Watch(unittest.TestCase):
         write(k, 23, rev=3)                                                # better than 60, still under 80
         r = run(k)
         self.assertEqual((80, 75, True), (r["before"], r["after"], r["alert"]))
+
+    def test_server_update_alone_raises_no_alert(self):
+        """stargate, 7 December 2026: three new checks on the server took 2 points; only the language had changed."""
+        k = plugin()
+        k.scores = [58, 56, 56]                                            # the third: the kept configuration again
+        write(k, 443)
+        run(k)
+        k.engine = "1.1.0"
+        write(k, 8443, rev=2)
+        r = run(k)
+        self.assertEqual((56, 56, False), (r["before"], r["after"], r["alert"]))
+        posts = [c[2] for c in k.calls if c[0] == "POST"]
+        self.assertEqual(3, len(posts))
+        self.assertIn(b"<port>443</port>", posts[2])                       # the kept configuration, sanitised too
+        self.assertNotIn(b"secrethash", posts[2])
+        self.assertIn(b'name="notify"\r\n\r\n0', posts[2])                # no e-mail for it
+        self.assertIn(("DELETE", "/api/v1/analyses/an_%024x?forget=1" % 3, None), k.calls)
+        self.assertEqual(["an_%024x" % 2, "an_%024x" % 1], [a["id"] for a in k._analyses()])
+
+    def test_server_update_and_real_drop(self):
+        k = plugin()
+        k.scores = [58, 50, 56]
+        write(k, 443)
+        run(k)
+        k.engine = "1.1.0"
+        write(k, 22, rev=2)
+        r = run(k)
+        self.assertEqual((56, 50, True), (r["before"], r["after"], r["alert"]))
+
+    def test_server_update_does_not_hide_a_drop(self):
+        k = plugin()
+        k.scores = [58, 60, 70]                                            # the new server is kinder: 58 became 70
+        write(k, 443)
+        run(k)
+        k.engine = "1.1.0"
+        write(k, 22, rev=2)
+        r = run(k)
+        self.assertEqual((70, 60, True), (r["before"], r["after"], r["alert"]))
+
+    def test_reference_not_analysed_again_for_nothing(self):
+        k = plugin()
+        k.scores = [80, 70, 65]
+        for rev, port in enumerate((443, 22, 23), 1):                      # same server, same day: one analysis each
+            write(k, port, rev=rev)
+            run(k)
+        self.assertEqual(3, k.n[0])
+
+    def test_drop_on_another_day_checks_the_reference(self):
+        k = plugin()
+        k.scores = [80, 78, 78]                                            # a CVE published since
+        write(k, 443)
+        run(k)
+        w = k._watch_state()
+        w["baseline_day"] = "2026-01-01"
+        k._write(k.WATCH, __import__("json").dumps(w))
+        write(k, 8443, rev=2)
+        self.assertFalse(run(k)["alert"])
+
+    def test_reference_refused_by_the_server_keeps_the_alert(self):
+        k = plugin()
+        k.scores, k.refuse = [58, 56], {3}                                 # daily quota reached
+        write(k, 443)
+        run(k)
+        k.engine = "1.1.0"
+        write(k, 22, rev=2)
+        r = run(k)
+        self.assertEqual((58, 56, True), (r["before"], r["after"], r["alert"]))
+        self.assertFalse(os.path.exists(k.PENDING))
+
+    def test_state_of_0_8_1_has_no_server_version(self):
+        k = plugin()
+        k.scores = [58, 56, 56]
+        write(k, 443)
+        run(k)
+        w = k._watch_state()
+        for f in ("baseline_engine", "baseline_day"):
+            del w[f]
+        k._write(k.WATCH, __import__("json").dumps(w))
+        write(k, 8443, rev=2)
+        self.assertFalse(run(k)["alert"])
 
     def test_waits_while_the_administrator_saves(self):
         k = plugin()

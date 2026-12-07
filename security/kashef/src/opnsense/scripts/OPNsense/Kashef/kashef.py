@@ -36,7 +36,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.8.1"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.8.2"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
@@ -324,10 +324,11 @@ def keydone():
 
 
 # ------------------------------------------------------------------ actions
-def prepare():
+def prepare(data=None):
     cfg = settings()
-    with open(CONFIG, "rb") as fh:
-        data = fh.read()
+    if data is None:
+        with open(CONFIG, "rb") as fh:
+            data = fh.read()
     try:
         with open(RULES_DEBUG, encoding="utf-8", errors="replace") as fh:
             automatic = auto_rules(fh.read())
@@ -367,7 +368,7 @@ def _save(analyses):
     _write(STATE, json.dumps({"analyses": analyses}))
 
 
-def send(reviewed_sha, auto=False):
+def send(reviewed_sha, auto=False, notify=True):
     cfg = settings()
     analyses = _analyses()
     if auto:                                     # watch-on-change makes room by itself: its oldest analysis goes
@@ -384,7 +385,7 @@ def send(reviewed_sha, auto=False):
     fields = [("device.external_id", device_id()), ("outputs", "pdf"), ("languages", cfg["language"]),
               ("keep_summary", "1" if cfg["keep_summary"] else "0")]
     if auto:
-        fields.append(("notify", "1" if cfg["notify"] else "0"))
+        fields.append(("notify", "1" if cfg["notify"] and notify else "0"))
     parts = b"".join(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode() for k, v in fields)
     parts += (f"--{boundary}\r\nContent-Disposition: form-data; name=\"config\"; filename=\"config.xml\"\r\n"
               "Content-Type: application/xml\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
@@ -419,6 +420,7 @@ def status():
             st["grade"] = (res.get("score") or {}).get("grade")
             st["alerts"] = (res.get("score") or {}).get("alerts", [])
             st["notify"] = res.get("notify")
+            st["engine"] = res.get("rulescope_version")  # the server's version: scores of two versions do not compare
         elif st["status"] == "failed":
             st["error"] = res.get("error")
     if analyses:
@@ -427,14 +429,14 @@ def status():
     return {"analyses": out, "status": out[0]["status"] if out else "none"}
 
 
-def delete(aid):
+def delete(aid, forget=False):
     """Deletes ONE analysis: on the Kashef server, its PDF on the firewall, and its line on the page."""
     path = report_path(aid)                              # validates the id
     cfg, analyses = settings(), _analyses()
     if aid not in {a["id"] for a in analyses}:
         raise ValueError("unknown analysis")
     try:                                                 # option off: the kept score and findings go too
-        _request(cfg, "DELETE", f"/api/v1/analyses/{aid}" + ("" if cfg["keep_summary"] else "?forget=1"))
+        _request(cfg, "DELETE", f"/api/v1/analyses/{aid}" + ("" if cfg["keep_summary"] and not forget else "?forget=1"))
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
@@ -562,6 +564,52 @@ def _keep_baseline(data, w):
     w["baseline_time"] = time.time()
 
 
+def _day(t):
+    return time.strftime("%Y-%m-%d", time.gmtime(t))
+
+
+def _wait(aid, now, sleep):
+    """The analysis once done or failed, or its last known state after WAIT_DONE seconds."""
+    deadline, res = now() + WAIT_DONE, None
+    while now() < deadline:
+        res = next((a for a in status()["analyses"] if a["id"] == aid), None)
+        if res and res["status"] in ("done", "failed"):
+            break
+        sleep(5)
+    return res
+
+
+def _reference_score(w, res, now, sleep):
+    """The score the new one is compared with: the kept configuration's, by the same server version. A server update
+    adds checks, and its CVE data change daily: either lowers the score of a configuration nobody touched. The kept
+    configuration is then analysed again, without e-mail, and that analysis deleted. If it cannot be, the old score
+    is used: better a doubtful alert than a missed one."""
+    before, after = w.get("baseline_score"), res.get("score")
+    if before is None or after is None:
+        return before
+    same = res.get("engine") == w.get("baseline_engine")
+    if same and (after >= before or w.get("baseline_day") == _day(now())):
+        return before
+    sent = None
+    try:
+        with open(BASELINE, "rb") as fh:
+            sent = send(prepare(fh.read())["sha256"], auto=True, notify=False)["id"]
+        ref = _wait(sent, now, sleep)
+        if ref and ref["status"] == "done" and ref.get("score") is not None and ref.get("engine") == res.get("engine"):
+            before = w["baseline_score"] = ref["score"]
+            w["baseline_engine"], w["baseline_day"] = ref.get("engine"), _day(now())
+    except (OSError, ValueError, ET.ParseError):         # HTTPError (daily quota…) is an OSError
+        pass
+    if not sent and os.path.exists(PENDING):
+        os.remove(PENDING)                               # refused: the copy of the reference does not linger
+    if sent:
+        try:
+            delete(sent, forget=True)
+        except (OSError, ValueError):
+            pass                                         # stays in the list, can be deleted from the page
+    return before
+
+
 def watch(settle=False, now=time.time, sleep=time.sleep):
     """One round of watch-on-change (cron every 15 minutes, and the config hook after each save).
     Unchanged configuration: nothing. Changed: the sanitised copy is sent, the score compared with the last one."""
@@ -590,7 +638,7 @@ def watch(settle=False, now=time.time, sleep=time.sleep):
             return {"status": "settling"}
         if "baseline" not in w:                  # first round: this configuration is the reference
             _keep_baseline(data, w)
-        summary = prepare()
+        summary = prepare(data)
         try:
             st = send(summary["sha256"], auto=True)
         except urllib.error.HTTPError as e:
@@ -600,29 +648,20 @@ def watch(settle=False, now=time.time, sleep=time.sleep):
         w.pop("error", None)
         w["last"], w["last_id"], w["last_time"] = fp, st["id"], now()
         _write(WATCH, json.dumps(w))
-        deadline = now() + WAIT_DONE
-        res = None
-        while now() < deadline:
-            res = next((a for a in status()["analyses"] if a["id"] == st["id"]), None)
-            if res and res["status"] in ("done", "failed"):
-                break
-            sleep(5)
+        res = _wait(st["id"], now, sleep)
         if not res or res["status"] != "done":
             return {"status": res["status"] if res else "unknown", "id": st["id"]}
         w = _watch_state()
-        # the reference is the score of the kept configuration; before the first one, the last analysis sent
-        before = w.get("baseline_score")
-        if before is None:
-            before = next((a.get("score") for a in _analyses()
-                           if a["id"] != st["id"] and a.get("status") == "done" and a.get("score") is not None), None)
         after = res.get("score")
+        # this configuration is the kept one (first round, or undone by hand): nothing to compare
+        before = after if fp == w.get("baseline") else _reference_score(w, res, now, sleep)
         if before is not None and after is not None and after < before:
             w["alert"] = {"id": st["id"], "before": before, "after": after, "grade": res.get("grade"),
-                          "time": now(), "notify": res.get("notify")}
+                          "time": now(), "notify": res.get("notify"), "engine": res.get("engine")}
         else:                                    # no drop (or back to the reference): this one becomes the reference
             w.pop("alert", None)
             _keep_baseline(data, w)
-            w["baseline_score"] = after
+            w["baseline_score"], w["baseline_engine"], w["baseline_day"] = after, res.get("engine"), _day(now())
         _write(WATCH, json.dumps(w))
         return {"status": "analysed", "id": st["id"], "before": before, "after": after, "alert": "alert" in w}
     finally:
@@ -651,7 +690,8 @@ def keep():
     with open(CONFIG, "rb") as fh:
         _keep_baseline(fh.read(), w)
     if alert:
-        w["baseline_score"] = alert["after"]
+        w["baseline_score"], w["baseline_engine"] = alert["after"], alert.get("engine")
+        w["baseline_day"] = _day(alert["time"])
     _write(WATCH, json.dumps(w))
     return {"status": "kept"}
 

@@ -12,7 +12,7 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | | |
 |---|---|
-| Version | 0.8.1 |
+| Version | 0.8.2 |
 | Profil | greffon |
 | Logiciel parent | OPNsense |
 | Licence | BSD-2-Clause |
@@ -59,7 +59,6 @@ fetch -o /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent https://p
 cat /usr/local/etc/pkg/fingerprints/Convergent/trusted/convergent
 fetch -o /usr/local/etc/pkg/repos/convergent.conf https://pkg.convergent.tn/opnsense/convergent.conf
 pkg update -r Convergent
-pkg install -r Convergent os-kashef
 ```
 
 Avant `pkg update`, comparer l'empreinte affichée par `cat` à celle-ci ; si elle diffère, s'arrêter et nous écrire :
@@ -68,7 +67,12 @@ Avant `pkg update`, comparer l'empreinte affichée par `cat` à celle-ci ; si el
 86a202eacd56b1bd6031b9d25eceefd29164bfee0df5d3f7eb524512fbc5af9b
 ```
 
-Le greffon apparaît ensuite dans **Système › Firmware › Extensions** et se retire par `pkg delete os-kashef`. Refermer
+Puis, dans l'interface : **Système › Firmware › Extensions**, cliquer sur « Click to view the community plugins » et
+installer **os-kashef** (ou, en ligne de commande, `configctl firmware install os-kashef`). Ne pas l'installer par
+`pkg install` : OPNsense ne l'inscrirait pas dans sa configuration et l'afficherait « misconfigured ». C'est déjà fait ?
+Au même endroit : **Resolve plugin conflicts › Reset all local conflicts**.
+
+Le greffon se retire au même endroit. Refermer
 l'accès SSH root s'il n'était ouvert que pour l'installation.
 
 Détail et désinstallation : [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md#installation).
