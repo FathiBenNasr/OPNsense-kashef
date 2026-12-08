@@ -4,6 +4,11 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+### Documentation
+
+- Installation : mettre d'abord OPNsense à jour, sinon il peut refuser le greffon (« Installation out of date »). Constaté en
+  installant la 0.9.0 sur un OPNsense 26.7 neuf.
+
 ## [0.9.0] — 2026-12-08
 
 ### Ajouté

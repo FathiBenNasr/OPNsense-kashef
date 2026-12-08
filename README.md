@@ -69,6 +69,9 @@ Avant `pkg update`, comparer l'empreinte affichée par `cat` à celle-ci ; si el
 86a202eacd56b1bd6031b9d25eceefd29164bfee0df5d3f7eb524512fbc5af9b
 ```
 
+Mettre d'abord OPNsense à jour (**Système › Firmware › État**, « Vérifier les mises à jour ») : si son cœur est en retard,
+il peut refuser d'installer tout greffon, avec le message « Installation out of date ».
+
 Puis, dans l'interface : **Système › Firmware › Extensions**, cliquer sur « Click to view the community plugins » et
 installer **os-kashef** (ou, en ligne de commande, `configctl firmware install os-kashef`). Ne pas l'installer par
 `pkg install` : OPNsense ne l'inscrirait pas dans sa configuration et l'afficherait « misconfigured ». C'est déjà fait ?

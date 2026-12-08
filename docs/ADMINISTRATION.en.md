@@ -21,6 +21,9 @@ Before `pkg update`, compare the fingerprint shown by `cat` with this one; if it
 86a202eacd56b1bd6031b9d25eceefd29164bfee0df5d3f7eb524512fbc5af9b
 ```
 
+Update OPNsense first (**System › Firmware › Status**, "Check for updates"): when its core is behind, it can refuse to
+install any plugin, with "Installation out of date".
+
 Then, in the GUI: **System › Firmware › Plugins**, click "Click to view the community plugins" and install **os-kashef**
 (or, on the command line, `configctl firmware install os-kashef`). Do not install it with `pkg install`: OPNsense would
 not record it in its configuration and would list it as "misconfigured". Already done? In the same place: **Resolve
