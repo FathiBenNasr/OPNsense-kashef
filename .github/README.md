@@ -13,7 +13,7 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 | | |
 |---|---|
-| Version | 0.9.0 |
+| Version | 0.11.0 |
 | Profile | plugin |
 | Parent software | OPNsense |
 | Licence | BSD-2-Clause |
@@ -28,6 +28,10 @@ A sample report is online: https://kashef.convergent.tn/sample
   log collector (Raqib) can match their `filterlog` lines.
 - Optional **pseudonymisation**: host, domain and user names, e-mail, MAC addresses (and descriptions). Kashef's
   findings stay the same, checked on the test configuration.
+- **Settings recommended by Kashef**, turned on line by line and undoable: logging to Raqib (Suricata, CrowdSec,
+  default deny, silent rules, DNS queries), and for Zenarmor threat intelligence, blocking QUIC, malware and phishing
+  sites, DNS over HTTPS, advanced categories, and sending sessions to Raqib. What the Zenarmor licence does not allow
+  is greyed, with the reason.
 - **Zenarmor audited too** (option, offered where it is installed): its policies are joined to the copy and shown before
   sending; never its passwords, API keys, users or traffic reports.
 - **Nothing leaves without you**: the exact copy is shown with its SHA-256; sending needs your confirmation and only
@@ -109,12 +113,16 @@ Step-by-step guide: [docs/GUIDE.en.md](https://github.com/FathiBenNasr/OPNsense-
 
 ## Screenshots
 
-Taken by the `tools/captures.py` bench on a real OPNsense 26.7, with fictitious data only (details in
-[docs/captures/README.md](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/captures/README.md)).
+Taken by the `tools/captures.py` bench on a real OPNsense 26.7, with fictitious data only, except the last
+one (details in [docs/captures/README.md](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/captures/README.md)).
 
 | Free key request | Review of the copy | Reports list |
 |---|---|---|
 | ![Key request](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/captures/cle.png) | ![Review](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/captures/relecture.png) | ![Reports](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/captures/rapports.png) |
+
+| Recommended settings, free licence | The same with a Zenarmor subscription (real firewall) |
+|---|---|
+| ![Recommended settings, two lines greyed for lack of a licence](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/captures/journalisation.png) | ![Recommended settings with a subscription: everything on](https://github.com/FathiBenNasr/OPNsense-kashef/blob/main/docs/captures/abonnement.png) |
 
 ## Architecture
 

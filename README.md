@@ -12,7 +12,7 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | | |
 |---|---|
-| Version | 0.9.0 |
+| Version | 0.11.0 |
 | Profil | greffon |
 | Logiciel parent | OPNsense |
 | Licence | BSD-2-Clause |
@@ -27,6 +27,10 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 - **Règles automatiques jointes** (section `kashef_auto_rules`, visible dans la copie relue) : refus par défaut,
   anti-verrouillage, bogons… lues dans `/tmp/rules.debug`, avec leur seul libellé pf, action, interfaces, sens et
   description. Un collecteur de journaux (Raqib) peut ainsi rattacher leurs lignes `filterlog`.
+- **Réglages recommandés par Kashef**, activés ligne par ligne et annulables : journalisation vers Raqib (Suricata,
+  CrowdSec, refus par défaut, règles muettes, requêtes DNS), et pour Zenarmor le renseignement sur les menaces, le
+  blocage de QUIC, des sites malveillants et d'hameçonnage, du DNS sur HTTPS, des catégories avancées et l'envoi des
+  sessions à Raqib. Ce que la licence Zenarmor ne permet pas est grisé, avec la raison.
 - **Zenarmor audité aussi** (option, proposée quand il est installé) : ses politiques sont jointes à la copie et montrées
   avant l'envoi ; jamais ses mots de passe, ses clés d'API, ses utilisateurs ni ses rapports de trafic.
 - **Rien ne part sans vous** : la copie exacte s'affiche avec son SHA-256 ; l'envoi exige votre confirmation et
@@ -110,12 +114,16 @@ Guide pas à pas : [docs/GUIDE.md](docs/GUIDE.md).
 
 ## Captures
 
-Prises par le banc `tools/captures.py` sur un OPNsense 26.7 réel, avec des données fictives seulement (détail dans
-[docs/captures/README.md](docs/captures/README.md)).
+Prises par le banc `tools/captures.py` sur un OPNsense 26.7 réel, avec des données fictives seulement, sauf la
+dernière (détail dans [docs/captures/README.md](docs/captures/README.md)).
 
 | Demande de clé gratuite | Relecture de la copie | Liste des rapports |
 |---|---|---|
 | ![Demande de clé](docs/captures/cle.png) | ![Relecture](docs/captures/relecture.png) | ![Rapports](docs/captures/rapports.png) |
+
+| Réglages recommandés, licence gratuite | Les mêmes avec un abonnement Zenarmor (pare-feu réel) |
+|---|---|
+| ![Réglages recommandés, deux lignes grisées faute de licence](docs/captures/journalisation.png) | ![Réglages recommandés avec abonnement : tout activé](docs/captures/abonnement.png) |
 
 ## Architecture
 
