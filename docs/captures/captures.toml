@@ -23,7 +23,14 @@ commande = "OPN_URL=https://<pare-feu>:<port> COMPTE=<compte> MOTDEPASSE=… pyt
 
 [[capture]]
 fichier = "journalisation.png"
-page = "/ui/kashef/ (Journalisation pour Raqib)"
-titre = { fr = "Journalisation pour Raqib", en = "Logging for Raqib" }
-alt = { fr = "Ce que le pare-feu envoie ou non à Raqib, une ligne cochée", en = "What the firewall sends to Raqib or not, one line ticked" }
+page = "/ui/kashef/ (Réglages recommandés par Kashef)"
+titre = { fr = "Réglages recommandés, licence gratuite", en = "Recommended settings, free licence" }
+alt = { fr = "Réglages recommandés, deux lignes grisées faute de licence", en = "Recommended settings, two lines greyed for lack of a licence" }
 commande = "OPN_URL=https://<pare-feu>:<port> COMPTE=<compte> MOTDEPASSE=… python3 tools/captures.py"
+
+[[capture]]
+fichier = "abonnement.png"
+page = "/ui/kashef/ (Réglages recommandés par Kashef, pare-feu réel avec abonnement Zenarmor)"
+titre = { fr = "Réglages recommandés avec un abonnement Zenarmor", en = "Recommended settings with a Zenarmor subscription" }
+alt = { fr = "Réglages recommandés avec abonnement : tout activé", en = "Recommended settings with a subscription: everything on" }
+commande = "ABONNEMENT=1 OPN_URL=https://<pare-feu>:<port> COMPTE=<compte> MOTDEPASSE=… python3 tools/captures.py"
