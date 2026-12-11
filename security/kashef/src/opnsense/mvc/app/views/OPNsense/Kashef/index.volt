@@ -310,7 +310,64 @@
             $(this).prop("disabled", true);
             ajaxCall("/api/kashef/visibility/undo", {"confirm": "1"}, visDone);
         });
+        // ---- Zenarmor settings Kashef recommends: shown only to who holds the privilege, nothing ticked beforehand
+        function zfixState(note) {
+            ajaxGet("/api/kashef/zenarmor/get", {}, function (d, status) {
+                if (status !== "success" || !d || !d.zenarmor) { return; }
+                $("#kashef_zen").show();
+                var box = $("#kashef_zenbox").empty(), off = 0;
+                if (note) { box.append(note); }
+                var tb = $("<tbody>");
+                $.each(d.items, function (i, x) {
+                    var name = $("<td>").append($("<b>").text(K["z_" + x.id]), $("<br>"),
+                        $("<small class='text-muted'>").text(K["z_" + x.id + "_help"].replace("{n}", x.count)));
+                    if (x.managed) {
+                        name.append($("<br>"), $("<small class='text-warning'>").text(K.z_managed.replace("{n}", x.managed)));
+                    }
+                    var act = $("<td>");
+                    if (x.state === "off") {
+                        off += 1;
+                        act.append($("<input type='checkbox' class='kashef-zen'>").val(x.id).attr("aria-label", K["z_" + x.id]));
+                    }
+                    tb.append($("<tr>").append(act, name, $("<td>").append($("<span class='label'>")
+                        .addClass(x.state === "on" ? "label-success" : "label-warning")
+                        .text(x.state === "on" ? K.z_on : K.z_off))));
+                });
+                box.append($("<table class='table table-condensed table-striped'>").append(tb));
+                if (off) {
+                    box.append($("<button type='button' class='btn btn-primary' id='zenApply' disabled>").text(K.z_apply), " ");
+                } else {
+                    box.append($("<p>").text(K.z_all));
+                }
+                if ((d.undo || []).length) {
+                    box.append($("<button type='button' class='btn btn-default' id='zenUndo'>").text(K.z_undo));
+                }
+            });
+        }
+        function zfixDone(data) {
+            var bad = data.error || (data.failed || []).length;
+            zfixState($("<div class='alert'>").addClass(bad ? "alert-danger" : "alert-info")
+                .text(data.error || (bad ? K.z_partial + " " + data.failed.map(function (x) { return K["z_" + x]; }).join(", ")
+                    : K.z_done)));
+        }
+        $("#kashef_zenbox").on("change", ".kashef-zen", function () {
+            $("#zenApply").prop("disabled", $(".kashef-zen:checked").length === 0);
+        });
+        $("#kashef_zenbox").on("click", "#zenApply", function () {
+            var sel = $(".kashef-zen:checked");
+            var names = sel.map(function () { return "- " + K["z_" + this.value]; }).get().join("\n");
+            if (!sel.length || !window.confirm(K.z_confirm + "\n\n" + names)) { return; }
+            $(this).prop("disabled", true);
+            ajaxCall("/api/kashef/zenarmor/apply", {"confirm": "1",
+                "items": sel.map(function () { return this.value; }).get().join(",")}, zfixDone);
+        });
+        $("#kashef_zenbox").on("click", "#zenUndo", function () {
+            if (!window.confirm(K.z_undo_confirm)) { return; }
+            $(this).prop("disabled", true);
+            ajaxCall("/api/kashef/zenarmor/undo", {"confirm": "1"}, zfixDone);
+        });
         visState();
+        zfixState();
         keyInfo();
         poll();
         watchState();
@@ -393,5 +450,11 @@
     <h2 style="margin-top:0">{{ k['v_title'] }}</h2>
     <p>{{ k['v_intro'] }}</p>
     <div id="kashef_visbox"></div>
+</div>
+
+<div class="content-box" id="kashef_zen" style="padding: 1em; display:none">
+    <h2 style="margin-top:0">{{ k['z_title'] }}</h2>
+    <p>{{ k['z_intro'] }}</p>
+    <div id="kashef_zenbox"></div>
 </div>
 <p class="text-muted" style="margin-top:.5em; font-size:12px">{{ k['version'] }} os-kashef {{ kversion }}</p>

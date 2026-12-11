@@ -4,6 +4,19 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.10.0] — 2026-12-11
+
+### Ajouté
+
+- **Réglages Zenarmor recommandés par Kashef** (demande du propriétaire). Quand Zenarmor est installé, une section montre
+  deux réglages disponibles sans abonnement et les active d'un clic, après confirmation :
+  - **Cloud Threat Intelligence** (Zenarmor → Settings → Cloud Threat Intelligence) ;
+  - **Bloquer QUIC** : l'application « Quic UDP Connection » bloquée dans chaque politique locale active. Les politiques
+    gérées depuis Zenconsole sont comptées et laissées telles quelles.
+- Le changement passe par les classes de Zenarmor, comme ses propres pages (moteur, fichiers de règles et Zenconsole
+  restent d'accord) ; **Annuler les changements faits ici** remet ce qui a été activé, sauf ce qui a changé depuis.
+- Privilège distinct « Reporting: Kashef Zenarmor settings ». Tests : `tests/ZenarmorFixTest.php`.
+
 ### Documentation
 
 - Installation : mettre d'abord OPNsense à jour, sinon il peut refuser le greffon (« Installation out of date »). Constaté en

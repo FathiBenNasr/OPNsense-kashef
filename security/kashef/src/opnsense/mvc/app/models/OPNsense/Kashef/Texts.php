@@ -800,6 +800,117 @@ class Texts
                 'consultan. Reinicia el resolutor DNS (unos segundos sin DNS).',
             'Dati personali: conferma separata. Individua le macchine infette dai nomi richiesti. ' .
                 'Riavvia il resolver DNS (alcuni secondi senza DNS).'],
+        'z_title' => ['Zenarmor settings recommended by Kashef',
+            'Réglages Zenarmor recommandés par Kashef',
+            'Von Kashef empfohlene Zenarmor-Einstellungen',
+            'Ajustes de Zenarmor recomendados por Kashef',
+            'Impostazioni Zenarmor raccomandate da Kashef'],
+        'z_intro' => ['Nothing changes until you tick a line and confirm. The change is made through Zenarmor, as on ' .
+            'its own pages, and can be undone here.',
+            'Rien ne change avant que vous cochiez une ligne et confirmiez. Le changement passe par Zenarmor, comme ' .
+                'sur ses propres pages, et peut être annulé ici.',
+            'Nichts ändert sich, bevor Sie eine Zeile ankreuzen und bestätigen. Die Änderung erfolgt über ' .
+            'Zenarmor, ' .
+                'wie auf dessen eigenen Seiten, und kann hier rückgängig gemacht werden.',
+            'Nada cambia hasta que marque una línea y confirme. El cambio se hace a través de Zenarmor, como en ' .
+            'sus ' .
+                'propias páginas, y puede deshacerse aquí.',
+            'Nulla cambia finché non si spunta una riga e si conferma. La modifica passa da Zenarmor, come nelle ' .
+            'sue ' .
+                'pagine, e può essere annullata qui.'],
+        'z_on' => ['on',
+            'activé',
+            'aktiv',
+            'activado',
+            'attivo'],
+        'z_off' => ['off',
+            'désactivé',
+            'inaktiv',
+            'desactivado',
+            'disattivato'],
+        'z_apply' => ['Turn on the ticked lines',
+            'Activer les lignes cochées',
+            'Angekreuzte Zeilen aktivieren',
+            'Activar las líneas marcadas',
+            'Attiva le righe spuntate'],
+        'z_undo' => ['Undo the changes made here',
+            'Annuler les changements faits ici',
+            'Hier gemachte Änderungen rückgängig machen',
+            'Deshacer los cambios hechos aquí',
+            'Annulla le modifiche fatte qui'],
+        'z_all' => ['Every setting this page knows is on.',
+            'Tous les réglages que connaît cette page sont activés.',
+            'Alle Einstellungen, die diese Seite kennt, sind aktiv.',
+            'Todos los ajustes que conoce esta página están activados.',
+            'Tutte le impostazioni note a questa pagina sono attive.'],
+        'z_done' => ['Done. Zenarmor has applied the change.',
+            'Fait. Zenarmor a appliqué le changement.',
+            'Erledigt. Zenarmor hat die Änderung übernommen.',
+            'Hecho. Zenarmor ha aplicado el cambio.',
+            'Fatto. Zenarmor ha applicato la modifica.'],
+        'z_partial' => ['Zenarmor refused or failed for:',
+            'Zenarmor a refusé ou échoué pour :',
+            'Zenarmor hat abgelehnt oder ist gescheitert bei:',
+            'Zenarmor rechazó o falló en:',
+            'Zenarmor ha rifiutato o non è riuscito per:'],
+        'z_confirm' => ['Change these Zenarmor settings? Zenarmor reloads its policies (a few seconds).',
+            'Modifier ces réglages de Zenarmor ? Zenarmor recharge ses politiques (quelques secondes).',
+            'Diese Zenarmor-Einstellungen ändern? Zenarmor lädt seine Richtlinien neu (einige Sekunden).',
+            '¿Cambiar estos ajustes de Zenarmor? Zenarmor recarga sus políticas (unos segundos).',
+            'Modificare queste impostazioni di Zenarmor? Zenarmor ricarica le sue policy (alcuni secondi).'],
+        'z_undo_confirm' => ['Turn off again what was turned on from this page?',
+            'Désactiver de nouveau ce qui a été activé depuis cette page ?',
+            'Wieder ausschalten, was auf dieser Seite eingeschaltet wurde?',
+            '¿Desactivar de nuevo lo que se activó desde esta página?',
+            'Disattivare di nuovo ciò che è stato attivato da questa pagina?'],
+        'z_cti' => ['Cloud Threat Intelligence',
+            'Cloud Threat Intelligence',
+            'Cloud Threat Intelligence',
+            'Cloud Threat Intelligence',
+            'Cloud Threat Intelligence'],
+        'z_cti_help' => ['Zenarmor asks its cloud about each new site: malware and phishing are recognised the day ' .
+            'they appear, not only from local lists. Available without a subscription. Zenarmor > Settings > Cloud ' .
+            'Threat Intelligence.',
+            'Zenarmor interroge son nuage pour chaque nouveau site : logiciels malveillants et hameçonnage sont ' .
+                'reconnus dès leur apparition, pas seulement par des listes locales. Disponible sans abonnement. ' .
+                'Zenarmor > Settings > Cloud Threat Intelligence.',
+            'Zenarmor fragt für jede neue Website seine Cloud ab: Schadsoftware und Phishing werden ab ihrem ' .
+                'Auftauchen erkannt, nicht nur über lokale Listen. Ohne Abonnement verfügbar. Zenarmor > ' .
+                'Settings > ' .
+                'Cloud Threat Intelligence.',
+            'Zenarmor consulta su nube por cada sitio nuevo: el malware y el phishing se reconocen desde que ' .
+                'aparecen, no solo por listas locales. Disponible sin suscripción. Zenarmor > Settings > Cloud ' .
+                'Threat Intelligence.',
+            'Zenarmor interroga il suo cloud per ogni nuovo sito: malware e phishing sono riconosciuti appena ' .
+                'compaiono, non solo da elenchi locali. Disponibile senza abbonamento. Zenarmor > Settings > Cloud ' .
+                'Threat Intelligence.'],
+        'z_quic' => ['Block QUIC (HTTP/3)',
+            'Bloquer QUIC (HTTP/3)',
+            'QUIC (HTTP/3) sperren',
+            'Bloquear QUIC (HTTP/3)',
+            'Bloccare QUIC (HTTP/3)'],
+        'z_quic_help' => ['Policies letting QUIC through: {n}. TLS inspection cannot decrypt QUIC and no block page ' .
+            'shows on it; once it is blocked, browsers use HTTPS over TCP and sites keep working. Available without ' .
+            'a subscription. Zenarmor > Policies > App Controls, "Quic UDP Connection".',
+            'Politiques qui laissent passer QUIC : {n}. L\'inspection TLS ne déchiffre pas QUIC et aucune page de ' .
+                'blocage ne s\'y affiche ; bloqué, les navigateurs passent en HTTPS sur TCP et les sites restent ' .
+                'accessibles. Disponible sans abonnement. Zenarmor > Policies > App Controls, « Quic UDP Connection ' .
+                '».',
+            'Richtlinien, die QUIC durchlassen: {n}. Die TLS-Inspektion entschlüsselt QUIC nicht und zeigt darauf ' .
+                'keine Sperrseite; gesperrt, nutzen Browser HTTPS über TCP und die Websites bleiben erreichbar. ' .
+                'Ohne ' .
+                'Abonnement verfügbar. Zenarmor > Policies > App Controls, „Quic UDP Connection“.',
+            'Políticas que dejan pasar QUIC: {n}. La inspección TLS no descifra QUIC y no muestra en él ninguna ' .
+                'página de bloqueo; bloqueado, los navegadores usan HTTPS sobre TCP y los sitios siguen accesibles. ' .
+                'Disponible sin suscripción. Zenarmor > Policies > App Controls, «Quic UDP Connection».',
+            'Policy che lasciano passare QUIC: {n}. L\'ispezione TLS non decifra QUIC e non vi mostra pagine di ' .
+                'blocco; bloccato, i browser usano HTTPS su TCP e i siti restano raggiungibili. Disponibile senza ' .
+                'abbonamento. Zenarmor > Policies > App Controls, «Quic UDP Connection».'],
+        'z_managed' => ['{n} policy(ies) managed from Zenconsole are left as they are: change them there.',
+            '{n} politique(s) gérée(s) depuis Zenconsole restent telles quelles : modifiez-les là-bas.',
+            '{n} von Zenconsole verwaltete Richtlinie(n) bleiben unverändert: dort ändern.',
+            '{n} política(s) gestionada(s) desde Zenconsole quedan como están: cámbielas allí.',
+            '{n} policy gestite da Zenconsole restano invariate: modificarle lì.'],
     ];
 
     public static function lang($gui)

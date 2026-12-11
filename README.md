@@ -145,6 +145,7 @@ pare-feu. Détail : [docs/SECURITE.md](docs/SECURITE.md). Signaler une vulnérab
 ```sh
 python3 -m unittest discover -s tests
 phpunit --no-configuration tests/VisibilityTest.php
+phpunit --no-configuration tests/ZenarmorFixTest.php
 ```
 
 Les tests couvrent le nettoyage (secrets retirés, constats conservés, pseudonymes cohérents, refus des DTD),

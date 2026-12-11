@@ -90,6 +90,21 @@ ce que le pare-feu envoie déjà et ce qu'il n'envoie pas.
 **Annuler les changements faits ici** remet les réglages comme avant, sans toucher à ceux que vous avez changés vous-même
 depuis. Il faut le privilège « Reporting: Kashef logging for Raqib ».
 
+## Réglages Zenarmor recommandés
+
+Quand Zenarmor est installé, la section **Réglages Zenarmor recommandés par Kashef** montre deux réglages disponibles
+sans abonnement, et s'ils sont activés :
+
+- **Cloud Threat Intelligence** : Zenarmor interroge son nuage pour chaque nouveau site ; logiciels malveillants et
+  hameçonnage sont reconnus dès leur apparition.
+- **Bloquer QUIC (HTTP/3)** : l'inspection TLS ne déchiffre pas QUIC ; bloqué, les navigateurs passent en HTTPS sur TCP
+  et les sites restent accessibles. Les politiques gérées depuis Zenconsole ne sont pas touchées : la page les compte,
+  à modifier dans Zenconsole.
+
+Cocher, cliquer sur **Activer les lignes cochées** et confirmer : le changement passe par Zenarmor, comme sur ses propres
+pages, et Zenarmor recharge ses politiques (quelques secondes). **Annuler les changements faits ici** remet ce qui a été
+activé ici, sauf ce que vous avez changé vous-même depuis. Il faut le privilège « Reporting: Kashef Zenarmor settings ».
+
 ## Supprimer
 
 ![Rapports avec état, note et cases à cocher, deux lignes sélectionnées](captures/rapports.png)

@@ -19,6 +19,7 @@
 | `/api/kashef/service/status`, `report` | idem | `report` : pièce jointe, `Content-Security-Policy: sandbox`, `nosniff` |
 | `/api/kashef/service/watchstate`, `keep`, `revert` | session ou clé d'API OPNsense + privilège | `keep` et `revert` : POST et `confirm=1` ; `revert` refusé sans alerte en cours, et ne restaure que la copie locale `/var/db/kashef/baseline.xml` (0600), jamais rien venu du serveur |
 | `/api/kashef/visibility/get`, `apply`, `undo` | session ou clé d'API OPNsense + privilège distinct « Reporting: Kashef logging for Raqib » | `apply` et `undo` : POST et `confirm=1`, refusés en lecture seule ; `personal=1` de plus pour le DNS ; liste fixe de réglages (`Visibility::ITEMS`), aucune valeur reçue n'est écrite ; refus si le pare-feu n'est pas client de Raqib |
+| `/api/kashef/zenarmor/get`, `apply`, `undo` | session ou clé d'API OPNsense + privilège distinct « Reporting: Kashef Zenarmor settings » | `apply` et `undo` : POST et `confirm=1`, refusés en lecture seule ; liste fixe (`ZenarmorFix::ITEMS` : `cti`, `quic`), aucune valeur reçue n'est écrite ; changements faits par les classes de Zenarmor, jamais en écrivant sa base ; politiques gérées par Zenconsole laissées telles quelles ; l'annulation ne touche que ce qui est encore dans l'état laissé par `apply` |
 | `configd kashef *` | root local | paramètre unique validé (SHA-256) |
 
 ## Données personnelles et secrets

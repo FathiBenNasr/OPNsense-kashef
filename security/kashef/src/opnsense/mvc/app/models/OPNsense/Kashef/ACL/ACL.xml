@@ -14,4 +14,11 @@
             <pattern>api/kashef/visibility/*</pattern>
         </patterns>
     </page-reporting-kashef-visibility>
+    <page-reporting-kashef-zenarmor>
+        <name>Reporting: Kashef Zenarmor settings</name>
+        <patterns>
+            <pattern>ui/kashef/*</pattern>
+            <pattern>api/kashef/zenarmor/*</pattern>
+        </patterns>
+    </page-reporting-kashef-zenarmor>
 </acl>

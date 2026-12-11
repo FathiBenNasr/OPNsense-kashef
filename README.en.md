@@ -143,6 +143,7 @@ Report a vulnerability: [SECURITY.md](SECURITY.md).
 ```sh
 python3 -m unittest discover -s tests
 phpunit --no-configuration tests/VisibilityTest.php
+phpunit --no-configuration tests/ZenarmorFixTest.php
 ```
 
 The tests cover sanitising (secrets removed, findings kept, consistent pseudonyms, DTDs refused), sending refused

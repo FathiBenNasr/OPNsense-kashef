@@ -86,6 +86,20 @@ it does not.
 **Undo the changes made here** puts the settings back, without touching those you changed yourself since. The privilege
 "Reporting: Kashef logging for Raqib" is needed.
 
+## Recommended Zenarmor settings
+
+When Zenarmor is installed, **Zenarmor settings recommended by Kashef** shows two settings available without a
+subscription, and whether they are on:
+
+- **Cloud Threat Intelligence**: Zenarmor asks its cloud about each new site; malware and phishing are recognised the day
+  they appear.
+- **Block QUIC (HTTP/3)**: TLS inspection cannot decrypt QUIC; once it is blocked, browsers use HTTPS over TCP and sites
+  keep working. Policies managed from Zenconsole are left alone: the page counts them, change them in Zenconsole.
+
+Tick, click **Turn on the ticked lines** and confirm: the change goes through Zenarmor, as on its own pages, and Zenarmor
+reloads its policies (a few seconds). **Undo the changes made here** reverts what was turned on here, except what you
+changed yourself since. The privilege "Reporting: Kashef Zenarmor settings" is needed.
+
 ## Delete
 
 ![Reports with status, score and checkboxes, two lines selected](captures/rapports.png)
