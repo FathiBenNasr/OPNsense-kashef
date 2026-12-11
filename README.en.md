@@ -12,7 +12,7 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 | | |
 |---|---|
-| Version | 0.11.0 |
+| Version | 0.11.1 |
 | Profile | plugin |
 | Parent software | OPNsense |
 | Licence | BSD-2-Clause |

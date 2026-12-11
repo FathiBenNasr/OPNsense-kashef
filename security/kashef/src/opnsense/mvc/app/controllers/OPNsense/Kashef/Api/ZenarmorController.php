@@ -71,9 +71,17 @@ class ZenarmorController extends ApiControllerBase
         }
         $cfg = Config::getInstance()->object();
         $res = ZenarmorFix::apply($cfg, ZenarmorFix::DB, $ids, new ZenarmorEngine(), $this->raqib($cfg));
-        $mdl = new Kashef();
-        $old = $this->saved($mdl);
-        foreach ($res['undo'] as $id => $u) {                       // turned on in several rounds: keep both
+        $this->store(function ($old) use ($res) {
+            return self::merge($old, $res['undo']);
+        });
+        return ['status' => $res['failed'] ? 'partial' : ($res['changed'] ? 'ok' : 'unchanged'),
+            'changed' => $res['changed'], 'failed' => $res['failed']];
+    }
+
+    /** Undo data of a new round added to what earlier rounds recorded (turned on in several rounds: keep both) */
+    private static function merge($old, $undo)
+    {
+        foreach ($undo as $id => $u) {
             if ($id === 'quic' && isset($old['quic']['policies'])) {
                 $u['policies'] = array_values(array_unique(array_merge($old['quic']['policies'], $u['policies'])));
             } elseif (in_array($id, ['security', 'doh', 'advanced'], true) && is_array($old[$id] ?? null)) {
@@ -85,9 +93,7 @@ class ZenarmorController extends ApiControllerBase
             }
             $old[$id] = $u;
         }
-        $this->store($mdl, $old);
-        return ['status' => $res['failed'] ? 'partial' : ($res['changed'] ? 'ok' : 'unchanged'),
-            'changed' => $res['changed'], 'failed' => $res['failed']];
+        return $old;
     }
 
     public function undoAction()
@@ -102,7 +108,10 @@ class ZenarmorController extends ApiControllerBase
             return ['status' => 'unchanged', 'changed' => [], 'failed' => []];
         }
         $res = ZenarmorFix::undo(Config::getInstance()->object(), ZenarmorFix::DB, $saved, new ZenarmorEngine());
-        $this->store(new Kashef(), array_intersect_key($saved, array_flip($res['failed'])));
+        // what failed stays recorded, and so does what was recorded since
+        $this->store(function ($now) use ($saved, $res) {
+            return array_merge(array_diff_key($now, $saved), array_intersect_key($saved, array_flip($res['failed'])));
+        });
         return ['status' => $res['failed'] ? 'partial' : 'ok', 'changed' => $res['changed'],
             'failed' => $res['failed']];
     }
@@ -119,11 +128,22 @@ class ZenarmorController extends ApiControllerBase
         return is_array($u) ? array_intersect_key($u, array_flip(ZenarmorFix::ITEMS)) : [];
     }
 
-    /** Zenarmor saved its own changes already; this records what to undo (a revision of its own) */
-    private function store($mdl, $undo)
+    /**
+     * Zenarmor saved its own changes already; this records what to undo (a revision of its own). Read, changed and
+     * written under the configuration lock (lock() reloads it): two administrators applying at the same time do not
+     * lose each other's undo data.
+     */
+    private function store($change)
     {
         $cnf = Config::getInstance();
         $cnf->lock();
+        $mdl = new Kashef();
+        $before = $this->saved($mdl);
+        $undo = $change($before);
+        if ($undo === $before) {                                    // nothing to record: no new revision
+            $cnf->unlock();
+            return;
+        }
         $mdl->zenarmor_undo = $undo ? base64_encode(json_encode($undo)) : '';
         $mdl->serializeToConfig();
         $cnf->save();

@@ -43,6 +43,19 @@
 - **Côté serveur public** : copie analysée puis non conservée, rapport effacé après 7 jours ou à la demande, clé
   isolée dans son propre locataire. https://kashef.convergent.tn/privacy
 
+## Revue du 11 décembre 2026 (0.11.0 → 0.11.1)
+
+Revue adverse des réglages appliqués par le greffon (Zenarmor et journalisation), menée en lecture seule puis vérifiée
+sur stargate. Corrigé : les données d'annulation Zenarmor étaient lues avant le verrou de la configuration ; deux
+administrateurs appliquant en même temps pouvaient en perdre une partie, et l'annulation aurait laissé un réglage en
+place. Elles sont désormais lues, fusionnées et écrites sous le verrou, sans révision quand rien ne change. Vérifié
+sains : privilèges (lecture des audits sans droit de modifier), POST et jeton CSRF, liste fixe d'éléments, confirmation
+séparée des données personnelles exigée côté serveur, licence jugée par Zenarmor et échec fermé, identifiants convertis
+en entiers avant la requête de Zenarmor, données d'annulation traitées comme des données (seules les politiques locales
+encore bloquées sont rouvertes), relais syslog-ng au contenu fixe, en boucle locale, écrit de façon atomique en 0644,
+textes de la page insérés comme texte. Reste : un processus local peut écrire dans le relais (127.0.0.1:5140) des lignes
+marquées « zenarmor » ; il le peut déjà dans `/var/run/log` sous n'importe quel nom, la capacité n'est pas nouvelle.
+
 ## Risques résiduels
 
 - **Analyse à chaque changement** (option décochée par défaut) : la copie expurgée part sans relecture à chaque

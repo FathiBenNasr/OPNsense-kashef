@@ -7,6 +7,14 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 - README : section des réglages recommandés décrite, captures de la licence gratuite et de l'abonnement côte à côte, version 0.11.0.
 - Captures refaites pour la 0.11.0 (section fusionnée, réglages Zenarmor grisés sans licence ; `abonnement.png` : la même section sur un pare-feu avec abonnement) ; le banc vérifie aussi le refus de l'API Zenarmor sans le privilège.
 
+## [0.11.1] — 2026-12-11
+
+### Sécurité
+
+- Revue adverse des réglages appliqués (docs/SECURITE.md) : les données d'annulation Zenarmor sont lues, fusionnées et
+  écrites sous le verrou de la configuration. Deux administrateurs appliquant en même temps ne s'en font plus perdre ;
+  aucune révision de configuration n'est créée quand rien ne change.
+
 ## [0.11.0] — 2026-12-11
 
 ### Ajouté

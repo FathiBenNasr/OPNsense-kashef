@@ -42,6 +42,18 @@
 - **Public server side**: the copy is analysed and not kept, the report is erased after 7 days or on request, the key
   is isolated in its own tenant. https://kashef.convergent.tn/privacy
 
+## Review of 11 December 2026 (0.11.0 → 0.11.1)
+
+Adversarial review of the settings the plugin applies (Zenarmor and logging), read-only, then checked on stargate.
+Fixed: the Zenarmor undo data was read before the configuration lock; two administrators applying at the same time
+could lose part of it, and undo would have left a setting in place. It is now read, merged and written under the lock,
+with no revision when nothing changes. Checked sound: privileges (reading audits gives no right to change settings),
+POST and CSRF token, fixed item list, separate personal-data confirmation enforced server-side, licence judged by
+Zenarmor and failing closed, ids cast to integers before Zenarmor's query, undo data treated as data (only local
+policies still blocked are reopened), syslog-ng relay of fixed content, loopback only, written atomically in 0644, page
+texts inserted as text. Remaining: a local process can write lines tagged "zenarmor" into the relay (127.0.0.1:5140); it
+can already write to `/var/run/log` under any name, so this is no new capability.
+
 ## Residual risks
 
 - **Analyse every change** (option, off by default): the sanitised copy leaves without review at each change. It is
