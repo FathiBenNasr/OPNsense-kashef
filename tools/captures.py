@@ -114,9 +114,10 @@ def main():
         page.wait_for_load_state("networkidle")
 
         # the account holds the audit privilege only: the real firewall must refuse it the logging page
-        for verb, path in (("get", "get"), ("post", "apply"), ("post", "undo")):
-            r = getattr(ctx.request, verb)(base + "/api/kashef/visibility/" + path, max_redirects=0)
-            print("visibility/" + path, "without its privilege: HTTP", r.status)
+        for api, verb, path in ((a, v, x) for a in ("visibility", "zenarmor")
+                                for v, x in (("get", "get"), ("post", "apply"), ("post", "undo"))):
+            r = getattr(ctx.request, verb)(base + f"/api/kashef/{api}/" + path, max_redirects=0)
+            print(f"{api}/{path}", "without its privilege: HTTP", r.status)
             if r.status not in (302, 401, 403) or "items" in r.text():      # OPNsense refuses by a redirect to /
                 raise SystemExit("the logging page is open to an account without its privilege")
         page.goto(base + "/ui/kashef/")
@@ -155,9 +156,14 @@ def main():
             raise SystemExit("the selection was lost when the list was redrawn")
         page.locator("#kashef_delsel").scroll_into_view_if_needed()
         shot("rapports.png")
-        page.locator(".kashef-vis[value=ids]").check()
-        page.locator("#visUndo").scroll_into_view_if_needed()
-        shot("journalisation.png")
+        page.locator(".kashef-rec[data-api=visibility][value=ids]").check()
+        page.locator(".kashef-rec[data-api=zenarmor][value=quic]").check()
+        if page.locator("#kashef_visbox input[disabled]").count() != 2 or page.locator("#recApply").is_disabled():
+            raise SystemExit("licensed Zenarmor items must be greyed, ticked lines must enable the button")
+        page.evaluate(HIDE_HOST)
+        page.add_style_tag(content="header, footer, .navbar-fixed-top, .page-head, .page-foot {display: none !important}")
+        page.locator("#kashef_visibility").screenshot(path=os.path.join(OUT, "journalisation.png"))
+        print("wrote journalisation.png")
         b.close()
 
 

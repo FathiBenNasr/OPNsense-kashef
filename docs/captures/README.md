@@ -11,7 +11,7 @@ La configuration réelle n'atteint jamais le navigateur, et aucun envoi n'est po
 | `cle.png` | page **Rapports > Kashef audit** sans clé : réglages et demande de clé gratuite |
 | `relecture.png` | copie nettoyée prête à relire : SHA-256, éléments retirés ou remplacés, texte exact de la copie |
 | `rapports.png` | liste des rapports : date d'envoi, identifiant, état en couleur, note, téléchargement, cases à cocher et suppression de la sélection |
-| `journalisation.png` | section **Réglages recommandés par Kashef** : journalisation pour Raqib (envoyé ou non, une ligne cochée) et groupe Zenarmor (à refaire depuis la 0.10.1) |
+| `journalisation.png` | section **Réglages recommandés par Kashef** seule : journalisation pour Raqib et groupe Zenarmor (une ligne cochée dans chacun ; catégories avancées et sessions grisées, faute de licence) ; le banc vérifie aussi que l'API Zenarmor refuse un compte sans le privilège |
 
 Refaire (compte de l'interface limité au privilège « Reporting: Kashef audit », mot de passe par l'environnement) :
 

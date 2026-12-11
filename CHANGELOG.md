@@ -4,6 +4,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+- Captures refaites pour la 0.11.0 (section fusionnée, réglages Zenarmor grisés sans licence) ; le banc vérifie aussi le refus de l'API Zenarmor sans le privilège.
+
 ## [0.11.0] — 2026-12-11
 
 ### Ajouté
