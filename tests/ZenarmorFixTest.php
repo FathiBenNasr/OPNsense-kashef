@@ -163,7 +163,7 @@ class ZenarmorFixTest extends TestCase
 
     public function testTextsComplete()
     {
-        foreach (['z_title', 'z_intro', 'z_cti', 'z_cti_help', 'z_quic', 'z_quic_help', 'z_managed', 'z_partial'] as $k) {
+        foreach (['r_title', 'r_intro', 'v_lead', 'z_head', 'z_cti', 'z_cti_help', 'z_quic', 'z_quic_help', 'z_managed', 'z_partial'] as $k) {
             $this->assertCount(5, Texts::T[$k], $k);
         }
         foreach (array_keys(Texts::LANGS) as $l) {

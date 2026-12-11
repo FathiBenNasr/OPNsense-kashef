@@ -252,122 +252,126 @@
                 $("#kashef_watchbox").empty().append($("<div class='alert alert-info'>").text(K.w_reverted));
             });
         });
-        // ---- logging for Raqib: shown only to who holds the privilege, nothing ticked beforehand
-        function visState(note) {
-            ajaxGet("/api/kashef/visibility/get", {}, function (d, status) {
-                if (status !== "success" || !d || !d.items) { return; }
-                $("#kashef_visibility").show();
-                var box = $("#kashef_visbox").empty(), off = 0;
-                if (note) { box.append(note); }
-                if (!d.raqib) { box.append($("<p class='text-muted'>").text(K.v_notclient)); return; }
-                var tb = $("<tbody>");
-                $.each(d.items, function (i, x) {
-                    var name = $("<td>").append($("<b>").text(K["v_" + x.id]), $("<br>"),
-                        $("<small class='text-muted'>").text(K["v_" + x.id + "_help"].replace("{n}", x.count)));
-                    if (x.id === "ids" && (x.count === 0 || d.norules)) {
-                        name.append($("<br>"), $("<small class='text-danger'>").text(K.v_ids_norules));
-                    }
-                    var act = $("<td>");
-                    if (x.state === "off") {
-                        off += 1;
-                        act.append($("<input type='checkbox' class='kashef-vis'>").val(x.id)
-                            .attr("data-personal", x.personal ? "1" : "0").attr("aria-label", K["v_" + x.id]));
-                    }
-                    tb.append($("<tr>").append(act, name, $("<td>").append($("<span class='label'>")
-                        .addClass(x.state === "on" ? "label-success" : "label-warning")
-                        .text(x.state === "on" ? K.v_on : K.v_off))));
+        // ---- settings recommended by Kashef: logging for Raqib and Zenarmor, in one section with one button.
+        // Shown only to who holds the privilege; nothing ticked beforehand. Each group has its own API.
+        var REC = [{api: "visibility", k: "v_"}, {api: "zenarmor", k: "z_"}];
+        function recRows(g, d, tb) {
+            var off = 0;
+            $.each(d.items, function (i, x) {
+                var help = (K[g.k + x.id + "_help"] || "").replace("{n}", x.count);
+                var name = $("<td>").append($("<b>").text(K[g.k + x.id]), $("<br>"), $("<small class='text-muted'>").text(help));
+                if (g.api === "visibility" && x.id === "ids" && (x.count === 0 || d.norules)) {
+                    name.append($("<br>"), $("<small class='text-danger'>").text(K.v_ids_norules));
+                }
+                if (g.api === "zenarmor" && x.managed) {
+                    name.append($("<br>"), $("<small class='text-warning'>").text(K.z_managed.replace("{n}", x.managed)));
+                }
+                var act = $("<td>");
+                if (x.state === "off") {
+                    off += 1;
+                    act.append($("<input type='checkbox' class='kashef-rec'>").val(x.id).attr("data-api", g.api)
+                        .attr("data-personal", x.personal ? "1" : "0").attr("aria-label", K[g.k + x.id]));
+                }
+                var on = x.state === "on";
+                tb.append($("<tr>").append(act, name, $("<td>").append($("<span class='label'>")
+                    .addClass(on ? "label-success" : "label-warning")
+                    .text(g.api === "visibility" ? (on ? K.v_on : K.v_off) : (on ? K.z_on : K.z_off)))));
+            });
+            return off;
+        }
+        function recState(note) {
+            var got = {}, left = REC.length;
+            $.each(REC, function (i, g) {
+                ajaxGet("/api/kashef/" + g.api + "/get", {}, function (d, status) {
+                    got[g.api] = status === "success" && d && d.items ? d : null;
+                    left -= 1;
+                    if (left === 0) { recDraw(got, note); }
                 });
-                box.append($("<table class='table table-condensed table-striped'>").append(tb));
-                if (off) {
-                    box.append($("<button type='button' class='btn btn-primary' id='visApply' disabled>").text(K.v_apply), " ");
-                } else {
-                    box.append($("<p>").text(K.v_all));
-                }
-                if ((d.undo || []).length) {
-                    box.append($("<button type='button' class='btn btn-default' id='visUndo'>").text(K.v_undo));
-                }
             });
         }
-        function visDone(data) {
-            var bad = data.error || (data.failed || []).length;
-            visState($("<div class='alert'>").addClass(bad ? "alert-danger" : "alert-info")
-                .text(data.error || (bad ? K.v_partial + " " + data.failed.join(", ") : K.v_done)));
+        function recDraw(got, note) {
+            var vis = got.visibility, zen = got.zenarmor && got.zenarmor.zenarmor ? got.zenarmor : null;
+            if (!vis && !zen) { return; }
+            $("#kashef_visibility").show();
+            var box = $("#kashef_visbox").empty(), off = 0, undo = false;
+            if (note) { box.append(note); }
+            if (vis) {
+                box.append($("<h3>").text(K.v_title));
+                if (!vis.raqib) {
+                    box.append($("<p class='text-muted'>").text(K.v_notclient));
+                } else {
+                    var tb = $("<tbody>"), n = recRows(REC[0], vis, tb);
+                    off += n;
+                    box.append($("<p>").text(n ? K.v_lead : K.v_all),
+                        $("<table class='table table-condensed table-striped'>").append(tb));
+                }
+                undo = undo || (vis.undo || []).length > 0;
+            }
+            if (zen) {
+                var zb = $("<tbody>"), m = recRows(REC[1], zen, zb);
+                off += m;
+                box.append($("<h3>").text(K.z_head));
+                if (!m) { box.append($("<p>").text(K.z_all)); }
+                box.append($("<table class='table table-condensed table-striped'>").append(zb));
+                undo = undo || (zen.undo || []).length > 0;
+            }
+            if (off) {
+                box.append($("<button type='button' class='btn btn-primary' id='recApply' disabled>").text(K.v_apply), " ");
+            }
+            if (undo) {
+                box.append($("<button type='button' class='btn btn-default' id='recUndo'>").text(K.v_undo));
+            }
         }
-        $("#kashef_visbox").on("change", ".kashef-vis", function () {
-            $("#visApply").prop("disabled", $(".kashef-vis:checked").length === 0);
+        // runs the calls one after the other (both touch the configuration), then one message for all
+        function recRun(calls) {
+            var errors = [], failed = [], i = 0;
+            function next() {
+                if (i >= calls.length) {
+                    var bad = errors.length || failed.length;
+                    recState($("<div class='alert'>").addClass(bad ? "alert-danger" : "alert-info")
+                        .text(errors.length ? errors.join(" ") : (failed.length ? K.v_partial + " " + failed.join(", ") : K.v_done)));
+                    return;
+                }
+                var c = calls[i++];
+                ajaxCall(c.url, c.data, function (data) {
+                    data = data || {};
+                    if (data.error) { errors.push(data.error); }
+                    $.each(data.failed || [], function (j, x) { failed.push(c.k ? (K[c.k + x] || x) : x); });
+                    next();
+                });
+            }
+            next();
+        }
+        $("#kashef_visbox").on("change", ".kashef-rec", function () {
+            $("#recApply").prop("disabled", $(".kashef-rec:checked").length === 0);
         });
-        $("#kashef_visbox").on("click", "#visApply", function () {
-            var sel = $(".kashef-vis:checked"), personal = sel.filter("[data-personal=1]").length > 0;
-            var names = sel.map(function () { return "- " + K["v_" + this.value]; }).get().join("\n");
-            if (!sel.length || !window.confirm(K.v_confirm + "\n\n" + names)) { return; }
+        $("#kashef_visbox").on("click", "#recApply", function () {
+            var sel = $(".kashef-rec:checked"), personal = sel.filter("[data-personal=1]").length > 0;
+            var vis = sel.filter("[data-api=visibility]"), zen = sel.filter("[data-api=zenarmor]");
+            var names = sel.map(function () {
+                return "- " + K[($(this).attr("data-api") === "zenarmor" ? "z_" : "v_") + this.value];
+            }).get().join("\n");
+            var ask = K.v_confirm + (zen.length ? "\n" + K.z_confirm : "") + "\n\n" + names;
+            if (!sel.length || !window.confirm(ask)) { return; }
             if (personal && !window.confirm(K.v_confirm_dns)) { return; }
             $(this).prop("disabled", true);
-            ajaxCall("/api/kashef/visibility/apply", {"confirm": "1", "personal": personal ? "1" : "0",
-                "items": sel.map(function () { return this.value; }).get().join(",")}, visDone);
+            var calls = [], ids = function (x) { return x.map(function () { return this.value; }).get().join(","); };
+            if (vis.length) {
+                calls.push({url: "/api/kashef/visibility/apply", k: "",
+                    data: {"confirm": "1", "personal": personal ? "1" : "0", "items": ids(vis)}});
+            }
+            if (zen.length) {
+                calls.push({url: "/api/kashef/zenarmor/apply", k: "z_", data: {"confirm": "1", "items": ids(zen)}});
+            }
+            recRun(calls);
         });
-        $("#kashef_visbox").on("click", "#visUndo", function () {
+        $("#kashef_visbox").on("click", "#recUndo", function () {
             if (!window.confirm(K.v_undo_confirm)) { return; }
             $(this).prop("disabled", true);
-            ajaxCall("/api/kashef/visibility/undo", {"confirm": "1"}, visDone);
+            recRun([{url: "/api/kashef/visibility/undo", k: "", data: {"confirm": "1"}},
+                {url: "/api/kashef/zenarmor/undo", k: "z_", data: {"confirm": "1"}}]);
         });
-        // ---- Zenarmor settings Kashef recommends: shown only to who holds the privilege, nothing ticked beforehand
-        function zfixState(note) {
-            ajaxGet("/api/kashef/zenarmor/get", {}, function (d, status) {
-                if (status !== "success" || !d || !d.zenarmor) { return; }
-                $("#kashef_zen").show();
-                var box = $("#kashef_zenbox").empty(), off = 0;
-                if (note) { box.append(note); }
-                var tb = $("<tbody>");
-                $.each(d.items, function (i, x) {
-                    var name = $("<td>").append($("<b>").text(K["z_" + x.id]), $("<br>"),
-                        $("<small class='text-muted'>").text(K["z_" + x.id + "_help"].replace("{n}", x.count)));
-                    if (x.managed) {
-                        name.append($("<br>"), $("<small class='text-warning'>").text(K.z_managed.replace("{n}", x.managed)));
-                    }
-                    var act = $("<td>");
-                    if (x.state === "off") {
-                        off += 1;
-                        act.append($("<input type='checkbox' class='kashef-zen'>").val(x.id).attr("aria-label", K["z_" + x.id]));
-                    }
-                    tb.append($("<tr>").append(act, name, $("<td>").append($("<span class='label'>")
-                        .addClass(x.state === "on" ? "label-success" : "label-warning")
-                        .text(x.state === "on" ? K.z_on : K.z_off))));
-                });
-                box.append($("<table class='table table-condensed table-striped'>").append(tb));
-                if (off) {
-                    box.append($("<button type='button' class='btn btn-primary' id='zenApply' disabled>").text(K.z_apply), " ");
-                } else {
-                    box.append($("<p>").text(K.z_all));
-                }
-                if ((d.undo || []).length) {
-                    box.append($("<button type='button' class='btn btn-default' id='zenUndo'>").text(K.z_undo));
-                }
-            });
-        }
-        function zfixDone(data) {
-            var bad = data.error || (data.failed || []).length;
-            zfixState($("<div class='alert'>").addClass(bad ? "alert-danger" : "alert-info")
-                .text(data.error || (bad ? K.z_partial + " " + data.failed.map(function (x) { return K["z_" + x]; }).join(", ")
-                    : K.z_done)));
-        }
-        $("#kashef_zenbox").on("change", ".kashef-zen", function () {
-            $("#zenApply").prop("disabled", $(".kashef-zen:checked").length === 0);
-        });
-        $("#kashef_zenbox").on("click", "#zenApply", function () {
-            var sel = $(".kashef-zen:checked");
-            var names = sel.map(function () { return "- " + K["z_" + this.value]; }).get().join("\n");
-            if (!sel.length || !window.confirm(K.z_confirm + "\n\n" + names)) { return; }
-            $(this).prop("disabled", true);
-            ajaxCall("/api/kashef/zenarmor/apply", {"confirm": "1",
-                "items": sel.map(function () { return this.value; }).get().join(",")}, zfixDone);
-        });
-        $("#kashef_zenbox").on("click", "#zenUndo", function () {
-            if (!window.confirm(K.z_undo_confirm)) { return; }
-            $(this).prop("disabled", true);
-            ajaxCall("/api/kashef/zenarmor/undo", {"confirm": "1"}, zfixDone);
-        });
-        visState();
-        zfixState();
+        recState();
         keyInfo();
         poll();
         watchState();
@@ -447,14 +451,8 @@
 </div>
 
 <div class="content-box" id="kashef_visibility" style="padding: 1em; display:none">
-    <h2 style="margin-top:0">{{ k['v_title'] }}</h2>
-    <p>{{ k['v_intro'] }}</p>
+    <h2 style="margin-top:0">{{ k['r_title'] }}</h2>
+    <p>{{ k['r_intro'] }}</p>
     <div id="kashef_visbox"></div>
-</div>
-
-<div class="content-box" id="kashef_zen" style="padding: 1em; display:none">
-    <h2 style="margin-top:0">{{ k['z_title'] }}</h2>
-    <p>{{ k['z_intro'] }}</p>
-    <div id="kashef_zenbox"></div>
 </div>
 <p class="text-muted" style="margin-top:.5em; font-size:12px">{{ k['version'] }} os-kashef {{ kversion }}</p>

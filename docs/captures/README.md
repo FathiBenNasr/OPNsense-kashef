@@ -1,7 +1,7 @@
 # Captures — Kashef pour OPNsense
 
 Engendrées par le banc navigateur `tools/captures.py` sur un OPNsense 26.7 réel où le greffon est installé, jamais
-prises à la main. **Données fictives seulement** : les réponses de l'API du greffon (`info`, `prepare`, `status`, `visibility`) sont
+prises à la main. **Données fictives seulement** : les réponses de l'API du greffon (`info`, `prepare`, `status`, `visibility`, `zenarmor`) sont
 remplacées dans le navigateur par la copie nettoyée de `tools/demo-config.xml` (configuration fictive des tests),
 calculée par la fonction `sanitise()` du greffon lui-même ; le nom du pare-feu devient `firewall.example.lan`.
 La configuration réelle n'atteint jamais le navigateur, et aucun envoi n'est possible depuis le banc.
@@ -11,7 +11,7 @@ La configuration réelle n'atteint jamais le navigateur, et aucun envoi n'est po
 | `cle.png` | page **Rapports > Kashef audit** sans clé : réglages et demande de clé gratuite |
 | `relecture.png` | copie nettoyée prête à relire : SHA-256, éléments retirés ou remplacés, texte exact de la copie |
 | `rapports.png` | liste des rapports : date d'envoi, identifiant, état en couleur, note, téléchargement, cases à cocher et suppression de la sélection |
-| `journalisation.png` | section **Journalisation pour Raqib** : ce qui est envoyé, ce qui ne l'est pas, une ligne cochée |
+| `journalisation.png` | section **Réglages recommandés par Kashef** : journalisation pour Raqib (envoyé ou non, une ligne cochée) et groupe Zenarmor (à refaire depuis la 0.10.1) |
 
 Refaire (compte de l'interface limité au privilège « Reporting: Kashef audit », mot de passe par l'environnement) :
 

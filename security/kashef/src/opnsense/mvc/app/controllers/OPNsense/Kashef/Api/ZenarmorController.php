@@ -36,7 +36,8 @@ use OPNsense\Kashef\ZenarmorFix;
 
 /**
  * Zenarmor settings Kashef recommends: shows which are off, turns on what the administrator ticked, undoes it.
- * Its own privilege ("Reporting: Kashef Zenarmor settings"): reading audits does not give the right to change them.
+ * Same privilege as the logging for Raqib, shown with it in one section ("Reporting: Kashef recommended settings"):
+ * reading audits does not give the right to change settings.
  */
 class ZenarmorController extends ApiControllerBase
 {

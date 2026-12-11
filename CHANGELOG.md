@@ -4,6 +4,16 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.10.1] — 2026-12-11
+
+### Modifié
+
+- **Une seule section « Réglages recommandés par Kashef »** (demande du propriétaire) : la journalisation pour Raqib et les
+  réglages Zenarmor y forment deux groupes, avec un seul bouton « Activer les lignes cochées » et une seule annulation.
+  Le groupe Zenarmor s'affiche aussi sur un pare-feu qui n'envoie pas ses journaux à Raqib.
+- Un seul privilège, renommé « Reporting: Kashef recommended settings » (même clé d'ACL que l'ancien « Kashef logging for
+  Raqib » : les droits déjà donnés restent). Le privilège « Kashef Zenarmor settings » de la 0.10.0 disparaît.
+
 ## [0.10.0] — 2026-12-11
 
 ### Ajouté

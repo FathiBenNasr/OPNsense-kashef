@@ -67,6 +67,9 @@ def fake_answers():
             {"id": "defaultblock", "state": "on", "personal": False, "count": None},
             {"id": "rules", "state": "off", "personal": False, "count": 4},
             {"id": "unbound", "state": "off", "personal": True, "count": None}]},
+        "zenarmor": {"zenarmor": True, "undo": [], "items": [
+            {"id": "cti", "state": "on", "count": None, "managed": 0},
+            {"id": "quic", "state": "off", "count": 2, "managed": 1}]},
         "watch_off": {"watch": False},
         "status_none": {"status": "none", "analyses": []},
         "status_done": {"status": "running", "analyses": [
@@ -117,6 +120,8 @@ def main():
         print("logging section shown without its privilege:", page.locator("#kashef_visibility").is_visible())
         page.route("**/api/kashef/visibility/get*", answer("visibility"))
         page.route(re.compile(r".*/api/kashef/visibility/(apply|undo).*"), lambda route: route.abort())
+        page.route("**/api/kashef/zenarmor/get*", answer("zenarmor"))
+        page.route(re.compile(r".*/api/kashef/zenarmor/(apply|undo).*"), lambda route: route.abort())
 
         def shot(name, full=False):
             page.evaluate(HIDE_HOST)

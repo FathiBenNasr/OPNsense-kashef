@@ -8,17 +8,11 @@
         </patterns>
     </page-reporting-kashef>
     <page-reporting-kashef-visibility>
-        <name>Reporting: Kashef logging for Raqib</name>
+        <name>Reporting: Kashef recommended settings</name>
         <patterns>
             <pattern>ui/kashef/*</pattern>
             <pattern>api/kashef/visibility/*</pattern>
-        </patterns>
-    </page-reporting-kashef-visibility>
-    <page-reporting-kashef-zenarmor>
-        <name>Reporting: Kashef Zenarmor settings</name>
-        <patterns>
-            <pattern>ui/kashef/*</pattern>
             <pattern>api/kashef/zenarmor/*</pattern>
         </patterns>
-    </page-reporting-kashef-zenarmor>
+    </page-reporting-kashef-visibility>
 </acl>

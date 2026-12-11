@@ -78,7 +78,7 @@ plus anciennes (jamais celles envoyées à la main).
 
 ![Ce que le pare-feu envoie ou non à Raqib, une ligne cochée](captures/journalisation.png)
 
-Pour les clients de Raqib seulement, une fois l'envoi des journaux réglé. La section **Journalisation pour Raqib** liste
+Pour les clients de Raqib seulement, une fois l'envoi des journaux réglé. Dans la section **Réglages recommandés par Kashef**, le groupe **Journalisation pour Raqib** liste
 ce que le pare-feu envoie déjà et ce qu'il n'envoie pas.
 
 1. Cocher les lignes voulues. Rien n'est coché d'avance.
@@ -88,11 +88,11 @@ ce que le pare-feu envoie déjà et ce qu'il n'envoie pas.
    choisir un moment calme.
 
 **Annuler les changements faits ici** remet les réglages comme avant, sans toucher à ceux que vous avez changés vous-même
-depuis. Il faut le privilège « Reporting: Kashef logging for Raqib ».
+depuis. Il faut le privilège « Reporting: Kashef recommended settings ».
 
-## Réglages Zenarmor recommandés
+## Réglages Zenarmor recommandés (même section)
 
-Quand Zenarmor est installé, la section **Réglages Zenarmor recommandés par Kashef** montre deux réglages disponibles
+Quand Zenarmor est installé, le groupe **Zenarmor** de la même section montre deux réglages disponibles
 sans abonnement, et s'ils sont activés :
 
 - **Cloud Threat Intelligence** : Zenarmor interroge son nuage pour chaque nouveau site ; logiciels malveillants et
@@ -101,9 +101,9 @@ sans abonnement, et s'ils sont activés :
   et les sites restent accessibles. Les politiques gérées depuis Zenconsole ne sont pas touchées : la page les compte,
   à modifier dans Zenconsole.
 
-Cocher, cliquer sur **Activer les lignes cochées** et confirmer : le changement passe par Zenarmor, comme sur ses propres
+Cocher (avec des lignes de journalisation si besoin : un seul bouton), cliquer sur **Activer les lignes cochées** et confirmer : le changement passe par Zenarmor, comme sur ses propres
 pages, et Zenarmor recharge ses politiques (quelques secondes). **Annuler les changements faits ici** remet ce qui a été
-activé ici, sauf ce que vous avez changé vous-même depuis. Il faut le privilège « Reporting: Kashef Zenarmor settings ».
+activé ici, sauf ce que vous avez changé vous-même depuis. Même privilège que la journalisation.
 
 ## Supprimer
 

@@ -36,7 +36,8 @@ use OPNsense\Kashef\Visibility;
 
 /**
  * Logging for Raqib: shows what this firewall does not log, turns on what the administrator ticked, undoes it.
- * Its own privilege ("Reporting: Kashef logging for Raqib"): reading audits does not give the right to change settings.
+ * Its own privilege ("Reporting: Kashef recommended settings", shared with ZenarmorController): reading audits does
+ * not give the right to change settings.
  */
 class VisibilityController extends ApiControllerBase
 {

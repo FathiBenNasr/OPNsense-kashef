@@ -608,20 +608,6 @@ class Texts
             'Protokollierung für Raqib',
             'Registro para Raqib',
             'Registrazione per Raqib'],
-        'v_intro' => ['What this firewall does not send to Raqib yet. Nothing changes until you tick a ' .
-            'line and confirm; each change is a new revision of the configuration and can be ' .
-            'undone here.',
-            'Ce que ce pare-feu n\'envoie pas encore à Raqib. Rien ne change avant que vous ayez coché ' .
-                'une ligne et confirmé ; chaque changement est une nouvelle révision de la configuration et ' .
-                's\'annule ici.',
-            'Was diese Firewall noch nicht an Raqib sendet. Nichts ändert sich, bevor Sie eine Zeile ' .
-                'ankreuzen und bestätigen; jede Änderung ist eine neue Revision der Konfiguration und kann ' .
-                'hier rückgängig gemacht werden.',
-            'Lo que este cortafuegos aún no envía a Raqib. Nada cambia hasta que marque una línea y ' .
-                'confirme; cada cambio es una nueva revisión de la configuración y se puede deshacer aquí.',
-            'Ciò che questo firewall non invia ancora a Raqib. Nulla cambia finché non si spunta una ' .
-                'riga e si conferma; ogni modifica è una nuova revisione della configurazione e si può ' .
-                'annullare qui.'],
         'v_notclient' => ['Reserved for Raqib clients: this firewall has no enabled TLS log destination ' .
             'with a certificate issued by Raqib (System > Settings > Logging > Remote).',
             'Réservé aux clients de Raqib : ce pare-feu n\'a aucune destination de journaux TLS active ' .
@@ -800,24 +786,6 @@ class Texts
                 'consultan. Reinicia el resolutor DNS (unos segundos sin DNS).',
             'Dati personali: conferma separata. Individua le macchine infette dai nomi richiesti. ' .
                 'Riavvia il resolver DNS (alcuni secondi senza DNS).'],
-        'z_title' => ['Zenarmor settings recommended by Kashef',
-            'Réglages Zenarmor recommandés par Kashef',
-            'Von Kashef empfohlene Zenarmor-Einstellungen',
-            'Ajustes de Zenarmor recomendados por Kashef',
-            'Impostazioni Zenarmor raccomandate da Kashef'],
-        'z_intro' => ['Nothing changes until you tick a line and confirm. The change is made through Zenarmor, as on ' .
-            'its own pages, and can be undone here.',
-            'Rien ne change avant que vous cochiez une ligne et confirmiez. Le changement passe par Zenarmor, comme ' .
-                'sur ses propres pages, et peut être annulé ici.',
-            'Nichts ändert sich, bevor Sie eine Zeile ankreuzen und bestätigen. Die Änderung erfolgt über ' .
-            'Zenarmor, ' .
-                'wie auf dessen eigenen Seiten, und kann hier rückgängig gemacht werden.',
-            'Nada cambia hasta que marque una línea y confirme. El cambio se hace a través de Zenarmor, como en ' .
-            'sus ' .
-                'propias páginas, y puede deshacerse aquí.',
-            'Nulla cambia finché non si spunta una riga e si conferma. La modifica passa da Zenarmor, come nelle ' .
-            'sue ' .
-                'pagine, e può essere annullata qui.'],
         'z_on' => ['on',
             'activé',
             'aktiv',
@@ -828,26 +796,11 @@ class Texts
             'inaktiv',
             'desactivado',
             'disattivato'],
-        'z_apply' => ['Turn on the ticked lines',
-            'Activer les lignes cochées',
-            'Angekreuzte Zeilen aktivieren',
-            'Activar las líneas marcadas',
-            'Attiva le righe spuntate'],
-        'z_undo' => ['Undo the changes made here',
-            'Annuler les changements faits ici',
-            'Hier gemachte Änderungen rückgängig machen',
-            'Deshacer los cambios hechos aquí',
-            'Annulla le modifiche fatte qui'],
         'z_all' => ['Every setting this page knows is on.',
             'Tous les réglages que connaît cette page sont activés.',
             'Alle Einstellungen, die diese Seite kennt, sind aktiv.',
             'Todos los ajustes que conoce esta página están activados.',
             'Tutte le impostazioni note a questa pagina sono attive.'],
-        'z_done' => ['Done. Zenarmor has applied the change.',
-            'Fait. Zenarmor a appliqué le changement.',
-            'Erledigt. Zenarmor hat die Änderung übernommen.',
-            'Hecho. Zenarmor ha aplicado el cambio.',
-            'Fatto. Zenarmor ha applicato la modifica.'],
         'z_partial' => ['Zenarmor refused or failed for:',
             'Zenarmor a refusé ou échoué pour :',
             'Zenarmor hat abgelehnt oder ist gescheitert bei:',
@@ -858,11 +811,6 @@ class Texts
             'Diese Zenarmor-Einstellungen ändern? Zenarmor lädt seine Richtlinien neu (einige Sekunden).',
             '¿Cambiar estos ajustes de Zenarmor? Zenarmor recarga sus políticas (unos segundos).',
             'Modificare queste impostazioni di Zenarmor? Zenarmor ricarica le sue policy (alcuni secondi).'],
-        'z_undo_confirm' => ['Turn off again what was turned on from this page?',
-            'Désactiver de nouveau ce qui a été activé depuis cette page ?',
-            'Wieder ausschalten, was auf dieser Seite eingeschaltet wurde?',
-            '¿Desactivar de nuevo lo que se activó desde esta página?',
-            'Disattivare di nuovo ciò che è stato attivato da questa pagina?'],
         'z_cti' => ['Cloud Threat Intelligence',
             'Cloud Threat Intelligence',
             'Cloud Threat Intelligence',
@@ -911,6 +859,31 @@ class Texts
             '{n} von Zenconsole verwaltete Richtlinie(n) bleiben unverändert: dort ändern.',
             '{n} política(s) gestionada(s) desde Zenconsole quedan como están: cámbielas allí.',
             '{n} policy gestite da Zenconsole restano invariate: modificarle lì.'],
+        'r_title' => ['Settings recommended by Kashef',
+            'Réglages recommandés par Kashef',
+            'Von Kashef empfohlene Einstellungen',
+            'Ajustes recomendados por Kashef',
+            'Impostazioni raccomandate da Kashef'],
+        'r_intro' => ['Nothing changes until you tick a line and confirm. Each change is made the way OPNsense or ' .
+            'Zenarmor make it on their own pages, and can be undone here.',
+            'Rien ne change avant que vous cochiez une ligne et confirmiez. Chaque changement est fait comme ' .
+            'OPNsense ou Zenarmor le font sur leurs propres pages, et peut être annulé ici.',
+            'Nichts ändert sich, bevor Sie eine Zeile ankreuzen und bestätigen. Jede Änderung erfolgt wie auf ' .
+            'den Seiten von OPNsense oder Zenarmor und kann hier rückgängig gemacht werden.',
+            'Nada cambia hasta que marque una línea y confirme. Cada cambio se hace como lo hacen OPNsense o ' .
+            'Zenarmor en sus propias páginas, y puede deshacerse aquí.',
+            'Nulla cambia finché non si spunta una riga e si conferma. Ogni modifica è fatta come la fanno ' .
+            'OPNsense o Zenarmor nelle loro pagine, e può essere annullata qui.'],
+        'v_lead' => ['What this firewall does not send to Raqib yet.',
+            'Ce que ce pare-feu n\'envoie pas encore à Raqib.',
+            'Was diese Firewall noch nicht an Raqib sendet.',
+            'Lo que este cortafuegos aún no envía a Raqib.',
+            'Ciò che questo firewall non invia ancora a Raqib.'],
+        'z_head' => ['Zenarmor',
+            'Zenarmor',
+            'Zenarmor',
+            'Zenarmor',
+            'Zenarmor'],
     ];
 
     public static function lang($gui)

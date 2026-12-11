@@ -74,7 +74,7 @@ hand).
 
 ![What the firewall sends to Raqib or not, one line ticked](captures/journalisation.png)
 
-For Raqib clients only, once log sending is set up. **Logging for Raqib** lists what the firewall already sends and what
+For Raqib clients only, once log sending is set up. In **Settings recommended by Kashef**, the **Logging for Raqib** group lists what the firewall already sends and what
 it does not.
 
 1. Tick the lines you want. Nothing is ticked beforehand.
@@ -84,11 +84,11 @@ it does not.
    seconds: choose a quiet moment.
 
 **Undo the changes made here** puts the settings back, without touching those you changed yourself since. The privilege
-"Reporting: Kashef logging for Raqib" is needed.
+"Reporting: Kashef recommended settings" is needed.
 
-## Recommended Zenarmor settings
+## Recommended Zenarmor settings (same section)
 
-When Zenarmor is installed, **Zenarmor settings recommended by Kashef** shows two settings available without a
+When Zenarmor is installed, the **Zenarmor** group of the same section shows two settings available without a
 subscription, and whether they are on:
 
 - **Cloud Threat Intelligence**: Zenarmor asks its cloud about each new site; malware and phishing are recognised the day
@@ -96,9 +96,9 @@ subscription, and whether they are on:
 - **Block QUIC (HTTP/3)**: TLS inspection cannot decrypt QUIC; once it is blocked, browsers use HTTPS over TCP and sites
   keep working. Policies managed from Zenconsole are left alone: the page counts them, change them in Zenconsole.
 
-Tick, click **Turn on the ticked lines** and confirm: the change goes through Zenarmor, as on its own pages, and Zenarmor
+Tick (logging lines too if needed: one button), click **Turn on the ticked lines** and confirm: the change goes through Zenarmor, as on its own pages, and Zenarmor
 reloads its policies (a few seconds). **Undo the changes made here** reverts what was turned on here, except what you
-changed yourself since. The privilege "Reporting: Kashef Zenarmor settings" is needed.
+changed yourself since. Same privilege as the logging.
 
 ## Delete
 
