@@ -10,6 +10,10 @@ Only fictitious data is shown: the plugin's API answers (info, prepare, status) 
 replaced by the sanitised copy of tools/demo-config.xml (the fictitious configuration of the tests), computed by the
 plugin's own sanitise(); the firewall host name is replaced by firewall.example.lan. The real configuration never
 reaches the browser. Writes docs/captures/*.png.
+
+ABONNEMENT=1 takes one shot instead, abonnement.png: the real "Settings recommended by Kashef" section of a firewall
+with a paid Zenarmor licence (the account then needs the "Reporting: Kashef recommended settings" privilege too).
+Only that section is shown, read as it is; turning on and undoing are blocked in the browser, the host name masked.
 """
 import hashlib
 import importlib.util
@@ -112,6 +116,8 @@ def main():
         page.fill("#passwordfld", pw)
         page.click("button[name=login]")
         page.wait_for_load_state("networkidle")
+        if os.environ.get("ABONNEMENT") == "1":
+            return subscription(page, base)
 
         # the account holds the audit privilege only: the real firewall must refuse it the logging page
         for api, verb, path in ((a, v, x) for a in ("visibility", "zenarmor")
@@ -165,6 +171,22 @@ def main():
         page.locator("#kashef_visibility").screenshot(path=os.path.join(OUT, "journalisation.png"))
         print("wrote journalisation.png")
         b.close()
+
+
+def subscription(page, base):
+    """the real section of a firewall with a Zenarmor subscription: nothing applied, nothing undone"""
+    page.route(re.compile(r".*/api/kashef/(visibility|zenarmor)/(apply|undo).*"), lambda route: route.abort())
+    page.route(re.compile(r".*/api/kashef/service/(send|delete|keyrequest|keystatus|keydone|keep|revert|prepare).*"),
+               lambda route: route.abort())
+    page.goto(base + "/ui/kashef/")
+    page.wait_for_selector("#kashef_visbox [data-api], #kashef_visbox tr", state="attached")
+    page.wait_for_load_state("networkidle")
+    if page.locator("#kashef_visbox input[disabled]").count():
+        raise SystemExit("a Zenarmor setting is greyed: this firewall has no subscription")
+    page.evaluate(HIDE_HOST)
+    page.add_style_tag(content="header, footer, .navbar-fixed-top, .page-head, .page-foot {display: none !important}")
+    page.locator("#kashef_visibility").screenshot(path=os.path.join(OUT, "abonnement.png"))
+    print("wrote abonnement.png")
 
 
 if __name__ == "__main__":
