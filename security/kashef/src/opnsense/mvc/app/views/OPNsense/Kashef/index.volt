@@ -267,7 +267,10 @@
                     name.append($("<br>"), $("<small class='text-warning'>").text(K.z_managed.replace("{n}", x.managed)));
                 }
                 var act = $("<td>");
-                if (x.state === "off") {
+                if (x.state === "off" && x.blocked) {          // the licence or the setup does not allow it: greyed
+                    act.append($("<input type='checkbox' disabled>").attr("aria-label", K[g.k + x.id]));
+                    name.addClass("text-muted").append($("<br>"), $("<small>").text(K["z_blocked_" + x.blocked]));
+                } else if (x.state === "off") {
                     off += 1;
                     act.append($("<input type='checkbox' class='kashef-rec'>").val(x.id).attr("data-api", g.api)
                         .attr("data-personal", x.personal ? "1" : "0").attr("aria-label", K[g.k + x.id]));
@@ -346,14 +349,15 @@
             $("#recApply").prop("disabled", $(".kashef-rec:checked").length === 0);
         });
         $("#kashef_visbox").on("click", "#recApply", function () {
-            var sel = $(".kashef-rec:checked"), personal = sel.filter("[data-personal=1]").length > 0;
-            var vis = sel.filter("[data-api=visibility]"), zen = sel.filter("[data-api=zenarmor]");
+            var sel = $(".kashef-rec:checked"), vis = sel.filter("[data-api=visibility]"), zen = sel.filter("[data-api=zenarmor]");
+            var personal = vis.filter("[data-personal=1]").length > 0, zpersonal = zen.filter("[data-personal=1]").length > 0;
             var names = sel.map(function () {
                 return "- " + K[($(this).attr("data-api") === "zenarmor" ? "z_" : "v_") + this.value];
             }).get().join("\n");
             var ask = K.v_confirm + (zen.length ? "\n" + K.z_confirm : "") + "\n\n" + names;
             if (!sel.length || !window.confirm(ask)) { return; }
             if (personal && !window.confirm(K.v_confirm_dns)) { return; }
+            if (zpersonal && !window.confirm(K.z_confirm_stream)) { return; }
             $(this).prop("disabled", true);
             var calls = [], ids = function (x) { return x.map(function () { return this.value; }).get().join(","); };
             if (vis.length) {
@@ -361,7 +365,8 @@
                     data: {"confirm": "1", "personal": personal ? "1" : "0", "items": ids(vis)}});
             }
             if (zen.length) {
-                calls.push({url: "/api/kashef/zenarmor/apply", k: "z_", data: {"confirm": "1", "items": ids(zen)}});
+                calls.push({url: "/api/kashef/zenarmor/apply", k: "z_",
+                    data: {"confirm": "1", "personal": zpersonal ? "1" : "0", "items": ids(zen)}});
             }
             recRun(calls);
         });

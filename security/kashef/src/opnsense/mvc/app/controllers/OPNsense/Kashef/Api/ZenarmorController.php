@@ -31,6 +31,7 @@ namespace OPNsense\Kashef\Api;
 use OPNsense\Base\ApiControllerBase;
 use OPNsense\Core\Config;
 use OPNsense\Kashef\Kashef;
+use OPNsense\Kashef\Visibility;
 use OPNsense\Kashef\ZenarmorEngine;
 use OPNsense\Kashef\ZenarmorFix;
 
@@ -46,7 +47,8 @@ class ZenarmorController extends ApiControllerBase
         if (!ZenarmorEngine::available()) {
             return ['zenarmor' => false, 'items' => [], 'undo' => []];
         }
-        $out = ZenarmorFix::inspect(Config::getInstance()->object(), ZenarmorFix::DB);
+        $cfg = Config::getInstance()->object();
+        $out = ZenarmorFix::inspect($cfg, ZenarmorFix::DB, new ZenarmorEngine(), $this->raqib($cfg));
         $out['undo'] = array_keys($this->saved(new Kashef()));
         return $out;
     }
@@ -64,12 +66,22 @@ class ZenarmorController extends ApiControllerBase
         if (array_diff($ids, ZenarmorFix::ITEMS)) {
             return ['error' => 'unknown item'];
         }
-        $res = ZenarmorFix::apply(Config::getInstance()->object(), ZenarmorFix::DB, $ids, new ZenarmorEngine());
+        if (array_intersect($ids, ZenarmorFix::PERSONAL) && $this->request->getPost('personal') !== '1') {
+            return ['error' => 'Zenarmor sessions are personal data: a separate confirmation is required'];
+        }
+        $cfg = Config::getInstance()->object();
+        $res = ZenarmorFix::apply($cfg, ZenarmorFix::DB, $ids, new ZenarmorEngine(), $this->raqib($cfg));
         $mdl = new Kashef();
         $old = $this->saved($mdl);
-        foreach ($res['undo'] as $id => $u) {
-            if ($id === 'quic' && isset($old['quic']['policies'])) {     // turned on in several rounds
+        foreach ($res['undo'] as $id => $u) {                       // turned on in several rounds: keep both
+            if ($id === 'quic' && isset($old['quic']['policies'])) {
                 $u['policies'] = array_values(array_unique(array_merge($old['quic']['policies'], $u['policies'])));
+            } elseif (in_array($id, ['security', 'doh', 'advanced'], true) && is_array($old[$id] ?? null)) {
+                foreach ($old[$id] as $pid => $cats) {
+                    $u[$pid] = array_values(array_unique(array_merge((array)$cats, $u[$pid] ?? [])));
+                }
+            } elseif ($id === 'stream' && isset($old['stream'])) {
+                $u = $old['stream'];                                 // the state before the first round
             }
             $old[$id] = $u;
         }
@@ -93,6 +105,12 @@ class ZenarmorController extends ApiControllerBase
         $this->store(new Kashef(), array_intersect_key($saved, array_flip($res['failed'])));
         return ['status' => $res['failed'] ? 'partial' : 'ok', 'changed' => $res['changed'],
             'failed' => $res['failed']];
+    }
+
+    /** The firewall sends its logs to Raqib: the relayed Zenarmor sessions would reach it */
+    private function raqib($cfg)
+    {
+        return Visibility::inspect($cfg)['raqib'] === true;
     }
 
     private function saved($mdl)

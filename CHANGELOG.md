@@ -4,6 +4,22 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [0.11.0] — 2026-12-11
+
+### Ajouté
+
+- **Nouveaux réglages Zenarmor recommandés** (demande du propriétaire), dans la section « Réglages recommandés par Kashef » :
+  - bloquer Malware/Virus et Phishing là où une politique les laisse passer (sans abonnement) ;
+  - bloquer le DNS sur HTTPS, qui contourne le filtrage et les journaux DNS (sans abonnement) ;
+  - bloquer les catégories avancées malveillantes : botnets, épidémies récentes, sites compromis, logiciels espions,
+    enregistreurs de frappe, tunnels DNS (abonnement Zenarmor) ;
+  - envoyer les sessions Zenarmor (connexions, web, DNS, TLS, alertes) à Raqib par le journal local (abonnement Zenarmor,
+    pare-feu client de Raqib, confirmation séparée : données personnelles).
+- **Licence** : un réglage que la licence Zenarmor ne permet pas (gratuite ou expirée) est grisé avec la raison, jamais
+  appliqué ; c'est la vérification de Zenarmor elle-même (`LicenseUtils::checkLimits`) qui en juge. Sans elle, rien de
+  payant n'est proposé.
+- Tout passe par les classes de Zenarmor (pages Security, App Controls, Reporting & Data) et s'annule ici.
+
 ## [0.10.1] — 2026-12-11
 
 ### Modifié

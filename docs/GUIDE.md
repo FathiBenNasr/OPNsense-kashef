@@ -92,14 +92,22 @@ depuis. Il faut le privilège « Reporting: Kashef recommended settings ».
 
 ## Réglages Zenarmor recommandés (même section)
 
-Quand Zenarmor est installé, le groupe **Zenarmor** de la même section montre deux réglages disponibles
-sans abonnement, et s'ils sont activés :
+Quand Zenarmor est installé, le groupe **Zenarmor** de la même section montre ces réglages, et s'ils sont
+activés. Ceux que la licence Zenarmor ne permet pas (gratuite ou expirée) sont grisés, avec la raison ; c'est Zenarmor
+lui-même qui en juge.
 
 - **Cloud Threat Intelligence** : Zenarmor interroge son nuage pour chaque nouveau site ; logiciels malveillants et
   hameçonnage sont reconnus dès leur apparition.
 - **Bloquer QUIC (HTTP/3)** : l'inspection TLS ne déchiffre pas QUIC ; bloqué, les navigateurs passent en HTTPS sur TCP
   et les sites restent accessibles. Les politiques gérées depuis Zenconsole ne sont pas touchées : la page les compte,
   à modifier dans Zenconsole.
+- **Bloquer les sites malveillants et d'hameçonnage** (Malware/Virus, Phishing) et **bloquer le DNS sur HTTPS**, qui
+  contourne le filtrage DNS et les journaux DNS : sans abonnement.
+- **Bloquer botnets, épidémies et logiciels espions** (catégories avancées) : avec un abonnement Zenarmor.
+- **Envoyer les sessions Zenarmor à Raqib** : avec un abonnement Zenarmor, sur un pare-feu qui envoie déjà ses journaux
+  à Raqib. Zenarmor envoie ses sessions à `127.0.0.1:5140` (UDP) ; le greffon écrit
+  `/usr/local/etc/syslog-ng.conf.d/kashef-zenarmor.conf` (sauf si un relais écoute déjà sur ce port) pour les remettre
+  dans le journal local, d'où elles partent vers Raqib. Données personnelles : confirmation séparée.
 
 Cocher (avec des lignes de journalisation si besoin : un seul bouton), cliquer sur **Activer les lignes cochées** et confirmer : le changement passe par Zenarmor, comme sur ses propres
 pages, et Zenarmor recharge ses politiques (quelques secondes). **Annuler les changements faits ici** remet ce qui a été

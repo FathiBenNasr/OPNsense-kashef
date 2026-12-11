@@ -88,13 +88,21 @@ it does not.
 
 ## Recommended Zenarmor settings (same section)
 
-When Zenarmor is installed, the **Zenarmor** group of the same section shows two settings available without a
-subscription, and whether they are on:
+When Zenarmor is installed, the **Zenarmor** group of the same section shows these settings, and whether they
+are on. Those the Zenarmor licence does not allow (Free, or expired) are greyed, with the reason; Zenarmor itself
+decides.
 
 - **Cloud Threat Intelligence**: Zenarmor asks its cloud about each new site; malware and phishing are recognised the day
   they appear.
 - **Block QUIC (HTTP/3)**: TLS inspection cannot decrypt QUIC; once it is blocked, browsers use HTTPS over TCP and sites
   keep working. Policies managed from Zenconsole are left alone: the page counts them, change them in Zenconsole.
+- **Block malware and phishing sites** (Malware/Virus, Phishing) and **Block DNS over HTTPS**, which bypasses DNS
+  filtering and DNS logs: without a subscription.
+- **Block botnets, outbreaks and spyware** (advanced categories): with a Zenarmor subscription.
+- **Send Zenarmor sessions to Raqib**: with a Zenarmor subscription, on a firewall that already sends its logs to Raqib.
+  Zenarmor sends its sessions to `127.0.0.1:5140` (UDP); the plugin writes
+  `/usr/local/etc/syslog-ng.conf.d/kashef-zenarmor.conf` (unless a relay already listens on that port) to put them back
+  into the local log, from where they leave for Raqib. Personal data: asked separately.
 
 Tick (logging lines too if needed: one button), click **Turn on the ticked lines** and confirm: the change goes through Zenarmor, as on its own pages, and Zenarmor
 reloads its policies (a few seconds). **Undo the changes made here** reverts what was turned on here, except what you

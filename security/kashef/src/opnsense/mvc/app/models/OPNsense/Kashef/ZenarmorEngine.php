@@ -28,13 +28,18 @@
 
 namespace OPNsense\Kashef;
 
+use OPNsense\Core\Backend;
+use OPNsense\Zenarmor\CLI\Configuration;
 use OPNsense\Zenarmor\ConfigModel;
+use OPNsense\Zenarmor\LicenseUtils;
 use OPNsense\Zenarmor\PolicyModel;
 
 /**
  * The changes of ZenarmorFix, made the way Zenarmor's own pages make them (Zenarmor 2.7):
- *   Settings > Cloud Threat Intelligence  ConfigurationController::cloudThreadIntelligenceAction
- *   Policies > App Controls               PolicyController::appControlsAction
+ *   Settings > Cloud Threat Intelligence   ConfigurationController::cloudThreadIntelligenceAction
+ *   Policies > App Controls                PolicyController::appControlsAction
+ *   Policies > Essential/Advanced Security PolicyController::essentialSecurityAction
+ *   Settings > Reporting & Data (syslog)   ConfigurationController::streamReportingAction, after its licence check
  * Any failure throws: the controller reports the item as failed, nothing is recorded for undo.
  */
 class ZenarmorEngine
@@ -42,8 +47,26 @@ class ZenarmorEngine
     public static function available()
     {
         return class_exists(ConfigModel::class) && class_exists(PolicyModel::class) &&
+            class_exists(LicenseUtils::class) && class_exists(Configuration::class) &&
             method_exists(ConfigModel::class, 'saveEnrich') && method_exists(ConfigModel::class, 'saveCTI') &&
-            method_exists(PolicyModel::class, 'updatePolicyApps') && method_exists(PolicyModel::class, 'updateCloud');
+            method_exists(PolicyModel::class, 'updatePolicyApps') && method_exists(PolicyModel::class, 'updateCloud') &&
+            method_exists(PolicyModel::class, 'updatePolicySecurity') &&
+            method_exists(Configuration::class, 'streamReporting') && method_exists(LicenseUtils::class, 'checkLimits');
+    }
+
+    /** Zenarmor's own licence check: an empty answer means allowed */
+    public function allowed($id, $ids = [])
+    {
+        $l = LicenseUtils::instance();
+        if ($id === 'advanced') {
+            $args = ['advancedSecurity' => array_map('intval', $ids)];
+            return $l->checkLimits(LicenseUtils::CheckPolicyAdvancedSecurity, $args) === '';
+        }
+        if ($id === 'stream') {
+            $args = ['streamReporting' => ['streamReporting' => ['enabled' => true]]];
+            return $l->checkLimits(LicenseUtils::CheckStreamReporting, $args) === '';
+        }
+        return false;
     }
 
     /** $on: the switch of the page; $flag: cti/enabled too; $keepEnrich: leave the switch as it is (undo) */
@@ -66,13 +89,62 @@ class ZenarmorEngine
     {
         $m = new PolicyModel();
         foreach ($ids as $id) {
-            $m->updatePolicyApps($id, [['id' => (int)$app, 'value' => (bool)$block, 'isCustom' => false]]);
+            $m->updatePolicyApps((string)$id, [['id' => (int)$app, 'value' => (bool)$block, 'isCustom' => false]]);
         }
+        $this->policies($m, $ids);
+    }
+
+    /** [policy id => [security category ids]] blocked ($block) or allowed again */
+    public function security($map, $block)
+    {
+        $m = new PolicyModel();
+        foreach ($map as $id => $cats) {
+            $data = array_map(function ($c) use ($block) {
+                return ['id' => (int)$c, 'value' => (bool)$block];     // Zenarmor puts these ids into its SQL
+            }, $cats);
+            if ($data && $m->updatePolicySecurity((string)$id, $data) === false) {
+                throw new \RuntimeException('updatePolicySecurity');
+            }
+        }
+        $this->policies($m, array_keys($map));
+    }
+
+    private function policies($m, $ids)
+    {
         if ((new ConfigModel())->apply(ConfigModel::ApplyPolicy) === false) {
             throw new \RuntimeException('apply');
         }
         foreach ($ids as $id) {                 // Zenconsole keeps a copy of each policy: same call as the page
-            $m->updateCloud($m->getPolicy($id, true, PolicyModel::IncludeAll));
+            $m->updateCloud($m->getPolicy((string)$id, true, PolicyModel::IncludeAll));
+        }
+    }
+
+    /**
+     * Stream Reporting Data set to $s; $relay: the syslog-ng snippet to write first (null: one is there already);
+     * $removeRelay: delete ours afterwards (undo). syslog-ng is restarted when its snippets change.
+     */
+    public function stream($s, $relay = null, $removeRelay = false)
+    {
+        if ($s['enabled'] && !$this->allowed('stream')) {
+            throw new \RuntimeException('licence');
+        }
+        $file = ZenarmorFix::RELAY_DIR . '/' . ZenarmorFix::RELAY_FILE;
+        if ($relay !== null) {
+            $ok = file_put_contents($file . '.new', $relay) !== false && chmod($file . '.new', 0644);
+            if (!$ok || !rename($file . '.new', $file)) {
+                throw new \RuntimeException('relay');
+            }
+            (new Backend())->configdRun('syslog restart');
+        }
+        $r = Configuration::streamReporting(['streamReporting' => ['enabled' => (bool)$s['enabled'],
+            'syslogServerIpAddress' => (string)$s['server'], 'syslogServerPort' => (int)$s['port'],
+            'syslogServerProtocol' => (string)$s['protocol'], 'indexes' => array_values($s['indexes'])]]);
+        if (!is_array($r) || !empty($r['error'])) {
+            throw new \RuntimeException('streamReporting');
+        }
+        if ($removeRelay && is_file($file)) {
+            unlink($file);
+            (new Backend())->configdRun('syslog restart');
         }
     }
 }

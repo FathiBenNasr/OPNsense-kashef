@@ -884,6 +884,99 @@ class Texts
             'Zenarmor',
             'Zenarmor',
             'Zenarmor'],
+        'z_security' => ['Block malware and phishing sites',
+            'Bloquer les sites malveillants et d\'hameçonnage',
+            'Schadsoftware- und Phishing-Websites sperren',
+            'Bloquear sitios de malware y phishing',
+            'Bloccare i siti di malware e phishing'],
+        'z_security_help' => ['Policies letting Malware/Virus or Phishing through: {n}. Available without a ' .
+            'subscription. Zenarmor > Policies > Security.',
+            'Politiques qui laissent passer Malware/Virus ou Phishing : {n}. Disponible sans abonnement. Zenarmor ' .
+                '> Policies > Security.',
+            'Richtlinien, die Malware/Virus oder Phishing durchlassen: {n}. Ohne Abonnement verfügbar. Zenarmor > ' .
+                'Policies > Security.',
+            'Políticas que dejan pasar Malware/Virus o Phishing: {n}. Disponible sin suscripción. Zenarmor > ' .
+                'Policies > Security.',
+            'Policy che lasciano passare Malware/Virus o Phishing: {n}. Disponibile senza abbonamento. Zenarmor > ' .
+                'Policies > Security.'],
+        'z_doh' => ['Block DNS over HTTPS',
+            'Bloquer le DNS sur HTTPS',
+            'DNS über HTTPS sperren',
+            'Bloquear DNS sobre HTTPS',
+            'Bloccare il DNS su HTTPS'],
+        'z_doh_help' => ['Policies letting it through: {n}. A browser using DNS over HTTPS bypasses the ' .
+            'firewall\'s DNS: its filtering and its DNS logs. Once blocked, browsers fall back to the normal DNS. ' .
+            'Available without a subscription.',
+            'Politiques qui le laissent passer : {n}. Un navigateur en DNS sur HTTPS contourne le DNS du pare-feu, ' .
+                'son filtrage et ses journaux DNS. Bloqué, les navigateurs reviennent au DNS normal. Disponible ' .
+                'sans abonnement.',
+            'Richtlinien, die es durchlassen: {n}. Ein Browser mit DNS über HTTPS umgeht das DNS der Firewall, ' .
+                'ihre Filterung und ihre DNS-Protokolle. Gesperrt, kehren Browser zum normalen DNS zurück. Ohne ' .
+                'Abonnement verfügbar.',
+            'Políticas que lo dejan pasar: {n}. Un navegador con DNS sobre HTTPS elude el DNS del cortafuegos, su ' .
+                'filtrado y sus registros DNS. Bloqueado, los navegadores vuelven al DNS normal. Disponible sin ' .
+                'suscripción.',
+            'Policy che lo lasciano passare: {n}. Un browser con DNS su HTTPS aggira il DNS del firewall, il suo ' .
+                'filtro e i suoi log DNS. Bloccato, i browser tornano al DNS normale. Disponibile senza ' .
+                'abbonamento.'],
+        'z_advanced' => ['Block botnets, outbreaks and spyware (Advanced Security)',
+            'Bloquer botnets, épidémies et logiciels espions (Advanced Security)',
+            'Botnets, Ausbrüche und Spyware sperren (Advanced Security)',
+            'Bloquear botnets, brotes y spyware (Advanced Security)',
+            'Bloccare botnet, epidemie e spyware (Advanced Security)'],
+        'z_advanced_help' => ['Policies letting malicious advanced categories through (botnet C&C and DGA, recent ' .
+            'outbreaks, compromised sites, spyware, keyloggers, DNS tunnelling): {n}. Needs a Zenarmor ' .
+            'subscription.',
+            'Politiques qui laissent passer des catégories avancées malveillantes (botnets, épidémies ' .
+                'récentes, sites compromis, logiciels espions, enregistreurs de frappe, tunnels DNS) : {n}. ' .
+                'Demande un abonnement Zenarmor.',
+            'Richtlinien, die bösartige erweiterte Kategorien durchlassen (Botnets, aktuelle Ausbrüche, ' .
+                'kompromittierte Websites, Spyware, Keylogger, DNS-Tunnel): {n}. Erfordert ein Zenarmor-Abonnement.',
+            'Políticas que dejan pasar categorías avanzadas maliciosas (botnets, brotes recientes, sitios ' .
+                'comprometidos, spyware, keyloggers, túneles DNS): {n}. Requiere una suscripción de Zenarmor.',
+            'Policy che lasciano passare categorie avanzate malevole (botnet, epidemie recenti, siti compromessi, ' .
+                'spyware, keylogger, tunnel DNS): {n}. Richiede un abbonamento Zenarmor.'],
+        'z_stream' => ['Send Zenarmor sessions to Raqib',
+            'Envoyer les sessions Zenarmor à Raqib',
+            'Zenarmor-Sitzungen an Raqib senden',
+            'Enviar las sesiones de Zenarmor a Raqib',
+            'Inviare le sessioni Zenarmor a Raqib'],
+        'z_stream_help' => ['Connections, web, DNS, TLS and alerts seen by Zenarmor, relayed through the local log ' .
+            'to Raqib (Settings > Reporting & Data > Stream Reporting Data). Personal data: asked separately. ' .
+            'Needs a Zenarmor subscription and logs sent to Raqib.',
+            'Connexions, web, DNS, TLS et alertes vus par Zenarmor, relayés par le journal local jusqu\'à Raqib ' .
+                '(Settings > Reporting & Data > Stream Reporting Data). Données personnelles : confirmation ' .
+                'séparée. Demande un abonnement Zenarmor et l\'envoi des journaux à Raqib.',
+            'Verbindungen, Web, DNS, TLS und Warnungen von Zenarmor, über das lokale Protokoll an Raqib ' .
+                'weitergeleitet (Settings > Reporting & Data > Stream Reporting Data). Personenbezogene Daten: ' .
+                'gesondert gefragt. Erfordert ein Zenarmor-Abonnement und den Versand der Protokolle an Raqib.',
+            'Conexiones, web, DNS, TLS y alertas vistas por Zenarmor, reenviadas por el registro local hasta Raqib ' .
+                '(Settings > Reporting & Data > Stream Reporting Data). Datos personales: confirmación aparte. ' .
+                'Requiere una suscripción de Zenarmor y el envío de registros a Raqib.',
+            'Connessioni, web, DNS, TLS e avvisi visti da Zenarmor, inoltrati dal log locale fino a Raqib ' .
+                '(Settings > Reporting & Data > Stream Reporting Data). Dati personali: conferma separata. ' .
+                'Richiede un abbonamento Zenarmor e l\'invio dei log a Raqib.'],
+        'z_blocked_licence' => ['Not available with this Zenarmor licence (Free, or expired).',
+            'Indisponible avec cette licence Zenarmor (gratuite ou expirée).',
+            'Mit dieser Zenarmor-Lizenz nicht verfügbar (kostenlos oder abgelaufen).',
+            'No disponible con esta licencia de Zenarmor (gratuita o caducada).',
+            'Non disponibile con questa licenza Zenarmor (gratuita o scaduta).'],
+        'z_blocked_raqib' => ['Available once this firewall sends its logs to Raqib.',
+            'Disponible quand ce pare-feu envoie ses journaux à Raqib.',
+            'Verfügbar, sobald diese Firewall ihre Protokolle an Raqib sendet.',
+            'Disponible cuando este cortafuegos envíe sus registros a Raqib.',
+            'Disponibile quando questo firewall invia i suoi log a Raqib.'],
+        'z_confirm_stream' => ['Zenarmor sessions show the sites, names and services each person uses: personal ' .
+            'data. Have the people concerned been informed, and is this processing recorded?',
+            'Les sessions Zenarmor montrent les sites, noms et services utilisés par chaque personne : données ' .
+                'personnelles. Les personnes concernées ont-elles été informées, et ce traitement est-il ' .
+                'inscrit au registre ?',
+            'Zenarmor-Sitzungen zeigen die Websites, Namen und Dienste jeder Person: personenbezogene Daten. ' .
+                'Wurden die Betroffenen informiert und ist diese Verarbeitung im Verzeichnis eingetragen?',
+            'Las sesiones de Zenarmor muestran los sitios, nombres y servicios que usa cada persona: datos ' .
+                'personales. ¿Se ha informado a las personas afectadas y está este tratamiento en el registro?',
+            'Le sessioni Zenarmor mostrano i siti, i nomi e i servizi usati da ogni persona: dati personali. Le ' .
+                'persone interessate sono state informate e questo trattamento è nel registro?'],
     ];
 
     public static function lang($gui)

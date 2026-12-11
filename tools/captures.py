@@ -69,7 +69,11 @@ def fake_answers():
             {"id": "unbound", "state": "off", "personal": True, "count": None}]},
         "zenarmor": {"zenarmor": True, "undo": [], "items": [
             {"id": "cti", "state": "on", "count": None, "managed": 0},
-            {"id": "quic", "state": "off", "count": 2, "managed": 1}]},
+            {"id": "quic", "state": "off", "count": 2, "managed": 1, "personal": False, "blocked": None},
+            {"id": "security", "state": "on", "count": 0, "managed": 0, "personal": False, "blocked": None},
+            {"id": "doh", "state": "off", "count": 1, "managed": 0, "personal": False, "blocked": None},
+            {"id": "advanced", "state": "off", "count": 2, "managed": 0, "personal": False, "blocked": "licence"},
+            {"id": "stream", "state": "off", "count": None, "managed": 0, "personal": True, "blocked": "licence"}]},
         "watch_off": {"watch": False},
         "status_none": {"status": "none", "analyses": []},
         "status_done": {"status": "running", "analyses": [
