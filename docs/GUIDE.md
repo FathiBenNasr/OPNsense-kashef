@@ -78,6 +78,8 @@ plus anciennes (jamais celles envoyées à la main).
 
 ![Ce que le pare-feu envoie ou non à Raqib, une ligne cochée](captures/journalisation.png)
 
+![Avec un abonnement Zenarmor (pare-feu réel) : rien n'est grisé, tout est activé](captures/abonnement.png)
+
 Pour les clients de Raqib seulement, une fois l'envoi des journaux réglé. Dans la section **Réglages recommandés par Kashef**, le groupe **Journalisation pour Raqib** liste
 ce que le pare-feu envoie déjà et ce qu'il n'envoie pas.
 

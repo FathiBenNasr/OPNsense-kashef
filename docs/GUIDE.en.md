@@ -74,6 +74,8 @@ hand).
 
 ![What the firewall sends to Raqib or not, one line ticked](captures/journalisation.png)
 
+![With a Zenarmor subscription (real firewall): nothing greyed, everything on](captures/abonnement.png)
+
 For Raqib clients only, once log sending is set up. In **Settings recommended by Kashef**, the **Logging for Raqib** group lists what the firewall already sends and what
 it does not.
 
