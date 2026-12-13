@@ -5,6 +5,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 ## [Non publié]
 
 - Captures `cle.png`, `relecture.png`, `rapports.png` et `journalisation.png` refaites sur la 0.11.1 (stargate, OPNsense 26.7.10), compte de banc temporaire supprimé ensuite.
+- `abonnement.png` refaite sur la 0.11.1 (pare-feu client avec abonnement Zenarmor, section seule, nom d'hôte masqué), compte de banc temporaire supprimé ensuite.
 - README : section des réglages recommandés décrite, captures de la licence gratuite et de l'abonnement côte à côte, version 0.11.0.
 - Captures refaites pour la 0.11.0 (section fusionnée, réglages Zenarmor grisés sans licence ; `abonnement.png` : la même section sur un pare-feu avec abonnement) ; le banc vérifie aussi le refus de l'API Zenarmor sans le privilège.
 
