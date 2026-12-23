@@ -122,7 +122,8 @@ class RulesController extends ApiControllerBase
         }
         $this->throwReadOnly();
         $uuids = array_values(array_filter(explode(',', strtolower((string)$this->request->getPost('items')))));
-        if (!$uuids || count($uuids) > 500 || preg_grep('/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/', $uuids, PREG_GREP_INVERT)) {
+        $bad = preg_grep('/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/', $uuids, PREG_GREP_INVERT);
+        if (!$uuids || count($uuids) > 500 || $bad) {
             return ['error' => 'no valid rule chosen'];
         }
         if (RuleRollback::pending(RuleRollback::DIR) !== null) {

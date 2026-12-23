@@ -11,6 +11,13 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 - README : section des réglages recommandés décrite, captures de la licence gratuite et de l'abonnement côte à côte, version 0.11.0.
 - Captures refaites pour la 0.11.0 (section fusionnée, réglages Zenarmor grisés sans licence ; `abonnement.png` : la même section sur un pare-feu avec abonnement) ; le banc vérifie aussi le refus de l'API Zenarmor sans le privilège.
 
+## [0.12.1] — 2026-12-23
+
+### Corrigé
+
+- Deux lignes PHP de plus de 120 caractères (`make style` : avertissements dans `RulesController.php` et
+  `Texts.php`) ; un test vérifie désormais la longueur en caractères, comme phpcs.
+
 ## [0.12.0] — 2026-12-23
 
 ### Ajouté

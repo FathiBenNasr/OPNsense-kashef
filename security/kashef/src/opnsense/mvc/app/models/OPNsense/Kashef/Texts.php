@@ -1145,7 +1145,8 @@ class Texts
         'rc_undo_ask' => ['Put back every rule changed here, as it was (a copy of the configuration is taken first)?',
             'Remettre chaque règle modifiée ici telle qu\'elle était (une copie de la configuration est ' .
                 'prise d\'abord) ?',
-            'Jede hier geänderte Regel wie zuvor wiederherstellen (zuerst wird eine Kopie der Konfiguration angelegt)?',
+            'Jede hier geänderte Regel wie zuvor wiederherstellen (zuerst wird eine Kopie der Konfiguration ' .
+                'angelegt)?',
             '¿Restaurar cada regla cambiada aquí tal como estaba (primero se toma una copia de la configuración)?',
             'Ripristinare ogni regola modificata qui com\'era (prima viene presa una copia della configurazione)?'],
         'rc_undone' => ['Rules put back.',
