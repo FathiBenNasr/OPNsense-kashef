@@ -9,7 +9,20 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 - README : section des réglages recommandés décrite, captures de la licence gratuite et de l'abonnement côte à côte, version 0.11.0.
 - Captures refaites pour la 0.11.0 (section fusionnée, réglages Zenarmor grisés sans licence ; `abonnement.png` : la même section sur un pare-feu avec abonnement) ; le banc vérifie aussi le refus de l'API Zenarmor sans le privilège.
 
-## [0.11.1] — 2026-12-11
+## [0.12.0] — 2026-12-23
+
+### Ajouté
+
+- **Changements de règles proposés par Kashef** (privilège distinct « Firewall: Kashef rule changes ») : la page
+  récupère le plan de la dernière analyse (Kashef 1.166.0, `GET /devices/{ext}/change-plan`) — désactiver une règle
+  jamais atteinte, supprimer une règle redondante ou déjà désactivée, rien d'autre. Chaque règle est revérifiée sur le
+  pare-feu ; une règle de blocage active, ou qui route, limite ou marque le trafic, n'est jamais touchée.
+- **Copie d'abord, retour arrière automatique** : la configuration est copiée dans `/conf/kashef/` avant chaque
+  application ; sans « Garder les changements » dans les 120 secondes, un minuteur sur le pare-feu la restaure et
+  recharge le filtre, même si la page a perdu le pare-feu. « Revenir en arrière maintenant » et « Remettre les règles
+  modifiées ici » ensuite.
+
+
 
 ### Sécurité
 

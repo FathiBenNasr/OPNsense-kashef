@@ -977,6 +977,182 @@ class Texts
                 'personales. ¿Se ha informado a las personas afectadas y está este tratamiento en el registro?',
             'Le sessioni Zenarmor mostrano i siti, i nomi e i servizi usati da ogni persona: dati personali. Le ' .
                 'persone interessate sono state informate e questo trattamento è nel registro?'],
+        'rc_title' => ['Rule changes proposed by Kashef',
+            'Changements de règles proposés par Kashef',
+            'Von Kashef vorgeschlagene Regeländerungen',
+            'Cambios de reglas propuestos por Kashef',
+            'Modifiche delle regole proposte da Kashef'],
+        'rc_intro' => ['Kashef only proposes to disable or delete rules its analysis found useless: never matching, ' .
+                'redundant, or already disabled. Nothing changes until you tick a line and confirm. Each rule ' .
+                'is checked again on this firewall first, and a copy of the configuration is taken; unless you ' .
+                'confirm within {n} seconds that the firewall still works, the copy comes back by itself.',
+            'Kashef propose seulement de désactiver ou de supprimer des règles que son analyse a trouvées ' .
+                'inutiles : jamais atteintes, redondantes ou déjà désactivées. Rien ne change avant que vous ' .
+                'cochiez une ligne et confirmiez. Chaque règle est d\'abord vérifiée à nouveau sur ce pare-feu, ' .
+                'et une copie de la configuration est prise ; si vous ne confirmez pas dans les {n} secondes ' .
+                'que le pare-feu fonctionne toujours, la copie revient d\'elle-même.',
+            'Kashef schlägt nur vor, Regeln zu deaktivieren oder zu löschen, die seine Analyse als nutzlos ' .
+                'erkannt hat: nie getroffen, redundant oder bereits deaktiviert. Nichts ändert sich, bevor Sie ' .
+                'eine Zeile ankreuzen und bestätigen. Jede Regel wird zuerst auf dieser Firewall erneut ' .
+                'geprüft, und eine Kopie der Konfiguration wird angelegt; wenn Sie nicht innerhalb von {n} ' .
+                'Sekunden bestätigen, dass die Firewall noch funktioniert, wird die Kopie von selbst ' .
+                'wiederhergestellt.',
+            'Kashef solo propone desactivar o eliminar reglas que su análisis encontró inútiles: nunca ' .
+                'alcanzadas, redundantes o ya desactivadas. Nada cambia hasta que marque una línea y confirme. ' .
+                'Cada regla se comprueba de nuevo en este cortafuegos y se toma una copia de la configuración; ' .
+                'si no confirma en {n} segundos que el cortafuegos sigue funcionando, la copia vuelve por sí ' .
+                'sola.',
+            'Kashef propone solo di disattivare o eliminare regole che la sua analisi ha trovato inutili: ' .
+                'mai raggiunte, ridondanti o già disattivate. Nulla cambia finché non spunta una riga e ' .
+                'conferma. Ogni regola viene prima ricontrollata su questo firewall e viene presa una copia ' .
+                'della configurazione; se non conferma entro {n} secondi che il firewall funziona ancora, la ' .
+                'copia torna da sola.'],
+        'rc_fetch' => ['Fetch the proposed changes',
+            'Récupérer les changements proposés',
+            'Vorgeschlagene Änderungen abrufen',
+            'Obtener los cambios propuestos',
+            'Recupera le modifiche proposte'],
+        'rc_none' => ['No rule change proposed by the last analysis.',
+            'Aucun changement de règle proposé par la dernière analyse.',
+            'Die letzte Analyse schlägt keine Regeländerung vor.',
+            'El último análisis no propone ningún cambio de reglas.',
+            'L\'ultima analisi non propone alcuna modifica delle regole.'],
+        'rc_fetched' => ['Proposed by the analysis of {d}.',
+            'Proposés par l\'analyse du {d}.',
+            'Vorgeschlagen von der Analyse vom {d}.',
+            'Propuestos por el análisis del {d}.',
+            'Proposte dall\'analisi del {d}.'],
+        'rc_col_rule' => ['Rule',
+            'Règle',
+            'Regel',
+            'Regla',
+            'Regola'],
+        'rc_col_change' => ['Change',
+            'Changement',
+            'Änderung',
+            'Cambio',
+            'Modifica'],
+        'rc_col_finding' => ['Finding',
+            'Constat',
+            'Befund',
+            'Hallazgo',
+            'Rilievo'],
+        'rc_op_disable' => ['Disable',
+            'Désactiver',
+            'Deaktivieren',
+            'Desactivar',
+            'Disattivare'],
+        'rc_op_delete' => ['Delete',
+            'Supprimer',
+            'Löschen',
+            'Eliminar',
+            'Eliminare'],
+        'rc_why_shadowed' => ['never matches: an earlier rule decides first',
+            'jamais atteinte : une règle précédente décide d\'abord',
+            'nie getroffen: eine frühere Regel entscheidet zuerst',
+            'nunca alcanzada: una regla anterior decide primero',
+            'mai raggiunta: una regola precedente decide prima'],
+        'rc_why_redundant' => ['redundant: a later rule decides the same',
+            'redondante : une règle suivante décide la même chose',
+            'redundant: eine spätere Regel entscheidet dasselbe',
+            'redundante: una regla posterior decide lo mismo',
+            'ridondante: una regola successiva decide lo stesso'],
+        'rc_why_disabled' => ['already disabled',
+            'déjà désactivée',
+            'bereits deaktiviert',
+            'ya desactivada',
+            'già disattivata'],
+        'rc_state_done' => ['Done already',
+            'Déjà fait',
+            'Bereits erledigt',
+            'Ya hecho',
+            'Già fatto'],
+        'rc_state_gone' => ['The rule no longer exists',
+            'La règle n\'existe plus',
+            'Die Regel existiert nicht mehr',
+            'La regla ya no existe',
+            'La regola non esiste più'],
+        'rc_state_changed' => ['The rule changed since the analysis: analyse again',
+            'La règle a changé depuis l\'analyse : analysez à nouveau',
+            'Die Regel hat sich seit der Analyse geändert: erneut analysieren',
+            'La regla cambió desde el análisis: analice de nuevo',
+            'La regola è cambiata dall\'analisi: analizzi di nuovo'],
+        'rc_state_refused' => ['Active block rule: never removed from here, change it by hand after checking',
+            'Règle de blocage active : jamais retirée d\'ici, modifiez-la à la main après vérification',
+            'Aktive Sperrregel: wird hier nie entfernt, nach Prüfung von Hand ändern',
+            'Regla de bloqueo activa: nunca se retira desde aquí, cámbiela a mano tras comprobarla',
+            'Regola di blocco attiva: mai rimossa da qui, la modifichi a mano dopo la verifica'],
+        'rc_state_special' => ['Rule that routes, limits or tags traffic: never changed from here, ' .
+                'change it by hand after checking',
+            'Règle qui route, limite ou marque le trafic : jamais modifiée d\'ici, modifiez-la à la main après ' .
+                'vérification',
+            'Regel, die Verkehr routet, begrenzt oder markiert: wird hier nie geändert, nach Prüfung von Hand ' .
+                'ändern',
+            'Regla que enruta, limita o marca el tráfico: nunca se cambia desde aquí, cámbiela a mano tras ' .
+                'comprobarla',
+            'Regola che instrada, limita o marca il traffico: mai modificata da qui, la modifichi a mano dopo la ' .
+                'verifica'],
+        'rc_apply' => ['Apply the ticked changes',
+            'Appliquer les changements cochés',
+            'Angekreuzte Änderungen anwenden',
+            'Aplicar los cambios marcados',
+            'Applica le modifiche spuntate'],
+        'rc_ask' => ['These rules will be changed and the filter reloaded. A copy of the configuration is taken ' .
+                'first; unless you confirm within {n} seconds, it is restored.',
+            'Ces règles vont être modifiées et le filtre rechargé. Une copie de la configuration est prise ' .
+                'd\'abord ; si vous ne confirmez pas dans les {n} secondes, elle est restaurée.',
+            'Diese Regeln werden geändert und der Filter neu geladen. Zuerst wird eine Kopie der ' .
+                'Konfiguration angelegt; ohne Bestätigung innerhalb von {n} Sekunden wird sie wiederhergestellt.',
+            'Estas reglas se cambiarán y el filtro se recargará. Primero se toma una copia de la ' .
+                'configuración; si no confirma en {n} segundos, se restaura.',
+            'Queste regole saranno modificate e il filtro ricaricato. Prima viene presa una copia della ' .
+                'configurazione; se non conferma entro {n} secondi, viene ripristinata.'],
+        'rc_pending' => ['Changes applied. Check that the expected traffic still flows, then keep them. Without an ' .
+                'answer, the configuration comes back in {n} s.',
+            'Changements appliqués. Vérifiez que le trafic attendu passe toujours, puis gardez-les. Sans ' .
+                'réponse, la configuration revient dans {n} s.',
+            'Änderungen angewendet. Prüfen Sie, ob der erwartete Verkehr noch fließt, und behalten Sie sie ' .
+                'dann. Ohne Antwort kehrt die Konfiguration in {n} s zurück.',
+            'Cambios aplicados. Compruebe que el tráfico esperado sigue pasando y consérvelos. Sin ' .
+                'respuesta, la configuración vuelve en {n} s.',
+            'Modifiche applicate. Verifichi che il traffico atteso passi ancora, poi le mantenga. Senza ' .
+                'risposta, la configurazione torna tra {n} s.'],
+        'rc_keep' => ['Keep the changes',
+            'Garder les changements',
+            'Änderungen behalten',
+            'Conservar los cambios',
+            'Mantieni le modifiche'],
+        'rc_rollback' => ['Roll back now',
+            'Revenir en arrière maintenant',
+            'Jetzt zurücksetzen',
+            'Volver atrás ahora',
+            'Torna indietro ora'],
+        'rc_kept' => ['Changes kept. They can still be undone here.',
+            'Changements gardés. Ils peuvent encore être annulés ici.',
+            'Änderungen behalten. Sie können hier noch rückgängig gemacht werden.',
+            'Cambios conservados. Aún pueden deshacerse aquí.',
+            'Modifiche mantenute. Possono ancora essere annullate qui.'],
+        'rc_rolledback' => ['The changes were rolled back: the copy taken before them was restored.',
+            'Les changements ont été annulés : la copie prise avant eux a été restaurée.',
+            'Die Änderungen wurden zurückgesetzt: die vorher angelegte Kopie wurde wiederhergestellt.',
+            'Los cambios se revirtieron: se restauró la copia tomada antes.',
+            'Le modifiche sono state annullate: è stata ripristinata la copia presa prima.'],
+        'rc_undo' => ['Put back the rules changed here',
+            'Remettre les règles modifiées ici',
+            'Hier geänderte Regeln wiederherstellen',
+            'Restaurar las reglas cambiadas aquí',
+            'Ripristina le regole modificate qui'],
+        'rc_undo_ask' => ['Put back every rule changed here, as it was (a copy of the configuration is taken first)?',
+            'Remettre chaque règle modifiée ici telle qu\'elle était (une copie de la configuration est ' .
+                'prise d\'abord) ?',
+            'Jede hier geänderte Regel wie zuvor wiederherstellen (zuerst wird eine Kopie der Konfiguration angelegt)?',
+            '¿Restaurar cada regla cambiada aquí tal como estaba (primero se toma una copia de la configuración)?',
+            'Ripristinare ogni regola modificata qui com\'era (prima viene presa una copia della configurazione)?'],
+        'rc_undone' => ['Rules put back.',
+            'Règles remises.',
+            'Regeln wiederhergestellt.',
+            'Reglas restauradas.',
+            'Regole ripristinate.'],
     ];
 
     public static function lang($gui)

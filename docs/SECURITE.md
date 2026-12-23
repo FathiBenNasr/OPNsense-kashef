@@ -7,8 +7,9 @@
 | Acteur | Peut | Ne peut pas |
 |---|---|---|
 | Utilisateur avec « Reporting: Kashef audit » | préparer, relire, envoyer, télécharger, supprimer | envoyer une copie autre que celle relue |
+| Utilisateur avec « Firewall: Kashef rule changes » | récupérer le plan de Kashef, appliquer les lignes cochées, garder, revenir en arrière, remettre | appliquer autre chose qu'une désactivation ou une suppression ; toucher une règle de blocage active, ou une règle qui route, limite ou marque |
 | Autre utilisateur de l'interface | rien sur cette page | — |
-| Serveur Kashef | recevoir la copie nettoyée, renvoyer état et rapport | joindre le pare-feu (aucun port ouvert, aucun rappel) |
+| Serveur Kashef | recevoir la copie nettoyée, renvoyer état, rapport et plan de changements | joindre le pare-feu (aucun port ouvert, aucun rappel) ; lancer un changement (le plan n'est lu que sur clic de l'administrateur, et rien n'est appliqué sans sa coche et sa confirmation) |
 
 ## Points d'entrée
 
@@ -20,6 +21,7 @@
 | `/api/kashef/service/watchstate`, `keep`, `revert` | session ou clé d'API OPNsense + privilège | `keep` et `revert` : POST et `confirm=1` ; `revert` refusé sans alerte en cours, et ne restaure que la copie locale `/var/db/kashef/baseline.xml` (0600), jamais rien venu du serveur |
 | `/api/kashef/visibility/get`, `apply`, `undo` | session ou clé d'API OPNsense + privilège distinct « Reporting: Kashef recommended settings » | `apply` et `undo` : POST et `confirm=1`, refusés en lecture seule ; `personal=1` de plus pour le DNS ; liste fixe de réglages (`Visibility::ITEMS`), aucune valeur reçue n'est écrite ; refus si le pare-feu n'est pas client de Raqib |
 | `/api/kashef/zenarmor/get`, `apply`, `undo` | session ou clé d'API OPNsense + même privilège « Reporting: Kashef recommended settings » | `apply` et `undo` : POST et `confirm=1`, refusés en lecture seule ; liste fixe (`ZenarmorFix::ITEMS` : `cti`, `quic`, `security`, `doh`, `advanced`, `stream`) ; `advanced` et `stream` seulement si la vérification de licence de Zenarmor (`LicenseUtils::checkLimits`) l'accepte, `stream` seulement pour un client de Raqib et avec `personal=1` ; relais syslog-ng au contenu fixe, en écoute sur la boucle locale seulement, aucune valeur reçue n'est écrite ; changements faits par les classes de Zenarmor, jamais en écrivant sa base ; politiques gérées par Zenconsole laissées telles quelles ; l'annulation ne touche que ce qui est encore dans l'état laissé par `apply` |
+| `/api/kashef/rules/get`, `fetch`, `apply`, `confirm`, `rollback`, `undo` | session ou clé d'API OPNsense + privilège distinct « Firewall: Kashef rule changes » | POST et `confirm=1` (sauf `get`, `fetch`), refusés en lecture seule ; UUID validés par expression régulière, 500 au plus ; deux opérations seulement (`disable`, `delete`) ; chaque règle revérifiée sous le verrou de la configuration (même action, même interface ; pas de blocage actif ; ni passerelle, `divert-to`, `reply-to`, marque, limite `max-*` ou file d'attente) ; copie `/conf/kashef/avant-*.xml` en 0600 prise avant ; retour arrière automatique armé (jeton aléatoire de 128 bits) ; seul un fichier de ce dossier, au nom attendu, peut être restauré |
 | `configd kashef *` | root local | paramètre unique validé (SHA-256) |
 
 ## Données personnelles et secrets
@@ -56,11 +58,34 @@ encore bloquées sont rouvertes), relais syslog-ng au contenu fixe, en boucle lo
 textes de la page insérés comme texte. Reste : un processus local peut écrire dans le relais (127.0.0.1:5140) des lignes
 marquées « zenarmor » ; il le peut déjà dans `/var/run/log` sous n'importe quel nom, la capacité n'est pas nouvelle.
 
+## Changements de règles (0.12.0)
+
+Analyse des vecteurs, menée avant d'écrire le code :
+
+- **Serveur Kashef compromis ou usurpé** : il ne peut que *proposer*. Le plan n'est lu que sur clic, nettoyé (opérations
+  et UUID en liste blanche, champs tronqués), puis chaque règle est revérifiée sur la configuration locale. Il ne peut
+  ni ajouter ni élargir une règle, ni retirer un blocage actif. Restent possibles : proposer de désactiver une règle de
+  passage utile (perte d'accès) — l'administrateur la coche lui-même, et sans confirmation la copie revient en
+  120 secondes. Une règle de passage qui route (passerelle, `divert-to`, `reply-to`), limite (`max-*`) ou marque n'est
+  jamais touchée : sans elle, une règle suivante pourrait faire passer le même trafic hors d'un VPN ou sans limite.
+- **Perte d'accès à l'interface** après le rechargement du filtre : le minuteur tourne sur le pare-feu (configd,
+  `daemon -f`), pas dans le navigateur ; il restaure la copie et recharge le filtre même si la page ne répond plus.
+- **Course entre « Garder » et le minuteur** : un seul fichier, supprimé par l'un, renommé par l'autre ; une seule
+  des deux opérations réussit.
+- **Restauration d'un fichier choisi par un attaquant** : le fichier d'attente ne désigne qu'un nom
+  `avant-<10 chiffres>-<8 hexadécimaux>.xml` dans `/conf/kashef`, vérifié à la lecture.
+- **Annulation forgée** (`rules.undo.json`, root seul) : une règle supprimée n'est remise que si son XML porte le même
+  UUID et qu'aucune règle de cet UUID n'existe.
+- **Requête intersite** : POST, jeton CSRF d'OPNsense, `confirm=1` ; privilège distinct.
+
+Reste : la restauration remet toute la configuration du moment de la copie — un autre changement fait pendant les
+120 secondes est perdu aussi (écrit dans le guide).
+
 ## Risques résiduels
 
 - **Analyse à chaque changement** (option décochée par défaut) : la copie expurgée part sans relecture à chaque
   changement. C'est le seul cas où une copie quitte le pare-feu sans confirmation ; il faut l'avoir coché. Un serveur
-  Kashef compromis ne peut rien faire écrire sur le pare-feu : au pire, il annonce une fausse baisse et pousse
+  Kashef compromis ne peut rien faire écrire sur le pare-feu sans l'administrateur : au pire, il annonce une fausse baisse et pousse
   l'administrateur à revenir à sa propre configuration gardée. Le courriel ne part qu'à l'adresse de la clé (vérifiée
   côté serveur), jamais à une adresse fournie par le greffon.
 - Un nom d'élément inconnu porteur d'un secret (greffon tiers) passerait : la copie est montrée pour cette raison.

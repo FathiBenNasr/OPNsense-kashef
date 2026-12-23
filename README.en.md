@@ -12,7 +12,7 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 | | |
 |---|---|
-| Version | 0.11.1 |
+| Version | 0.12.0 |
 | Profile | plugin |
 | Parent software | OPNsense |
 | Licence | BSD-2-Clause |
@@ -31,6 +31,10 @@ A sample report is online: https://kashef.convergent.tn/sample
   default deny, silent rules, DNS queries), and for Zenarmor threat intelligence, blocking QUIC, malware and phishing
   sites, DNS over HTTPS, advanced categories, and sending sessions to Raqib. What the Zenarmor licence does not allow
   is greyed, with the reason.
+- **Rule changes proposed by Kashef** (own privilege): disable a rule that never matches, delete a redundant or
+  already disabled rule — nothing else. Each rule is checked again on the firewall, a copy of the configuration is
+  taken, and unless confirmed within 120 seconds it comes back by itself, even if the page lost the firewall. Changed
+  rules can be put back with one click.
 - **Zenarmor audited too** (option, offered where it is installed): its policies are joined to the copy and shown before
   sending; never its passwords, API keys, users or traffic reports.
 - **Nothing leaves without you**: the exact copy is shown with its SHA-256; sending needs your confirmation and only

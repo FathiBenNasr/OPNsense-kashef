@@ -43,7 +43,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.11.1"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.12.0"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
@@ -919,6 +919,54 @@ def keep():
     return {"status": "kept"}
 
 
+PLAN = os.path.join(STATE_DIR, "plan.json")      # the last change plan fetched, read by the rule changes page
+UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+MAX_PLAN_ITEMS = 200
+
+
+def plan_clean(res, dev):
+    """The server's change plan, kept only as far as it is well formed: this firewall's, OPNsense, disable or delete of a
+    rule named by its UUID. The page checks each change against the configuration again before showing it."""
+    if not isinstance(res, dict) or res.get("firewall_external_id") != dev or res.get("vendor") != "opnsense":
+        raise ValueError("the change plan is not this firewall's")
+
+    def s(v, n):
+        return v[:n] if isinstance(v, str) else ""
+    items = []
+    for it in res.get("items") or []:
+        if not isinstance(it, dict):
+            continue
+        ch = [{"op": c["op"], "uuid": c["uuid"].lower(), "why": s(c.get("why"), 16), "action": s(c.get("action"), 16),
+               "interface": s(c.get("interface"), 200), "description": s(c.get("description"), 200)}
+              for c in it.get("changes") or [] if isinstance(c, dict) and c.get("op") in ("disable", "delete")
+              and isinstance(c.get("uuid"), str) and UUID_RE.match(c["uuid"].lower())]
+        if ch:
+            items.append({"finding": s(it.get("finding"), 80), "check": s(it.get("check"), 40),
+                          "severity": s(it.get("severity"), 16), "title": s(it.get("title"), 300),
+                          "summary": s(it.get("summary"), 300), "changes": ch[:500]})
+    return {"analysis": s(res.get("analysis"), 40), "analysed_at": s(res.get("analysed_at"), 40),
+            "fetched": int(time.time()), "items": items[:MAX_PLAN_ITEMS]}
+
+
+def plan():
+    """Fetches the rule changes Kashef proposes for this firewall. Nothing is changed here: the administrator chooses
+    on the page, which checks each rule again, keeps a copy of the configuration and rolls back unless confirmed."""
+    cfg = settings()
+    dev = device_id()
+    try:
+        res = _request(cfg, "GET", f"/api/v1/devices/{dev}/change-plan")
+    except urllib.error.HTTPError as e:
+        if e.code in (404, 409):                         # never analysed, or no finished analysis yet
+            _write(PLAN, json.dumps({"fetched": int(time.time()), "items": []}))
+            return {"status": "none"}
+        if e.code == 403:
+            return {"error": "this API key cannot fetch change plans (community keys receive the PDF report only)"}
+        raise
+    out = plan_clean(res, dev)
+    _write(PLAN, json.dumps(out))
+    return {"status": "ok", "items": len(out["items"])}
+
+
 def reverted():
     """Called once the GUI restored the reference configuration: the alert goes; the next round analyses it."""
     w = _watch_state()
@@ -953,9 +1001,11 @@ def main(argv):
             out = keep()
         elif argv[:1] == ["reverted"]:
             out = reverted()
+        elif argv[:1] == ["plan"]:
+            out = plan()
         else:
             out = {"error": "usage: kashef.py prepare | send <sha256> | status | delete <id> | info | keyrequest E N O | "
-                            "keystatus | keydone | watch [--settle] | watchstate | keep | reverted"}
+                            "keystatus | keydone | watch [--settle] | watchstate | keep | reverted | plan"}
     except urllib.error.HTTPError as e:
         detail = e.read(2000).decode("utf-8", "replace")
         try:

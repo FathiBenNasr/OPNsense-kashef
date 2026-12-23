@@ -110,6 +110,31 @@ Tick (logging lines too if needed: one button), click **Turn on the ticked lines
 reloads its policies (a few seconds). **Undo the changes made here** reverts what was turned on here, except what you
 changed yourself since. Same privilege as the logging.
 
+## Rule changes proposed by Kashef
+
+Section **Rule changes proposed by Kashef**, with its own privilege ("Firewall: Kashef rule changes"): reading audits
+or turning on logging does not give the right to change rules.
+
+1. **Fetch the proposed changes**: the plugin asks Kashef for the plan of this firewall's last analysis. Only
+   reductions on filter rules (Firewall > Rules, those with an identifier): *disable* a rule that never matches,
+   *delete* a redundant or already disabled rule.
+2. Each line is **checked again on this firewall**: the rule must still exist, with the same action and interface.
+   Otherwise the line says so ("changed since the analysis", "no longer exists", "done already") and cannot be ticked.
+   An **active block rule** is never removed from here, even if the analysis finds it useless: that judgement cannot
+   be redone on the firewall, it belongs to a human.
+3. Tick, click **Apply the ticked changes** and confirm: a copy of the configuration is written to
+   `/conf/kashef/avant-<date>.xml` (root only, the last ten kept), the rules are changed, the configuration saved and
+   the filter reloaded.
+4. **120 seconds to confirm**: check that the expected traffic still flows, then **Keep the changes**. Without an
+   answer — page closed, access lost —, a timer started on the firewall restores the copy and reloads the filter.
+   **Roll back now** does it at once.
+5. Once confirmed, **Put back the rules changed here** restores them as they were (a copy is taken first), except
+   those you changed yourself since.
+
+The restore brings back the **whole** configuration of the moment of the copy: another change made during the
+120 seconds is lost too. The copies in `System > Configuration > Backups` remain a second way back. A community key
+gets no plan (the server answers 403).
+
 ## Delete
 
 ![Reports with status, score and checkboxes, two lines selected](captures/rapports.png)

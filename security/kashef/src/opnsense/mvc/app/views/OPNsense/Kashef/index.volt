@@ -376,6 +376,100 @@
             recRun([{url: "/api/kashef/visibility/undo", k: "", data: {"confirm": "1"}},
                 {url: "/api/kashef/zenarmor/undo", k: "z_", data: {"confirm": "1"}}]);
         });
+        // ---- rule changes proposed by Kashef (0.12.0): own privilege; the firewall checks, backs up, rolls back
+        var rcTimer = null, rcWait = 120;
+        function rcMsg(cls, text) { return $("<div class='alert'>").addClass(cls).text(text); }
+        function rcState(note) {
+            ajaxGet("/api/kashef/rules/get", {}, function (d, status) {
+                if (status !== "success" || !d || !d.changes) { return; }
+                $("#kashef_rules").show();
+                rcDraw(d, note);
+            });
+        }
+        function rcDraw(d, note) {
+            var box = $("#kashef_rulesbox").empty();
+            clearInterval(rcTimer);
+            rcWait = d.wait;
+            box.append($("<p>").text(K.rc_intro.replace("{n}", d.wait)));
+            if (note) { box.append(note); }
+            if (d.rolledback && !note) { box.append(rcMsg("alert-warning", K.rc_rolledback)); }
+            if (d.pending) {
+                var left = d.pending.left, msg = $("<p>");
+                var tick = function () { msg.text(K.rc_pending.replace("{n}", left)); };
+                tick();
+                rcTimer = setInterval(function () {
+                    left -= 1;
+                    if (left < 0) { clearInterval(rcTimer); rcState(); return; }
+                    tick();
+                }, 1000);
+                box.append($("<div class='alert alert-warning'>").append(msg,
+                    $("<button type='button' class='btn btn-primary' id='rcKeep'>").text(K.rc_keep), " ",
+                    $("<button type='button' class='btn btn-default' id='rcBack'>").text(K.rc_rollback)));
+                return;
+            }
+            box.append($("<button type='button' class='btn btn-default' id='rcFetch'>").text(K.rc_fetch));
+            if (d.analysed_at) { box.append(" ", $("<small class='text-muted'>").text(K.rc_fetched.replace("{d}", d.analysed_at))); }
+            if (!d.changes.length) {
+                if (d.fetched) { box.append($("<p class='text-muted' style='margin-top:1em'>").text(K.rc_none)); }
+            } else {
+                var tb = $("<tbody>"), ok = 0;
+                $.each(d.changes, function (i, c) {
+                    var act = $("<td>"), st = $("<td>");
+                    if (c.state === "ok") {
+                        ok += 1;
+                        act.append($("<input type='checkbox' class='kashef-rc'>").val(c.uuid)
+                            .attr("aria-label", K["rc_op_" + c.op] + " " + (c.description || c.uuid)));
+                    } else {
+                        st.append($("<small>").addClass(c.state === "done" ? "text-success" : "text-warning")
+                            .text(K["rc_state_" + c.state] || c.state));
+                    }
+                    tb.append($("<tr>").append(act,
+                        $("<td>").append($("<b>").text(c.description || c.uuid), $("<br>"),
+                            $("<small class='text-muted'>").text(c.interface + " · " + c.action)),
+                        $("<td>").append($("<span class='label label-default'>").text(K["rc_op_" + c.op]), " ",
+                            $("<small>").text(K["rc_why_" + c.why] || "")),
+                        $("<td>").append($("<small>").text(c.title)), st));
+                });
+                box.append($("<table class='table table-condensed table-striped' style='margin-top:1em'>").append(
+                    $("<thead>").append($("<tr>").append($("<th>"), $("<th>").text(K.rc_col_rule),
+                        $("<th>").text(K.rc_col_change), $("<th>").text(K.rc_col_finding), $("<th>"))), tb));
+                if (ok) { box.append($("<button type='button' class='btn btn-primary' id='rcApply' disabled>").text(K.rc_apply), " "); }
+            }
+            if (d.undo) { box.append($("<button type='button' class='btn btn-default' id='rcUndo'>").text(K.rc_undo)); }
+        }
+        function rcCall(url, data, ok) {
+            ajaxCall(url, data, function (r) {
+                r = r || {};
+                rcState(r.error ? rcMsg("alert-danger", r.error) : (ok ? rcMsg("alert-info", ok) : null));
+            });
+        }
+        $("#kashef_rulesbox").on("change", ".kashef-rc", function () {
+            $("#rcApply").prop("disabled", $(".kashef-rc:checked").length === 0);
+        });
+        $("#kashef_rulesbox").on("click", "#rcFetch", function () {
+            $(this).prop("disabled", true);
+            rcCall("/api/kashef/rules/fetch", {}, null);
+        });
+        $("#kashef_rulesbox").on("click", "#rcApply", function () {
+            var ids = $(".kashef-rc:checked").map(function () { return this.value; }).get();
+            if (!ids.length || !window.confirm(K.rc_ask.replace("{n}", rcWait))) { return; }
+            $(this).prop("disabled", true);
+            rcCall("/api/kashef/rules/apply", {"confirm": "1", "items": ids.join(",")}, null);
+        });
+        $("#kashef_rulesbox").on("click", "#rcKeep", function () {
+            $(this).prop("disabled", true);
+            rcCall("/api/kashef/rules/confirm", {"confirm": "1"}, K.rc_kept);
+        });
+        $("#kashef_rulesbox").on("click", "#rcBack", function () {
+            $(this).prop("disabled", true);
+            rcCall("/api/kashef/rules/rollback", {"confirm": "1"}, K.rc_rolledback);
+        });
+        $("#kashef_rulesbox").on("click", "#rcUndo", function () {
+            if (!window.confirm(K.rc_undo_ask)) { return; }
+            $(this).prop("disabled", true);
+            rcCall("/api/kashef/rules/undo", {"confirm": "1"}, K.rc_undone);
+        });
+        rcState();
         recState();
         keyInfo();
         poll();
@@ -459,5 +553,9 @@
     <h2 style="margin-top:0">{{ k['r_title'] }}</h2>
     <p>{{ k['r_intro'] }}</p>
     <div id="kashef_visbox"></div>
+</div>
+<div class="content-box" id="kashef_rules" style="padding: 1em; display:none">
+    <h2 style="margin-top:0">{{ k['rc_title'] }}</h2>
+    <div id="kashef_rulesbox"></div>
 </div>
 <p class="text-muted" style="margin-top:.5em; font-size:12px">{{ k['version'] }} os-kashef {{ kversion }}</p>

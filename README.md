@@ -12,7 +12,7 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | | |
 |---|---|
-| Version | 0.11.1 |
+| Version | 0.12.0 |
 | Profil | greffon |
 | Logiciel parent | OPNsense |
 | Licence | BSD-2-Clause |
@@ -31,6 +31,10 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
   CrowdSec, refus par défaut, règles muettes, requêtes DNS), et pour Zenarmor le renseignement sur les menaces, le
   blocage de QUIC, des sites malveillants et d'hameçonnage, du DNS sur HTTPS, des catégories avancées et l'envoi des
   sessions à Raqib. Ce que la licence Zenarmor ne permet pas est grisé, avec la raison.
+- **Changements de règles proposés par Kashef** (privilège distinct) : désactiver une règle jamais atteinte, supprimer
+  une règle redondante ou déjà désactivée — rien d'autre. Chaque règle est revérifiée sur le pare-feu, une copie de
+  la configuration est prise, et sans confirmation dans les 120 secondes elle revient d'elle-même, même si la page a
+  perdu le pare-feu. Les règles changées restent remises d'un clic.
 - **Zenarmor audité aussi** (option, proposée quand il est installé) : ses politiques sont jointes à la copie et montrées
   avant l'envoi ; jamais ses mots de passe, ses clés d'API, ses utilisateurs ni ses rapports de trafic.
 - **Rien ne part sans vous** : la copie exacte s'affiche avec son SHA-256 ; l'envoi exige votre confirmation et

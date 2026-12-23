@@ -115,6 +115,31 @@ Cocher (avec des lignes de journalisation si besoin : un seul bouton), cliquer s
 pages, et Zenarmor recharge ses politiques (quelques secondes). **Annuler les changements faits ici** remet ce qui a été
 activé ici, sauf ce que vous avez changé vous-même depuis. Même privilège que la journalisation.
 
+## Changements de règles proposés par Kashef
+
+Section **Changements de règles proposés par Kashef**, avec son propre privilège (« Firewall: Kashef rule changes ») :
+lire les audits ou activer la journalisation ne donne pas le droit de changer les règles.
+
+1. **Récupérer les changements proposés** : le greffon demande à Kashef le plan de la dernière analyse de ce
+   pare-feu. Seulement des réductions sur les règles du filtre (Pare-feu > Règles, celles qui ont un identifiant) :
+   *désactiver* une règle jamais atteinte, *supprimer* une règle redondante ou déjà désactivée.
+2. Chaque ligne est **revérifiée sur ce pare-feu** : la règle doit exister encore, avec la même action et la même
+   interface. Sinon la ligne le dit (« a changé depuis l'analyse », « n'existe plus », « déjà fait ») et ne se coche pas.
+   Une **règle de blocage active** n'est jamais retirée d'ici, même si l'analyse la juge inutile : ce jugement ne peut pas
+   être refait sur le pare-feu, il revient à un humain.
+3. Cocher, cliquer sur **Appliquer les changements cochés** et confirmer : une copie de la configuration est écrite dans
+   `/conf/kashef/avant-<date>.xml` (lisible par root seul, les dix dernières gardées), les règles sont changées, la
+   configuration enregistrée et le filtre rechargé.
+4. **120 secondes pour confirmer** : vérifier que le trafic attendu passe toujours, puis **Garder les changements**.
+   Sans réponse — page fermée, accès perdu —, un minuteur lancé sur le pare-feu restaure la copie et recharge le filtre.
+   **Revenir en arrière maintenant** le fait tout de suite.
+5. Après confirmation, **Remettre les règles modifiées ici** les remet telles qu'elles étaient (une copie est prise
+   avant), sauf celles que vous avez changées vous-même depuis.
+
+La restauration remet **toute** la configuration de l'instant de la copie : un autre changement fait pendant les
+120 secondes est perdu aussi. Les copies de `System > Configuration > Backups` restent un second recours. Une clé
+communautaire ne reçoit pas de plan (le serveur répond 403).
+
 ## Supprimer
 
 ![Rapports avec état, note et cases à cocher, deux lignes sélectionnées](captures/rapports.png)

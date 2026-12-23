@@ -7,8 +7,9 @@
 | Actor | Can | Cannot |
 |---|---|---|
 | User with "Reporting: Kashef audit" | prepare, review, send, download, delete, request a key | send a copy other than the one reviewed |
+| User with "Firewall: Kashef rule changes" | fetch Kashef's plan, apply the ticked lines, keep, roll back, put back | apply anything but a disable or a delete; touch an active block rule, or a rule that routes, limits or tags |
 | Other GUI user | nothing on this page | — |
-| Kashef server | receive the sanitised copy, return status and report | reach the firewall (no open port, no callback) |
+| Kashef server | receive the sanitised copy, return status, report and change plan | reach the firewall (no open port, no callback); start a change (the plan is only read when the administrator clicks, and nothing is applied without their tick and confirmation) |
 
 ## Entry points
 
@@ -20,6 +21,7 @@
 | `/api/kashef/service/watchstate`, `keep`, `revert` | OPNsense session or API key + privilege | `keep` and `revert`: POST and `confirm=1`; `revert` refused without a pending alert, and restores only the local copy `/var/db/kashef/baseline.xml` (0600), never anything from the server |
 | `/api/kashef/visibility/get`, `apply`, `undo` | OPNsense session or API key + separate privilege "Reporting: Kashef recommended settings" | `apply` and `undo`: POST and `confirm=1`, refused to read-only users; `personal=1` as well for DNS; fixed list of settings (`Visibility::ITEMS`), no received value is ever written; refused unless the firewall is a Raqib client |
 | `/api/kashef/zenarmor/get`, `apply`, `undo` | OPNsense session or API key + same privilege "Reporting: Kashef recommended settings" | `apply` and `undo`: POST and `confirm=1`, refused to read-only users; fixed list (`ZenarmorFix::ITEMS`: `cti`, `quic`, `security`, `doh`, `advanced`, `stream`); `advanced` and `stream` only if Zenarmor's licence check (`LicenseUtils::checkLimits`) accepts them, `stream` only for a Raqib client and with `personal=1`; syslog-ng relay of fixed content, listening on the loopback only, no received value is ever written; changes made through Zenarmor's own classes, never by writing its database; policies managed from Zenconsole left alone; undo only touches what is still as `apply` left it |
+| `/api/kashef/rules/get`, `fetch`, `apply`, `confirm`, `rollback`, `undo` | OPNsense session or API key + separate privilege "Firewall: Kashef rule changes" | POST and `confirm=1` (except `get`, `fetch`), refused to read-only users; UUIDs validated by regular expression, at most 500; two operations only (`disable`, `delete`); each rule checked again under the configuration lock (same action and interface; no active block; no gateway, `divert-to`, `reply-to`, tag, `max-*` limit or queue); copy `/conf/kashef/avant-*.xml` (0600) taken first; automatic rollback armed (random 128-bit token); only a file of that folder, with the expected name, can be restored |
 | `configd kashef *` | local root | parameters validated (SHA-256, e-mail address) |
 
 ## Personal data and secrets
@@ -54,11 +56,33 @@ policies still blocked are reopened), syslog-ng relay of fixed content, loopback
 texts inserted as text. Remaining: a local process can write lines tagged "zenarmor" into the relay (127.0.0.1:5140); it
 can already write to `/var/run/log` under any name, so this is no new capability.
 
+## Rule changes (0.12.0)
+
+Attack vectors, analysed before writing the code:
+
+- **Compromised or impersonated Kashef server**: it can only *propose*. The plan is read only on a click, cleaned
+  (operations and UUIDs allow-listed, fields truncated), then each rule is checked again against the local
+  configuration. It can neither add nor widen a rule, nor remove an active block. Still possible: proposing to
+  disable a useful pass rule (loss of access) — the administrator ticks it, and without confirmation the copy comes
+  back within 120 seconds. A pass rule that routes (gateway, `divert-to`, `reply-to`), limits (`max-*`) or tags is
+  never touched: without it, a later rule could send the same traffic outside a VPN or without the limit.
+- **Loss of GUI access** after the filter reload: the timer runs on the firewall (configd, `daemon -f`), not in the
+  browser; it restores the copy and reloads the filter even when the page no longer answers.
+- **Race between "Keep" and the timer**: one file, deleted by one, renamed by the other; only one of them succeeds.
+- **Restoring a file chosen by an attacker**: the pending file can only name `avant-<10 digits>-<8 hex>.xml` in
+  `/conf/kashef`, checked when read.
+- **Forged undo data** (`rules.undo.json`, root only): a deleted rule is put back only if its XML carries the same
+  UUID and no rule with that UUID exists.
+- **Cross-site request**: POST, OPNsense CSRF token, `confirm=1`; separate privilege.
+
+Left: the restore brings back the whole configuration of the moment of the copy — another change made during the
+120 seconds is lost too (stated in the guide).
+
 ## Residual risks
 
 - **Analyse every change** (option, off by default): the sanitised copy leaves without review at each change. It is
   the only case where a copy leaves the firewall without confirmation; it must have been ticked. A compromised Kashef
-  server cannot have anything written on the firewall: at worst it announces a false drop and pushes the
+  server cannot have anything written on the firewall without the administrator: at worst it announces a false drop and pushes the
   administrator back to their own kept configuration. The e-mail goes only to the key's address (verified on the
   server side), never to an address given by the plugin.
 - An unknown element name carrying a secret (third-party plugin) would go through: the copy is shown for that reason.

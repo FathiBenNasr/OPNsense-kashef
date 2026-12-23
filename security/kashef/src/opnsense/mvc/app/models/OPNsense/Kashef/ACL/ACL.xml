@@ -15,4 +15,11 @@
             <pattern>api/kashef/zenarmor/*</pattern>
         </patterns>
     </page-reporting-kashef-visibility>
+    <page-firewall-kashef-rules>
+        <name>Firewall: Kashef rule changes</name>
+        <patterns>
+            <pattern>ui/kashef/*</pattern>
+            <pattern>api/kashef/rules/*</pattern>
+        </patterns>
+    </page-firewall-kashef-rules>
 </acl>
