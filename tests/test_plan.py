@@ -74,7 +74,7 @@ class Plan(unittest.TestCase):
 
     def test_community_key(self):
         k = plugin(403)
-        self.assertIn("community", k.plan()["error"])
+        self.assertIn("request a key", k.plan()["error"])
         self.assertFalse(os.path.exists(k.PLAN))
 
 

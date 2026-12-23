@@ -138,7 +138,7 @@ lire les audits ou activer la journalisation ne donne pas le droit de changer le
 
 La restauration remet **toute** la configuration de l'instant de la copie : un autre changement fait pendant les
 120 secondes est perdu aussi. Les copies de `System > Configuration > Backups` restent un second recours. Une clé
-communautaire ne reçoit pas de plan (le serveur répond 403).
+communautaire demandée depuis le greffon reçoit le plan ; une clé communautaire demandée ailleurs, non (403).
 
 ## Supprimer
 

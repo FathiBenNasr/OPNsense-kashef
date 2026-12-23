@@ -4,6 +4,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+- Guide : une clé communautaire demandée depuis le greffon reçoit le plan de changements (Kashef 1.166.1).
+
 - Captures `cle.png`, `relecture.png`, `rapports.png` et `journalisation.png` refaites sur la 0.11.1 (stargate, OPNsense 26.7.10), compte de banc temporaire supprimé ensuite.
 - `abonnement.png` refaite sur la 0.11.1 (pare-feu client avec abonnement Zenarmor, section seule, nom d'hôte masqué), compte de banc temporaire supprimé ensuite.
 - README : section des réglages recommandés décrite, captures de la licence gratuite et de l'abonnement côte à côte, version 0.11.0.

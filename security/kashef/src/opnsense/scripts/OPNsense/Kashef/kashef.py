@@ -960,7 +960,7 @@ def plan():
             _write(PLAN, json.dumps({"fetched": int(time.time()), "items": []}))
             return {"status": "none"}
         if e.code == 403:
-            return {"error": "this API key cannot fetch change plans (community keys receive the PDF report only)"}
+            return {"error": "this API key cannot fetch change plans: request a key from this page"}
         raise
     out = plan_clean(res, dev)
     _write(PLAN, json.dumps(out))

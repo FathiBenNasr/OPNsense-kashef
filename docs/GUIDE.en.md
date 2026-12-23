@@ -133,7 +133,7 @@ or turning on logging does not give the right to change rules.
 
 The restore brings back the **whole** configuration of the moment of the copy: another change made during the
 120 seconds is lost too. The copies in `System > Configuration > Backups` remain a second way back. A community key
-gets no plan (the server answers 403).
+requested from the plugin gets the plan; one requested elsewhere does not (403).
 
 ## Delete
 
