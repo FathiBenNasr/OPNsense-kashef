@@ -54,13 +54,14 @@ Un rapport d'exemple est en ligne : https://kashef.convergent.tn/exemple
 
 | Composant | Version | Remarque |
 |---|---|---|
-| OPNsense | 26.7, amd64 | version pour laquelle le paquet est construit et essayé |
+| OPNsense | 26.7 (édition communautaire), amd64 | version pour laquelle le paquet est construit et essayé |
+| OPNsense Business Edition | 26.10, amd64 | bâtie sur la 26.7 (26.10.1 : 26.7.10), même base FreeBSD 15 : même paquet ; pas encore essayée sur un pare-feu réel |
 | Python | 3, celui d'OPNsense | bibliothèque standard seulement |
 | Clé d'API Kashef | — | demandée depuis la page du greffon (lien de confirmation par courriel, puis approbation), ou https://kashef.convergent.tn/api-key |
 
 ## Installation
 
-Le greffon vient de notre propre dépôt de paquets, signé. Le paquet est construit pour **OPNsense 26.7, amd64**. En
+Le greffon vient de notre propre dépôt de paquets, signé. Le paquet est construit pour **OPNsense 26.7, amd64**, et vaut aussi pour la **Business Edition 26.10**, bâtie sur la 26.7. En
 root sur le pare-feu (SSH ou option 8 de la console) :
 
 ```sh
