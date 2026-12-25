@@ -14,6 +14,10 @@ server once the administrator has reviewed it, follow the analysis, fetch the re
                                  its score compared with the previous one; a lower score raises an alert
     kashef.py watchstate         the alert, if any, with the list of what changed since the kept configuration
     kashef.py keep               the administrator keeps the change: the current configuration becomes the reference
+    kashef.py enrol              Raqib enrolment: key made here, certificate request sent with the Kashef key
+    kashef.py enrolstatus        follows the request; once signed by Raqib, installs the certificate and the syslog
+                                 destination (raqib_install.php)
+    kashef.py enrolforget        forgets the request and the key made for it (to start again)
 
 Nothing leaves the firewall except on `send`, and `send` only sends the exact bytes shown by `prepare` (same
 SHA-256) — or, when the administrator turned watch-on-change on, on `watch`, which sends the same sanitised copy
@@ -35,15 +39,17 @@ import re
 import secrets
 import sqlite3
 import ssl
+import subprocess
 import sys
 import tarfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.12.1"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.13.0"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
@@ -358,6 +364,14 @@ def zen_join(config, db):
 
 
 # ------------------------------------------------------------------ settings and state
+RAQIB_DIR = os.path.join(STATE_DIR, "raqib")      # 0700: the key made for Raqib, the request, the certificate
+OPENSSL = "/usr/bin/openssl"
+PHP = "/usr/local/bin/php"
+INSTALLER = "/usr/local/opnsense/scripts/OPNsense/Kashef/raqib_install.php"
+CN_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}@[a-z0-9][a-z0-9-]{0,62}$")
+ENROL_ID_RE = re.compile(r"^[0-9a-f]{20}$")
+
+
 def settings(path=None):
     r = ET.parse(path or CONFIG).getroot().find("OPNsense/kashef")
 
@@ -368,7 +382,8 @@ def settings(path=None):
             "language": get("language", "en"), "identity": get("identity", "1") == "1",
             "descriptions": get("descriptions", "0") == "1", "keep_summary": get("keep_summary", "0") == "1",
             "zenarmor": get("zenarmor", "0") == "1",
-            "watch": get("watch", "0") == "1", "notify": get("notify", "1") == "1"}
+            "watch": get("watch", "0") == "1", "notify": get("notify", "1") == "1",
+            "raqib": get("raqib", "https://raqib.convergent.tn").rstrip("/")}
 
 
 def _write(path, data, mode=0o600):
@@ -513,6 +528,128 @@ def keydone():
         except FileNotFoundError:
             pass
     return {"status": "done"}
+
+
+# ------------------------------------------------------------------ Raqib enrolment (0.13.0)
+def _raqib(cfg, method, path, body=None):
+    """A call to Raqib with this firewall's Kashef key: Raqib asks Kashef whose key it is."""
+    if not cfg["raqib"].startswith("https://"):
+        raise ValueError("the Raqib server must be an https:// address")
+    if not re.match(r"^rs_[A-Za-z0-9_-]{30,80}$", cfg["apikey"]):
+        raise ValueError("no valid API key in the settings")
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(cfg["raqib"] + path, data=data, method=method,
+                                 headers={"Authorization": "Bearer " + cfg["apikey"], "User-Agent": "os-kashef/" + VERSION,
+                                          "Content-Type": "application/json", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=60, context=ssl.create_default_context()) as r:
+        out = r.read(256 * 1024)
+    return json.loads(out) if out else {}
+
+
+def _openssl(*args, data=None):
+    """openssl with an argument list, never a shell; -> standard output."""
+    r = subprocess.run([OPENSSL, *args], input=data, capture_output=True, timeout=60, check=False)
+    if r.returncode != 0:
+        raise ValueError("openssl " + args[0] + " failed")
+    return r.stdout
+
+
+def pubkey_fingerprint(pem):
+    """SHA-256 of a public key (SubjectPublicKeyInfo, DER), in the same form Raqib shows next to the request."""
+    import base64
+    body = "".join(ln for ln in pem.decode("ascii").splitlines() if ln and not ln.startswith("-----"))
+    h = hashlib.sha256(base64.b64decode(body)).hexdigest()
+    return ":".join(h[i:i + 4] for i in range(0, 64, 4))
+
+
+def _enrol_state():
+    try:
+        with open(os.path.join(RAQIB_DIR, "enrol.json"), encoding="utf-8") as fh:
+            st = json.load(fh)
+        return st if isinstance(st, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _enrol_save(st):
+    os.makedirs(RAQIB_DIR, mode=0o700, exist_ok=True)
+    _write(os.path.join(RAQIB_DIR, "enrol.json"), json.dumps(st))
+
+
+def enrol(path=None):
+    """The private key is made here and never leaves the firewall; Raqib receives a certificate request, and an
+    administrator at Raqib approves it after comparing the key fingerprint shown here."""
+    cfg = settings(path)
+    ext = device_id()
+    host = info(path)["hostname"]
+    name = _raqib(cfg, "POST", "/api/v1/enrol/name", {"external_id": ext, "hostname": host})
+    cn = str(name.get("cn", ""))
+    if not CN_RE.match(cn):
+        raise ValueError("Raqib answered an invalid certificate name")
+    os.makedirs(RAQIB_DIR, mode=0o700, exist_ok=True)
+    os.chmod(RAQIB_DIR, 0o700)
+    key = os.path.join(RAQIB_DIR, "raqib.key")
+    old = os.umask(0o077)
+    try:
+        _openssl("genpkey", "-algorithm", "EC", "-pkeyopt", "ec_paramgen_curve:P-256", "-out", key + ".new")
+        os.chmod(key + ".new", 0o600)
+        csr = _openssl("req", "-new", "-key", key + ".new", "-subj", "/CN=" + cn + "/O=Raqib")
+    finally:
+        os.umask(old)
+    fp = pubkey_fingerprint(_openssl("pkey", "-in", key + ".new", "-pubout"))
+    res = _raqib(cfg, "POST", "/api/v1/enrol", {"external_id": ext, "hostname": host, "csr": csr.decode("ascii")})
+    if not ENROL_ID_RE.match(str(res.get("id", ""))) or res.get("fingerprint") != fp:
+        raise ValueError("Raqib did not record this key: start again")
+    os.replace(key + ".new", key)
+    _enrol_save({"id": res["id"], "cn": cn, "fingerprint": fp, "status": "pending", "server": cfg["raqib"], "ext": ext})
+    return {"status": "pending", "cn": cn, "fingerprint": fp}
+
+
+def enrolstatus(path=None, install=True):
+    st = _enrol_state()
+    if not st.get("id"):
+        return {"status": "none"}
+    if st.get("status") == "installed":
+        return {"status": "installed", "cn": st["cn"], "fingerprint": st["fingerprint"]}
+    cfg = settings(path)
+    if st.get("server") != cfg["raqib"] or not ENROL_ID_RE.match(st["id"]):
+        raise ValueError("the Raqib server changed since the request: start again")
+    res = _raqib(cfg, "GET", f"/api/v1/enrol/{st['id']}?external_id={urllib.parse.quote(st['ext'], safe='')}")
+    status = str(res.get("status", "unknown"))
+    out = {"status": status, "cn": st["cn"], "fingerprint": st["fingerprint"]}
+    if status != "signed":
+        return out
+    chain = str(res.get("certificate", "")).encode("ascii", "replace")
+    key = os.path.join(RAQIB_DIR, "raqib.key")
+    # the certificate must carry this firewall's key and the name asked for, whatever the server says
+    if pubkey_fingerprint(_openssl("x509", "-pubkey", "-noout", data=chain)) != st["fingerprint"] \
+            or pubkey_fingerprint(_openssl("pkey", "-in", key, "-pubout")) != st["fingerprint"]:
+        raise ValueError("the certificate does not match the key made here: refused")
+    subject = _openssl("x509", "-noout", "-subject", "-nameopt", "RFC2253", data=chain).decode().strip()
+    if not re.match(r"^subject=(O=Raqib,)?CN=" + re.escape(st["cn"]) + r"(,O=Raqib)?$", subject):
+        raise ValueError("the certificate does not carry the name asked for: refused")
+    _write(os.path.join(RAQIB_DIR, "raqib.pem"), chain)
+    if not install:
+        return out
+    r = subprocess.run([PHP, INSTALLER, st["cn"]], capture_output=True, timeout=300, check=False)
+    try:
+        done = json.loads(r.stdout.decode("utf-8", "replace").strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        done = {"error": "the installer gave no answer"}
+    if r.returncode != 0 or "error" in done:
+        return dict(out, status="install_failed", error=str(done.get("error", "installer failed"))[:300])
+    st["status"] = "installed"
+    _enrol_save(st)
+    return dict(out, status="installed", **{k: done[k] for k in ("ca", "cert", "destination") if k in done})
+
+
+def enrolforget():
+    for n in ("enrol.json", "raqib.key", "raqib.key.new", "raqib.pem"):
+        try:
+            os.remove(os.path.join(RAQIB_DIR, n))
+        except FileNotFoundError:
+            pass
+    return {"status": "none"}
 
 
 # ------------------------------------------------------------------ actions
@@ -1003,9 +1140,16 @@ def main(argv):
             out = reverted()
         elif argv[:1] == ["plan"]:
             out = plan()
+        elif argv[:1] == ["enrol"]:
+            out = enrol()
+        elif argv[:1] == ["enrolstatus"]:
+            out = enrolstatus()
+        elif argv[:1] == ["enrolforget"]:
+            out = enrolforget()
         else:
             out = {"error": "usage: kashef.py prepare | send <sha256> | status | delete <id> | info | keyrequest E N O | "
-                            "keystatus | keydone | watch [--settle] | watchstate | keep | reverted | plan"}
+                            "keystatus | keydone | watch [--settle] | watchstate | keep | reverted | plan | enrol | "
+                            "enrolstatus | enrolforget"}
     except urllib.error.HTTPError as e:
         detail = e.read(2000).decode("utf-8", "replace")
         try:

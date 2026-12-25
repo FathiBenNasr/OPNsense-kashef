@@ -88,6 +88,40 @@
             });
         });
         $("#keyCheckAct").click(keyCheck);
+
+        // Raqib enrolment (0.13.0)
+        var enrolTimer = null;
+        function enrolShow(d) {
+            var box = $("#kashef_enrolstate").empty(), st = d.status || "none";
+            $("#enrol_progress").removeClass("fa fa-spinner fa-pulse");
+            if (d.error) { box.append($("<p class='alert alert-danger'>").text(d.error)); }
+            if (st === "none") { $("#enrolAct").show(); $("#enrolCheckAct, #enrolForgetAct").hide(); return; }
+            $("#enrolAct").hide();
+            $("#enrolCheckAct").toggle(st !== "installed");
+            $("#enrolForgetAct").show();
+            if (d.cn) {
+                box.append($("<p>").text(K.en_cn + " ").append($("<code>").text(d.cn)));
+                box.append($("<p>").text(K.en_fp + " ").append($("<code>").text(d.fingerprint)));
+            }
+            var msg = K["en_st_" + st] || st;
+            box.append($("<p class='alert " + (st === "installed" ? "alert-success" : st === "refused" ||
+                st === "install_failed" ? "alert-danger" : "alert-info") + "'>").text(msg));
+            if (["pending", "approved", "signed"].indexOf(st) >= 0) {
+                if (!enrolTimer) { enrolTimer = setInterval(enrolCheck, 60000); }
+            } else if (enrolTimer) { clearInterval(enrolTimer); enrolTimer = null; }
+        }
+        function enrolCheck() { ajaxCall("/api/kashef/service/enrolstatus", {}, enrolShow); }
+        $("#enrolAct").click(function () {
+            if (!window.confirm(K.en_confirm)) { return; }
+            $("#enrol_progress").addClass("fa fa-spinner fa-pulse");
+            ajaxCall("/api/kashef/service/enrol", {"confirm": "1"}, enrolShow);
+        });
+        $("#enrolCheckAct").click(enrolCheck);
+        $("#enrolForgetAct").click(function () {
+            if (!window.confirm(K.en_forget_confirm)) { return; }
+            ajaxCall("/api/kashef/service/enrolforget", {"confirm": "1"}, enrolShow);
+        });
+        enrolCheck();
         function privacyLink() {
             var srv = ($("#kashef\\.server").val() || "https://kashef.convergent.tn").replace(/\/$/, "");
             $("#kashef_privacy").attr("href", srv + "/privacy");
@@ -547,6 +581,15 @@
         <tfoot><tr><td colspan="5"></td><td><button type="button" class="btn btn-xs btn-default" id="kashef_delsel" disabled
             title="{{ k['delete_sel'] }}" aria-label="{{ k['delete_sel'] }}"><span class="fa fa-fw fa-trash-o"></span></button></td></tr></tfoot>
     </table>
+</div>
+
+<div class="content-box" id="kashef_enrol" style="padding: 1em;">
+    <h2 style="margin-top:0">{{ k['en_title'] }}</h2>
+    <p>{{ k['en_intro'] }}</p>
+    <div id="kashef_enrolstate" aria-live="polite"></div>
+    <button class="btn btn-primary" id="enrolAct" type="button">{{ k['en_start'] }} <i id="enrol_progress"></i></button>
+    <button class="btn btn-default" id="enrolCheckAct" type="button" style="display:none">{{ k['en_check'] }}</button>
+    <button class="btn btn-default" id="enrolForgetAct" type="button" style="display:none">{{ k['en_forget'] }}</button>
 </div>
 
 <div class="content-box" id="kashef_visibility" style="padding: 1em; display:none">

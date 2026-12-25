@@ -85,6 +85,20 @@ the configuration, with a check every 15 minutes. The last analysis's state is i
 `/var/db/kashef/state.json`; the OPNsense system log keeps the `configd` messages ("Kashef: …"). One analysis is
 followed at a time: preparing a new one replaces the pending copy.
 
+### Raqib enrolment (0.13.0)
+
+The **Raqib enrolment** section of the page sends the firewall's logs to Raqib without copying any file:
+1. **Request the enrolment** makes a key on the firewall and sends a certificate request with the Kashef key of the
+   settings (field **Raqib server**, `https://raqib.convergent.tn` by default).
+2. The page shows the certificate name and the **key fingerprint**: give it to Raqib's administrator, who approves the
+   request in Raqib after comparing it.
+3. The page checks every minute. Once the certificate is signed, it installs Raqib's CA, the certificate and the TLS
+   syslog destination (`raqib-collect.convergent.tn:6514`, RFC 5424, level info and above, every application). It
+   then reloads the trust store and syslog.
+
+**Start again** forgets the request and the key made for it; what is already installed stays. Rule logging is set in
+the "Settings recommended by Kashef" section.
+
 ## Upgrade
 
 **System › Firmware**, with the OPNsense updates. Settings are kept; a pending copy

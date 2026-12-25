@@ -11,6 +11,19 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 - README : section des réglages recommandés décrite, captures de la licence gratuite et de l'abonnement côte à côte, version 0.11.0.
 - Captures refaites pour la 0.11.0 (section fusionnée, réglages Zenarmor grisés sans licence ; `abonnement.png` : la même section sur un pare-feu avec abonnement) ; le banc vérifie aussi le refus de l'API Zenarmor sans le privilège.
 
+## [0.13.0] — 2026-12-25
+
+### Ajouté
+
+- **Inscription à Raqib** (demande du propriétaire) : un bouton envoie les journaux du pare-feu à Raqib sans copier
+  aucun fichier.
+  - La clé privée est créée sur le pare-feu et ne le quitte pas.
+  - Une demande de certificat part avec la clé Kashef du pare-feu ; la page affiche l'empreinte de la clé, que
+    l'administrateur de Raqib compare avant d'approuver.
+  - Une fois le certificat signé, la page installe l'autorité de Raqib, le certificat et la destination syslog TLS.
+  - Un certificat qui ne porte pas cette clé ou ce nom est refusé.
+- Réglage **Serveur Raqib** (`https://raqib.convergent.tn` par défaut). Nécessite Raqib 0.82.0 et Kashef 1.191.0.
+
 ## [0.12.1] — 2026-12-23
 
 ### Corrigé

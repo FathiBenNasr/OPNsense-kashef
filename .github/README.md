@@ -54,13 +54,14 @@ A sample report is online: https://kashef.convergent.tn/sample
 
 | Component | Version | Note |
 |---|---|---|
-| OPNsense | 26.7, amd64 | the version the package is built for and tried on |
+| OPNsense | 26.7 (community edition), amd64 | the version the package is built for and tried on |
+| OPNsense Business Edition | 26.10, amd64 | built on 26.7 (26.10.1: 26.7.10), same FreeBSD 15 base: same package; not yet tried on a real firewall |
 | Python | 3, OPNsense's | standard library only |
 | Kashef API key | — | requested from the plugin page (confirmation link by e-mail, then approval), or https://kashef.convergent.tn/api-key |
 
 ## Installation
 
-The plugin comes from our own signed package repository. The package is built for **OPNsense 26.7, amd64**. As root on
+The plugin comes from our own signed package repository. The package is built for **OPNsense 26.7, amd64**, and also fits the **Business Edition 26.10**, which is built on 26.7. As root on
 the firewall (SSH or console option 8):
 
 ```sh

@@ -12,6 +12,12 @@
         <help>Request a free key at https://kashef.convergent.tn/api-key (approved by hand).</help>
     </field>
     <field>
+        <id>kashef.raqib</id>
+        <label>Raqib server</label>
+        <type>text</type>
+        <help>The Raqib log service this firewall enrols with (https only). Used only by the Raqib enrolment button.</help>
+    </field>
+    <field>
         <id>kashef.language</id>
         <label>Report language</label>
         <type>dropdown</type>

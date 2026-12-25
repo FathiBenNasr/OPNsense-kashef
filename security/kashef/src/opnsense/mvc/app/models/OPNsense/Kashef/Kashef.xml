@@ -49,6 +49,12 @@
             <Required>Y</Required>
             <Default>1</Default>
         </notify>
+        <raqib type="UrlField">
+            <Required>Y</Required>
+            <Default>https://raqib.convergent.tn</Default>
+            <Mask>/^https:\/\/[A-Za-z0-9.-]+(:[0-9]{1,5})?\/?$/</Mask>
+            <ValidationMessage>An https:// address without a path, e.g. https://raqib.convergent.tn.</ValidationMessage>
+        </raqib>
         <visibility_undo type="TextField">
             <Mask>/^[A-Za-z0-9+\/=]*$/</Mask>
         </visibility_undo>

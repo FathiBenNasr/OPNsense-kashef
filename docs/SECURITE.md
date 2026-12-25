@@ -22,6 +22,7 @@
 | `/api/kashef/visibility/get`, `apply`, `undo` | session ou clé d'API OPNsense + privilège distinct « Reporting: Kashef recommended settings » | `apply` et `undo` : POST et `confirm=1`, refusés en lecture seule ; `personal=1` de plus pour le DNS ; liste fixe de réglages (`Visibility::ITEMS`), aucune valeur reçue n'est écrite ; refus si le pare-feu n'est pas client de Raqib |
 | `/api/kashef/zenarmor/get`, `apply`, `undo` | session ou clé d'API OPNsense + même privilège « Reporting: Kashef recommended settings » | `apply` et `undo` : POST et `confirm=1`, refusés en lecture seule ; liste fixe (`ZenarmorFix::ITEMS` : `cti`, `quic`, `security`, `doh`, `advanced`, `stream`) ; `advanced` et `stream` seulement si la vérification de licence de Zenarmor (`LicenseUtils::checkLimits`) l'accepte, `stream` seulement pour un client de Raqib et avec `personal=1` ; relais syslog-ng au contenu fixe, en écoute sur la boucle locale seulement, aucune valeur reçue n'est écrite ; changements faits par les classes de Zenarmor, jamais en écrivant sa base ; politiques gérées par Zenconsole laissées telles quelles ; l'annulation ne touche que ce qui est encore dans l'état laissé par `apply` |
 | `/api/kashef/rules/get`, `fetch`, `apply`, `confirm`, `rollback`, `undo` | session ou clé d'API OPNsense + privilège distinct « Firewall: Kashef rule changes » | POST et `confirm=1` (sauf `get`, `fetch`), refusés en lecture seule ; UUID validés par expression régulière, 500 au plus ; deux opérations seulement (`disable`, `delete`) ; chaque règle revérifiée sous le verrou de la configuration (même action, même interface ; pas de blocage actif ; ni passerelle, `divert-to`, `reply-to`, marque, limite `max-*` ou file d'attente) ; copie `/conf/kashef/avant-*.xml` en 0600 prise avant ; retour arrière automatique armé (jeton aléatoire de 128 bits) ; seul un fichier de ce dossier, au nom attendu, peut être restauré |
+| `/api/kashef/service/enrol`, `enrolstatus`, `enrolforget` (0.13.0) | session ou clé d'API OPNsense + privilège « Reporting: Kashef audit » | POST ; `enrol` et `enrolforget` : `confirm=1` ; aucun paramètre reçu (nom, serveur et clé lus dans la configuration) |
 | `configd kashef *` | root local | paramètre unique validé (SHA-256) |
 
 ## Données personnelles et secrets
@@ -80,6 +81,21 @@ Analyse des vecteurs, menée avant d'écrire le code :
 
 Reste : la restauration remet toute la configuration du moment de la copie — un autre changement fait pendant les
 120 secondes est perdu aussi (écrit dans le guide).
+
+## Inscription à Raqib (0.13.0)
+
+- **La clé privée ne quitte jamais le pare-feu.** Elle est créée par `openssl genpkey` (EC P-256) dans
+  `/var/db/kashef/raqib/` (dossier 0700, fichier 0600). Seule une demande de certificat part vers Raqib, avec la clé
+  Kashef du pare-feu ; `openssl` est lancé avec une liste d'arguments, jamais par un shell.
+- **Rien ne s'installe sur la seule parole du serveur.** Le certificat reçu doit porter la clé créée ici (empreinte
+  SHA-256 comparée) et le nom demandé ; sinon il est refusé et rien n'est écrit. L'installation (`raqib_install.php`)
+  revérifie que le certificat va avec la clé. Elle n'ajoute l'autorité et le certificat que s'ils manquent (comparés
+  par empreinte) et ne touche qu'à la destination syslog `raqib-collect.convergent.tn`.
+- **Côté Raqib**, une clé Kashef divulguée ne suffit pas : un administrateur approuve chaque demande après avoir
+  comparé l'empreinte affichée par cette page, et l'autorité signe sur un hôte que l'interface web de Raqib ne voit
+  pas.
+- Le nom du certificat vient de Raqib : il est validé par expression régulière (`pare-feu@client`) avant d'entrer
+  dans la demande.
 
 ## Risques résiduels
 

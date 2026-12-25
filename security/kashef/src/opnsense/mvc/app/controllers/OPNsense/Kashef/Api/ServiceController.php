@@ -140,6 +140,34 @@ class ServiceController extends ApiControllerBase
     }
 
     /**
+     * Raqib enrolment (0.13.0): a key made on the firewall, a certificate request sent with the Kashef key; Raqib's
+     * administrator approves it, Raqib signs it, enrolstatus installs it. Every step is a POST.
+     */
+    public function enrolAction()
+    {
+        if (!$this->request->isPost() || $this->request->getPost('confirm') !== '1') {
+            return ['error' => 'POST and confirmation required'];
+        }
+        return $this->run('enrol');
+    }
+
+    public function enrolstatusAction()
+    {
+        if (!$this->request->isPost()) {
+            return ['error' => 'POST required'];
+        }
+        return $this->run('enrolstatus');
+    }
+
+    public function enrolforgetAction()
+    {
+        if (!$this->request->isPost() || $this->request->getPost('confirm') !== '1') {
+            return ['error' => 'POST and confirmation required'];
+        }
+        return $this->run('enrolforget');
+    }
+
+    /**
      * Watch-on-change: the alert (score lower than the kept configuration's) and what changed since.
      */
     public function watchstateAction()

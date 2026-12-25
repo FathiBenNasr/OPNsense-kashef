@@ -1154,6 +1154,118 @@ class Texts
             'Regeln wiederhergestellt.',
             'Reglas restauradas.',
             'Regole ripristinate.'],
+        'en_title' => ['Raqib enrolment',
+            'Inscription à Raqib',
+            'Raqib-Anmeldung',
+            'Inscripción en Raqib',
+            'Iscrizione a Raqib'],
+        'en_intro' => [
+            'Sends this firewall\'s logs to Raqib, the log service that goes with Kashef. The private key is made ' .
+                'on this firewall and never leaves it: Raqib receives only a certificate request, sent with this ' .
+                'firewall\'s Kashef key. An administrator at Raqib approves it after comparing the key fingerprint ' .
+                'shown below; the certificate, Raqib\'s authority and the TLS syslog destination are then installed ' .
+                'here.',
+            'Envoie les journaux de ce pare-feu à Raqib, le service de journaux associé à Kashef. La clé privée ' .
+                'est créée sur ce pare-feu et ne le quitte jamais : Raqib ne reçoit qu\'une demande de certificat, ' .
+                'envoyée avec la clé Kashef de ce pare-feu. Un administrateur de Raqib l\'approuve après avoir ' .
+                'comparé l\'empreinte de la clé affichée ci-dessous ; le certificat, l\'autorité de Raqib et la ' .
+                'destination syslog TLS sont ensuite installés ici.',
+            'Sendet die Protokolle dieser Firewall an Raqib, den Protokolldienst zu Kashef. Der private Schlüssel ' .
+                'wird auf dieser Firewall erzeugt und verlässt sie nie: Raqib erhält nur eine Zertifikatsanfrage, ' .
+                'gesendet mit dem Kashef-Schlüssel dieser Firewall. Ein Raqib-Administrator genehmigt sie, nachdem ' .
+                'er ' .
+                'den unten angezeigten Schlüssel-Fingerabdruck verglichen hat; danach werden Zertifikat, Raqibs ' .
+                'Zertifizierungsstelle und das TLS-Syslog-Ziel hier eingerichtet.',
+            'Envía los registros de este cortafuegos a Raqib, el servicio de registros asociado a Kashef. La ' .
+                'clave privada se crea en este cortafuegos y nunca sale de él: Raqib solo recibe una solicitud de ' .
+                'certificado, enviada con la clave Kashef de este cortafuegos. Un administrador de Raqib la aprueba ' .
+                'tras comparar la huella de la clave mostrada abajo; después se instalan aquí el certificado, la ' .
+                'autoridad de Raqib y el destino syslog TLS.',
+            'Invia i log di questo firewall a Raqib, il servizio di log associato a Kashef. La chiave privata ' .
+                'viene creata su questo firewall e non lo lascia mai: Raqib riceve solo una richiesta di ' .
+                'certificato, ' .
+                'inviata con la chiave Kashef di questo firewall. Un amministratore di Raqib la approva dopo aver ' .
+                'confrontato l\'impronta della chiave mostrata qui sotto; poi qui vengono installati il certificato, ' .
+                'l\'autorità di Raqib e la destinazione syslog TLS.'],
+        'en_start' => ['Request the enrolment',
+            'Demander l\'inscription',
+            'Anmeldung anfragen',
+            'Solicitar la inscripción',
+            'Richiedere l\'iscrizione'],
+        'en_check' => ['Check the request',
+            'Vérifier la demande',
+            'Anfrage prüfen',
+            'Comprobar la solicitud',
+            'Verificare la richiesta'],
+        'en_forget' => ['Start again',
+            'Recommencer',
+            'Neu beginnen',
+            'Empezar de nuevo',
+            'Ricominciare'],
+        'en_confirm' => [
+            'Create a key on this firewall and send a certificate request to Raqib with this firewall\'s Kashef ' .
+                'key?',
+            'Créer une clé sur ce pare-feu et envoyer une demande de certificat à Raqib avec la clé Kashef de ce ' .
+                'pare-feu ?',
+            'Einen Schlüssel auf dieser Firewall erzeugen und mit ihrem Kashef-Schlüssel eine Zertifikatsanfrage ' .
+                'an Raqib senden?',
+            '¿Crear una clave en este cortafuegos y enviar a Raqib una solicitud de certificado con la clave ' .
+                'Kashef de este cortafuegos?',
+            'Creare una chiave su questo firewall e inviare a Raqib una richiesta di certificato con la chiave ' .
+                'Kashef di questo firewall?'],
+        'en_forget_confirm' => ['Forget this request and the key made for it? What is already installed stays.',
+            'Oublier cette demande et la clé créée pour elle ? Ce qui est déjà installé reste.',
+            'Diese Anfrage und den dafür erzeugten Schlüssel vergessen? Bereits Eingerichtetes bleibt.',
+            '¿Olvidar esta solicitud y la clave creada para ella? Lo ya instalado se queda.',
+            'Dimenticare questa richiesta e la chiave creata per essa? Ciò che è già installato resta.'],
+        'en_cn' => ['Certificate name:',
+            'Nom du certificat :',
+            'Zertifikatsname:',
+            'Nombre del certificado:',
+            'Nome del certificato:'],
+        'en_fp' => ['Key fingerprint (give it to Raqib\'s administrator):',
+            'Empreinte de la clé (à communiquer à l\'administrateur de Raqib) :',
+            'Schlüssel-Fingerabdruck (dem Raqib-Administrator nennen):',
+            'Huella de la clave (comuníquela al administrador de Raqib):',
+            'Impronta della chiave (da comunicare all\'amministratore di Raqib):'],
+        'en_st_pending' => [
+            'Waiting for Raqib\'s administrator to approve the request. This page checks again every minute.',
+            'En attente de l\'approbation de l\'administrateur de Raqib. Cette page vérifie à nouveau chaque minute.',
+            'Wartet auf die Genehmigung durch den Raqib-Administrator. Diese Seite prüft jede Minute erneut.',
+            'Esperando la aprobación del administrador de Raqib. Esta página vuelve a comprobar cada minuto.',
+            'In attesa dell\'approvazione dell\'amministratore di Raqib. Questa pagina ricontrolla ogni minuto.'],
+        'en_st_approved' => ['Approved: Raqib is signing the certificate.',
+            'Approuvée : Raqib signe le certificat.',
+            'Genehmigt: Raqib signiert das Zertifikat.',
+            'Aprobada: Raqib está firmando el certificado.',
+            'Approvata: Raqib sta firmando il certificato.'],
+        'en_st_signed' => ['Signed: installing.',
+            'Signée : installation en cours.',
+            'Signiert: wird eingerichtet.',
+            'Firmada: instalando.',
+            'Firmata: installazione in corso.'],
+        'en_st_installed' => [
+            'Installed: this firewall sends its logs to Raqib over TLS (System › Settings › Logging › Remote).',
+            'Installée : ce pare-feu envoie ses journaux à Raqib en TLS (Système › Paramètres › Journalisation › ' .
+                'Destinations distantes).',
+            'Eingerichtet: diese Firewall sendet ihre Protokolle per TLS an Raqib (System › Einstellungen › ' .
+                'Protokollierung › Remote).',
+            'Instalada: este cortafuegos envía sus registros a Raqib por TLS (Sistema › Ajustes › Registro › Remoto).',
+            'Installata: questo firewall invia i suoi log a Raqib via TLS (Sistema › Impostazioni › Logging › ' .
+                'Remoto).'],
+        'en_st_refused' => ['Refused by Raqib\'s administrator. Start again once you have spoken with them.',
+            'Refusée par l\'administrateur de Raqib. Recommencez après avoir échangé avec lui.',
+            'Vom Raqib-Administrator abgelehnt. Nach Rücksprache neu beginnen.',
+            'Rechazada por el administrador de Raqib. Empiece de nuevo tras hablar con él.',
+            'Rifiutata dall\'amministratore di Raqib. Ricominciare dopo averne parlato con lui.'],
+        'en_st_install_failed' => [
+            'The certificate was received but could not be installed; see the error above and the system log.',
+            'Le certificat a été reçu mais n\'a pas pu être installé ; voir l\'erreur ci-dessus et le journal système.',
+            'Das Zertifikat wurde empfangen, konnte aber nicht eingerichtet werden; siehe Fehler oben und ' .
+                'Systemprotokoll.',
+            'El certificado se recibió pero no pudo instalarse; vea el error de arriba y el registro del sistema.',
+            'Il certificato è stato ricevuto ma non è stato possibile installarlo; vedere l\'errore sopra e il ' .
+                'log di sistema.'],
     ];
 
     public static function lang($gui)

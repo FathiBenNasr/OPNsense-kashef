@@ -85,6 +85,20 @@ chaque enregistrement de la configuration, avec une vérification toutes les 15 
 `/var/db/kashef/state.json` ; le journal système d'OPNsense garde les messages `configd` (« Kashef: … »). Une seule
 analyse est suivie à la fois : en préparer une nouvelle remplace la copie en attente.
 
+### Inscription à Raqib (0.13.0)
+
+La section **Inscription à Raqib** de la page envoie les journaux du pare-feu à Raqib sans copier aucun fichier :
+1. **Demander l'inscription** crée une clé sur le pare-feu et envoie une demande de certificat avec la clé Kashef des
+   réglages (champ **Serveur Raqib**, `https://raqib.convergent.tn` par défaut).
+2. La page affiche le nom du certificat et l'**empreinte de la clé** : communiquez-la à l'administrateur de Raqib, qui
+   l'approuve dans Raqib après l'avoir comparée.
+3. La page vérifie chaque minute. Une fois le certificat signé, elle installe l'autorité de Raqib, le certificat et la
+   destination syslog TLS (`raqib-collect.convergent.tn:6514`, RFC 5424, niveau info et plus, toutes les applications).
+   Elle recharge ensuite le magasin de confiance et syslog.
+
+**Recommencer** oublie la demande et la clé créée pour elle ; ce qui est déjà installé reste. La journalisation des
+règles se règle dans la section « Réglages recommandés par Kashef ».
+
 ## Mise à jour
 
 **Système › Firmware**, avec les mises à jour d'OPNsense. Les réglages sont conservés ; une

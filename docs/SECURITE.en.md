@@ -22,6 +22,7 @@
 | `/api/kashef/visibility/get`, `apply`, `undo` | OPNsense session or API key + separate privilege "Reporting: Kashef recommended settings" | `apply` and `undo`: POST and `confirm=1`, refused to read-only users; `personal=1` as well for DNS; fixed list of settings (`Visibility::ITEMS`), no received value is ever written; refused unless the firewall is a Raqib client |
 | `/api/kashef/zenarmor/get`, `apply`, `undo` | OPNsense session or API key + same privilege "Reporting: Kashef recommended settings" | `apply` and `undo`: POST and `confirm=1`, refused to read-only users; fixed list (`ZenarmorFix::ITEMS`: `cti`, `quic`, `security`, `doh`, `advanced`, `stream`); `advanced` and `stream` only if Zenarmor's licence check (`LicenseUtils::checkLimits`) accepts them, `stream` only for a Raqib client and with `personal=1`; syslog-ng relay of fixed content, listening on the loopback only, no received value is ever written; changes made through Zenarmor's own classes, never by writing its database; policies managed from Zenconsole left alone; undo only touches what is still as `apply` left it |
 | `/api/kashef/rules/get`, `fetch`, `apply`, `confirm`, `rollback`, `undo` | OPNsense session or API key + separate privilege "Firewall: Kashef rule changes" | POST and `confirm=1` (except `get`, `fetch`), refused to read-only users; UUIDs validated by regular expression, at most 500; two operations only (`disable`, `delete`); each rule checked again under the configuration lock (same action and interface; no active block; no gateway, `divert-to`, `reply-to`, tag, `max-*` limit or queue); copy `/conf/kashef/avant-*.xml` (0600) taken first; automatic rollback armed (random 128-bit token); only a file of that folder, with the expected name, can be restored |
+| `/api/kashef/service/enrol`, `enrolstatus`, `enrolforget` (0.13.0) | OPNsense session or API key + "Reporting: Kashef audit" privilege | POST; `enrol` and `enrolforget`: `confirm=1`; no parameter taken (name, server and key read from the configuration) |
 | `configd kashef *` | local root | parameters validated (SHA-256, e-mail address) |
 
 ## Personal data and secrets
@@ -77,6 +78,20 @@ Attack vectors, analysed before writing the code:
 
 Left: the restore brings back the whole configuration of the moment of the copy — another change made during the
 120 seconds is lost too (stated in the guide).
+
+## Raqib enrolment (0.13.0)
+
+- **The private key never leaves the firewall.** `openssl genpkey` (EC P-256) makes it in `/var/db/kashef/raqib/`
+  (folder 0700, file 0600). Only a certificate request goes to Raqib, with the firewall's Kashef key; `openssl` runs
+  with an argument list, never through a shell.
+- **Nothing is installed on the server's word alone.** The certificate received must carry the key made here (SHA-256
+  fingerprint compared) and the name asked for, or it is refused and nothing is written. The installer
+  (`raqib_install.php`) checks again that certificate and key match. It adds the CA and the certificate only when
+  missing (compared by fingerprint) and touches only the `raqib-collect.convergent.tn` syslog destination.
+- **On Raqib's side**, a leaked Kashef key is not enough: an administrator approves each request after comparing the
+  fingerprint this page shows, and the CA signs on a host that Raqib's web interface cannot reach.
+- The certificate name comes from Raqib: a regular expression (`firewall@client`) checks it before it goes into the
+  request.
 
 ## Residual risks
 
