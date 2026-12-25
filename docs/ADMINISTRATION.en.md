@@ -96,6 +96,9 @@ The **Raqib enrolment** section of the page sends the firewall's logs to Raqib w
    syslog destination (`raqib-collect.convergent.tn:6514`, RFC 5424, level info and above, every application). It
    then reloads the trust store and syslog.
 
+A firewall that already sends its logs to Raqib (enabled TLS destination, certificate issued by Raqib) is recognised:
+the section shows "Already enrolled" with the certificate name and its end date, and offers no new request.
+
 **Start again** forgets the request and the key made for it; what is already installed stays. Rule logging is set in
 the "Settings recommended by Kashef" section.
 

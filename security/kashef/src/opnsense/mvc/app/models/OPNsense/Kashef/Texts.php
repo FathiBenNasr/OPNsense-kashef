@@ -1256,6 +1256,16 @@ class Texts
             'Remoto).',
             'Installata: questo firewall invia i suoi log a Raqib via TLS (Sistema › Impostazioni › Logging › ' .
                 'Remoto).'],
+        'en_st_enrolled' => [
+            'Already enrolled: this firewall sends its logs to Raqib over TLS with a certificate issued by Raqib.',
+            'Déjà inscrit : ce pare-feu envoie ses journaux à Raqib en TLS avec un certificat émis par Raqib.',
+            'Bereits angemeldet: diese Firewall sendet ihre Protokolle per TLS mit einem von Raqib ' .
+                'ausgestellten Zertifikat an Raqib.',
+            'Ya inscrito: este cortafuegos envía sus registros a Raqib por TLS con un certificado emitido por ' .
+                'Raqib.',
+            'Già iscritto: questo firewall invia i suoi log a Raqib via TLS con un certificato emesso da Raqib.'],
+        'en_until' => ['Certificate valid until', 'Certificat valable jusqu\'au', 'Zertifikat gültig bis',
+            'Certificado válido hasta', 'Certificato valido fino al'],
         'en_st_refused' => ['Refused by Raqib\'s administrator. Start again once you have spoken with them.',
             'Refusée par l\'administrateur de Raqib. Recommencez après avoir échangé avec lui.',
             'Vom Raqib-Administrator abgelehnt. Nach Rücksprache neu beginnen.',

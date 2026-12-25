@@ -11,6 +11,15 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 - README : section des réglages recommandés décrite, captures de la licence gratuite et de l'abonnement côte à côte, version 0.11.0.
 - Captures refaites pour la 0.11.0 (section fusionnée, réglages Zenarmor grisés sans licence ; `abonnement.png` : la même section sur un pare-feu avec abonnement) ; le banc vérifie aussi le refus de l'API Zenarmor sans le privilège.
 
+## [0.13.3] — 2026-12-25
+
+### Ajouté
+
+- **Pare-feu déjà inscrit reconnu** (demande du propriétaire) : quand une destination syslog TLS active utilise un
+  certificat émis par Raqib (inscription par cette page ou à la main), la section « Inscription à Raqib » affiche
+  « Déjà inscrit », le nom du certificat et sa date de fin, sans bouton de demande. Une demande y est refusée sur le
+  pare-feu même, sans rien envoyer à Raqib ni créer de clé.
+
 ## [0.13.2] — 2026-12-25
 
 ### Corrigé

@@ -49,7 +49,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.13.2"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.13.3"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
@@ -576,10 +576,40 @@ def _enrol_save(st):
     _write(os.path.join(RAQIB_DIR, "enrol.json"), json.dumps(st))
 
 
+def raqib_enrolled(path=None):
+    """An enabled TLS syslog destination whose client certificate Raqib issued (O=Raqib, CN firewall@client), as
+    Visibility::target sees it: this firewall already sends its logs to Raqib, enrolled here or by hand (0.13.3).
+    -> {"cn", "until"} or None."""
+    import base64
+    r = ET.parse(path or CONFIG).getroot()
+    certs = {c.findtext("refid") or "": c.findtext("crt") or "" for c in r.findall("cert")}
+    for d in r.findall("OPNsense/Syslog/destinations/destination"):
+        if (d.findtext("enabled") or "") != "1" or (d.findtext("transport") or "") not in ("tls4", "tls6"):
+            continue
+        crt = certs.get(d.findtext("certificate") or "", "") if d.findtext("certificate") else ""
+        if not crt:
+            continue
+        try:
+            pem = base64.b64decode(crt, validate=False)
+            out = _openssl("x509", "-noout", "-subject", "-enddate", "-nameopt", "RFC2253", data=pem).decode()
+        except (ValueError, RuntimeError, subprocess.SubprocessError):
+            continue
+        subject = re.search(r"^subject=(.*)$", out, re.M)
+        parts = dict(x.split("=", 1) for x in (subject.group(1).split(",") if subject else []) if "=" in x)
+        cn = parts.get("CN", "")
+        if parts.get("O") == "Raqib" and re.match(r"^[^@\s]+@[^@\s]+$", cn):
+            until = re.search(r"^notAfter=(.*)$", out, re.M)
+            return {"cn": cn, "until": until.group(1).strip() if until else ""}
+    return None
+
+
 def enrol(path=None):
     """The private key is made here and never leaves the firewall; Raqib receives a certificate request, and an
     administrator at Raqib approves it after comparing the key fingerprint shown here."""
     cfg = settings(path)
+    already = raqib_enrolled(path)
+    if already and _enrol_state().get("status") != "installed":
+        raise ValueError(f"this firewall already sends its logs to Raqib as {already['cn']}")
     ext = device_id()
     host = info(path)["hostname"]
     name = _raqib(cfg, "POST", "/api/v1/enrol/name", {"external_id": ext, "hostname": host})
@@ -608,7 +638,8 @@ def enrol(path=None):
 def enrolstatus(path=None, install=True):
     st = _enrol_state()
     if not st.get("id"):
-        return {"status": "none"}
+        already = raqib_enrolled(path)
+        return dict(already, status="enrolled") if already else {"status": "none"}
     if st.get("status") == "installed":
         return {"status": "installed", "cn": st["cn"], "fingerprint": st["fingerprint"]}
     cfg = settings(path)

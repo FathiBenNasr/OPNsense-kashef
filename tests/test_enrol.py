@@ -97,6 +97,36 @@ class Enrol(unittest.TestCase):
         self.assertEqual(self.k.enrolforget()["status"], "none")
         self.assertFalse(os.path.exists(key))
 
+    def _configured(self, subj, enabled="1", transport="tls4"):
+        """A config.xml with a TLS syslog destination using a certificate of this subject (0.13.3)."""
+        import base64
+        subprocess.run([OPENSSL, "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes",
+                        "-keyout", f"{self.d}/old.key", "-out", f"{self.d}/old.pem", "-days", "3", "-subj", subj],
+                       check=True, capture_output=True)
+        crt = base64.b64encode(open(f"{self.d}/old.pem", "rb").read()).decode()
+        with open(self.k.CONFIG, "w", encoding="utf-8") as fh:
+            fh.write(f"<opnsense><system><hostname>stargate</hostname></system><cert><refid>c1</refid><crt>{crt}</crt>"
+                     f"</cert><OPNsense><kashef><apikey>{KEY}</apikey></kashef><Syslog><destinations><destination>"
+                     f"<enabled>{enabled}</enabled><transport>{transport}</transport><hostname>raqib-collect.example"
+                     f"</hostname><certificate>c1</certificate></destination></destinations></Syslog></OPNsense>"
+                     f"</opnsense>")
+
+    def test_already_enrolled_detected(self):
+        self._configured("/O=Raqib/CN=stargate@acoustica")
+        self.k._raqib = lambda *a, **kw: self.fail("Raqib must not be asked")
+        out = self.k.enrolstatus()
+        self.assertEqual((out["status"], out["cn"]), ("enrolled", "stargate@acoustica"))
+        self.assertTrue(out["until"])
+        with self.assertRaisesRegex(ValueError, "already sends its logs to Raqib as stargate@acoustica"):
+            self.k.enrol()
+        self.assertFalse(os.path.exists(os.path.join(self.k.RAQIB_DIR, "raqib.key")))
+
+    def test_not_enrolled_when_not_raqib(self):
+        for subj, enabled, transport in (("/O=Other/CN=fw@acme", "1", "tls4"), ("/O=Raqib/CN=fw@acme", "0", "tls4"),
+                                         ("/O=Raqib/CN=fw@acme", "1", "udp4"), ("/O=Raqib/CN=no-client", "1", "tls4")):
+            self._configured(subj, enabled, transport)
+            self.assertEqual(self.k.enrolstatus()["status"], "none", subj + enabled + transport)
+
     def test_certificate_for_another_key_refused(self):
         for wrong in ("other_key", "other_name"):
             k = load(tempfile.mkdtemp())

@@ -96,6 +96,9 @@ La section **Inscription à Raqib** de la page envoie les journaux du pare-feu �
    destination syslog TLS (`raqib-collect.convergent.tn:6514`, RFC 5424, niveau info et plus, toutes les applications).
    Elle recharge ensuite le magasin de confiance et syslog.
 
+Un pare-feu qui envoie déjà ses journaux à Raqib (destination TLS active, certificat émis par Raqib) est reconnu :
+la section affiche « Déjà inscrit » avec le nom du certificat et sa date de fin, et ne propose pas de nouvelle demande.
+
 **Recommencer** oublie la demande et la clé créée pour elle ; ce qui est déjà installé reste. La journalisation des
 règles se règle dans la section « Réglages recommandés par Kashef ».
 

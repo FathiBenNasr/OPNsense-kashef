@@ -96,6 +96,13 @@
             $("#enrol_progress").removeClass("fa fa-spinner fa-pulse");
             if (d.error) { box.append($("<p class='alert alert-danger'>").text(d.error)); }
             if (st === "none") { $("#enrolAct").show(); $("#enrolCheckAct, #enrolForgetAct").hide(); return; }
+            if (st === "enrolled") {
+                $("#enrolAct, #enrolCheckAct, #enrolForgetAct").hide();
+                box.append($("<p>").text(K.en_cn + " ").append($("<code>").text(d.cn)));
+                if (d.until) { box.append($("<p>").text(K.en_until + " " + d.until)); }
+                box.append($("<p class='alert alert-success'>").text(K.en_st_enrolled));
+                return;
+            }
             $("#enrolAct").hide();
             $("#enrolCheckAct").toggle(st !== "installed");
             $("#enrolForgetAct").show();
