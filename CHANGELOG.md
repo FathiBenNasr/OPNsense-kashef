@@ -11,6 +11,13 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 - README : section des réglages recommandés décrite, captures de la licence gratuite et de l'abonnement côte à côte, version 0.11.0.
 - Captures refaites pour la 0.11.0 (section fusionnée, réglages Zenarmor grisés sans licence ; `abonnement.png` : la même section sur un pare-feu avec abonnement) ; le banc vérifie aussi le refus de l'API Zenarmor sans le privilège.
 
+## [0.13.1] — 2026-12-25
+
+### Corrigé
+
+- `make style` : avertissement phpcs dans `raqib_install.php` (fonction déclarée dans un script qui agit). La 0.13.0
+  n'a pas été publiée ; la 0.13.1 est la première version de l'inscription à Raqib dans le dépôt de paquets.
+
 ## [0.13.0] — 2026-12-25
 
 ### Ajouté

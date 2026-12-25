@@ -40,31 +40,30 @@ require_once('script/load_phalcon.php');
 use OPNsense\Core\Backend;
 use OPNsense\Core\Config;
 
-const DIR = '/var/db/kashef/raqib';
-const HOST = 'raqib-collect.convergent.tn';
+$dir = '/var/db/kashef/raqib';
+$host = 'raqib-collect.convergent.tn';
 
-function fail($msg)
-{
+$fail = function ($msg) {
     echo json_encode(['error' => $msg]) . "\n";
     exit(1);
-}
+};
 
 $cn = $argv[1] ?? '';
 if (!preg_match('/^[a-z0-9][a-z0-9-]{0,62}@[a-z0-9][a-z0-9-]{0,62}$/', $cn)) {
-    fail('certificate name expected: firewall@client');
+    $fail('certificate name expected: firewall@client');
 }
-$chain = @file_get_contents(DIR . '/raqib.pem');
-$prv = @file_get_contents(DIR . '/raqib.key');
+$chain = @file_get_contents($dir . '/raqib.pem');
+$prv = @file_get_contents($dir . '/raqib.key');
 if ($chain === false || $prv === false) {
-    fail('certificate or key missing');
+    $fail('certificate or key missing');
 }
 preg_match_all('/-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----/s', $chain, $c);
 if (count($c[0]) != 2 || openssl_pkey_get_private($prv) === false) {
-    fail('certificate and CA expected');
+    $fail('certificate and CA expected');
 }
 [$crt, $cacrt] = $c[0];
 if (!openssl_x509_check_private_key($crt, $prv)) {
-    fail('the certificate does not match the key');
+    $fail('the certificate does not match the key');
 }
 $b64 = fn($s) => base64_encode(trim($s) . "\n");
 $fp = fn($s) => openssl_x509_fingerprint($s, 'sha256');
@@ -110,7 +109,7 @@ $cfgo->unlock();
 $sys = new \OPNsense\Syslog\Syslog();
 $found = false;
 foreach ($sys->destinations->destination->iterateItems() as $d) {
-    if ((string)$d->hostname === HOST) {
+    if ((string)$d->hostname === $host) {
         $found = true;
         $d->certificate = $certref;
         $d->enabled = '1';
@@ -123,7 +122,7 @@ if (!$found) {
     $d = $sys->destinations->destination->Add();
     $d->setNodes(['enabled' => '1', 'transport' => 'tls4', 'program' => '',
                   'level' => 'info,notice,warn,err,crit,alert,emerg', 'facility' => '',
-                  'hostname' => HOST, 'certificate' => $certref, 'port' => '6514',
+                  'hostname' => $host, 'certificate' => $certref, 'port' => '6514',
                   'rfc5424' => '1', 'description' => 'Raqib']);
     $out['destination'] = 'added';
 }
@@ -132,7 +131,7 @@ foreach ($sys->performValidation() as $e) {
     $errors[] = $e->getField() . ': ' . $e->getMessage();
 }
 if ($errors) {
-    fail('syslog destination refused: ' . implode('; ', $errors));
+    $fail('syslog destination refused: ' . implode('; ', $errors));
 }
 $sys->serializeToConfig();
 Config::getInstance()->save();
