@@ -1166,7 +1166,8 @@ class Texts
                 'shown below; the certificate, Raqib\'s authority and the TLS syslog destination are then installed ' .
                 'here.',
             'Envoie les journaux de ce pare-feu à Raqib, le service de journaux associé à Kashef. La clé privée ' .
-                'est créée sur ce pare-feu et ne le quitte jamais : Raqib ne reçoit qu\'une demande de certificat, ' .
+                'est créée sur ce pare-feu et ne le quitte jamais : Raqib ne reçoit qu\'une demande de ' .
+                'certificat, ' .
                 'envoyée avec la clé Kashef de ce pare-feu. Un administrateur de Raqib l\'approuve après avoir ' .
                 'comparé l\'empreinte de la clé affichée ci-dessous ; le certificat, l\'autorité de Raqib et la ' .
                 'destination syslog TLS sont ensuite installés ici.',
@@ -1246,11 +1247,13 @@ class Texts
             'Firmata: installazione in corso.'],
         'en_st_installed' => [
             'Installed: this firewall sends its logs to Raqib over TLS (System › Settings › Logging › Remote).',
-            'Installée : ce pare-feu envoie ses journaux à Raqib en TLS (Système › Paramètres › Journalisation › ' .
+            'Installée : ce pare-feu envoie ses journaux à Raqib en TLS (Système › Paramètres › ' .
+            'Journalisation › ' .
                 'Destinations distantes).',
             'Eingerichtet: diese Firewall sendet ihre Protokolle per TLS an Raqib (System › Einstellungen › ' .
                 'Protokollierung › Remote).',
-            'Instalada: este cortafuegos envía sus registros a Raqib por TLS (Sistema › Ajustes › Registro › Remoto).',
+            'Instalada: este cortafuegos envía sus registros a Raqib por TLS (Sistema › Ajustes › Registro › ' .
+            'Remoto).',
             'Installata: questo firewall invia i suoi log a Raqib via TLS (Sistema › Impostazioni › Logging › ' .
                 'Remoto).'],
         'en_st_refused' => ['Refused by Raqib\'s administrator. Start again once you have spoken with them.',
@@ -1260,7 +1263,8 @@ class Texts
             'Rifiutata dall\'amministratore di Raqib. Ricominciare dopo averne parlato con lui.'],
         'en_st_install_failed' => [
             'The certificate was received but could not be installed; see the error above and the system log.',
-            'Le certificat a été reçu mais n\'a pas pu être installé ; voir l\'erreur ci-dessus et le journal système.',
+            'Le certificat a été reçu mais n\'a pas pu être installé ; voir l\'erreur ci-dessus et le journal ' .
+            'système.',
             'Das Zertifikat wurde empfangen, konnte aber nicht eingerichtet werden; siehe Fehler oben und ' .
                 'Systemprotokoll.',
             'El certificado se recibió pero no pudo instalarse; vea el error de arriba y el registro del sistema.',
