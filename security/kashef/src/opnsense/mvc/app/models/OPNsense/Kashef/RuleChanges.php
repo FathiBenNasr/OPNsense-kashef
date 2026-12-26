@@ -38,7 +38,10 @@ namespace OPNsense\Kashef;
  *   - an active rule that blocks or rejects is never touched: removing it could open traffic, and only the server's
  *     analysis says it never decides — that proof cannot be redone here, so it is left to a human;
  *   - nor an active rule that routes (gateway, divert-to, reply-to), limits (max-*) or tags: without it, a later rule
- *     could send the same traffic another way (outside a VPN) or without the limit.
+ *     could send the same traffic another way (outside a VPN) or without the limit;
+ *   - nor any pass rule while another active pass rule on the same interface (or floating, or on every interface)
+ *     routes, limits or tags (0.14.0): the traffic the removed rule let through could fall to that rule and leave by
+ *     another gateway, outside a VPN. Which traffic overlaps cannot be proven here: fail closed, left to a human.
  *
  *   check($cfg, $items)       each change with its state: ok | done | gone | changed | refused
  *   apply($cfg, $changes)     applies the changes whose state is ok -> ['applied' => [...], 'undo' => [...]]
@@ -49,10 +52,11 @@ class RuleChanges
     public const OPS = ['disable', 'delete'];
     private const UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/';
     private const RULES = 'OPNsense/Firewall/Filter/rules';
+    private const LEGACY = 'filter/rule';
     /** fields that make a pass rule do more than let traffic through */
     private const SPECIAL = ['gateway', 'divert-to', 'replyto', 'tag', 'max', 'max-src-nodes', 'max-src-states',
         'max-src-conn', 'max-src-conn-rate', 'max-src-conn-rates', 'max-pkt-rate-number', 'overload', 'shaper1',
-        'shaper2'];
+        'shaper2', 'reply-to'];
 
     private static function rule($cfg, $uuid)
     {
@@ -106,6 +110,59 @@ class RuleChanges
         return $out;
     }
 
+    /** -> the interfaces of a rule (lowercase); empty = every interface. $floating: a legacy floating rule */
+    private static function interfaces($r)
+    {
+        $list = array_filter(array_map('trim', explode(',', strtolower((string)$r->interface))), 'strlen');
+        return [$list, strtolower(trim((string)$r->floating)) === 'yes'];
+    }
+
+    private static function special($r)
+    {
+        foreach (self::SPECIAL as $f) {
+            if (trim((string)$r->{$f}) !== '') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Another active pass rule that routes, limits or tags and could see the same traffic as $r (shared interface,
+     * floating, or on every interface), MVC or legacy -> its description or uuid, or null.
+     * Order is not trusted: non-quick rules match last, floating rules first.
+     */
+    private static function routedElsewhere($cfg, $r)
+    {
+        [$mine, $myFloat] = self::interfaces($r);
+        $others = [];
+        foreach ($cfg->xpath(self::RULES . '/rule') ?: [] as $o) {
+            if (self::enabled($o) && strtolower((string)$o->action) === 'pass') {
+                $others[] = $o;
+            }
+        }
+        foreach ($cfg->xpath(self::LEGACY) ?: [] as $o) {
+            $type = strtolower(trim((string)$o->type)) ?: 'pass';
+            if (!isset($o->disabled) && $type === 'pass') {
+                $others[] = $o;
+            }
+        }
+        foreach ($others as $o) {
+            if ((string)$o['uuid'] !== '' && (string)$o['uuid'] === (string)$r['uuid']) {
+                continue;
+            }
+            if (!self::special($o)) {
+                continue;
+            }
+            [$theirs, $float] = self::interfaces($o);
+            if ($float || $myFloat || !$theirs || !$mine || array_intersect($mine, $theirs)) {
+                $name = (string)$o->description !== '' ? (string)$o->description : (string)$o->descr;
+                return substr($name !== '' ? $name : (string)$o['uuid'], 0, 80);
+            }
+        }
+        return null;
+    }
+
     private static function state($cfg, $c)
     {
         $r = self::rule($cfg, $c['uuid']);
@@ -122,10 +179,11 @@ class RuleChanges
             return 'refused';
         }
         if (self::enabled($r)) {
-            foreach (self::SPECIAL as $f) {
-                if (trim((string)$r->{$f}) !== '') {
-                    return 'special';
-                }
+            if (self::special($r)) {
+                return 'special';
+            }
+            if (self::routedElsewhere($cfg, $r) !== null) {
+                return 'behind';
             }
         }
         return 'ok';

@@ -1092,6 +1092,16 @@ class Texts
                 'comprobarla',
             'Regola che instrada, limita o marca il traffico: mai modificata da qui, la modifichi a mano dopo la ' .
                 'verifica'],
+        'rc_state_behind' => ['Another pass rule on this interface routes, limits or tags: the traffic could fall to ' .
+                'it, change by hand',
+            'Une autre règle de passage de cette interface route, limite ou marque : le trafic pourrait y ' .
+                'tomber, à la main',
+            'Eine andere Durchlassregel dieser Schnittstelle routet, begrenzt oder markiert: der Verkehr ' .
+                'könnte dort landen, von Hand',
+            'Otra regla de paso de esta interfaz enruta, limita o marca: el tráfico podría caer en ella, ' .
+                'a mano',
+            'Un\'altra regola di passaggio di questa interfaccia instrada, limita o marca: il traffico potrebbe ' .
+                'finirci, a mano'],
         'rc_apply' => ['Apply the ticked changes',
             'Appliquer les changements cochés',
             'Angekreuzte Änderungen anwenden',

@@ -11,6 +11,17 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 - README : section des réglages recommandés décrite, captures de la licence gratuite et de l'abonnement côte à côte, version 0.11.0.
 - Captures refaites pour la 0.11.0 (section fusionnée, réglages Zenarmor grisés sans licence ; `abonnement.png` : la même section sur un pare-feu avec abonnement) ; le banc vérifie aussi le refus de l'API Zenarmor sans le privilège.
 
+## [0.14.0] — 2026-12-26
+
+### Sécurité
+
+- **Plan de changements : règle de passage refusée quand une autre route le même trafic** (revue contradictoire du
+  26 décembre 2026). Désactiver ou supprimer une règle de passage active est refusé (« Une autre règle de passage de
+  cette interface route, limite ou marque ») dès qu'une autre règle de passage active — MVC ou ancienne, sur la même
+  interface, flottante ou sur toutes les interfaces — porte une passerelle, une redirection, une limite ou une marque :
+  le trafic que laissait passer la règle retirée pourrait tomber sur celle-là et sortir par une autre passerelle, hors
+  du VPN. Le recouvrement des deux règles ne se prouve pas ici : échec fermé, la décision reste à l'administrateur.
+
 ## [0.13.3] — 2026-12-25
 
 ### Ajouté

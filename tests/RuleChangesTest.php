@@ -75,6 +75,35 @@ class RuleChangesTest extends TestCase
         $this->assertSame('ok', $this->states($cfg, $this->plan($this->ch(self::PASS, 'disable')))[self::PASS]);
     }
 
+    /** 0.14.0: removing a plain pass rule while another pass rule of the interface routes: left to a human */
+    public function testAnotherRuleRoutesTheSameTraffic()
+    {
+        $add = function ($cfg, $xml) {
+            $rules = dom_import_simplexml($cfg->xpath('//OPNsense/Firewall/Filter/rules')[0]);
+            $rules->appendChild($rules->ownerDocument->importNode(dom_import_simplexml(new SimpleXMLElement($xml)), true));
+        };
+        $gw = '<rule uuid="66666666-6666-4666-8666-666666666666"><enabled>1</enabled><action>pass</action>' .
+            '<interface>%s</interface><gateway>WAN2_GW</gateway><description>Any via WAN2</description></rule>';
+        foreach (['lan' => 'behind', 'opt1,lan' => 'behind', '' => 'behind', 'opt1' => 'ok'] as $itf => $want) {
+            $cfg = $this->cfg();
+            $add($cfg, sprintf($gw, $itf));
+            $this->assertSame($want, $this->states($cfg, $this->plan($this->ch(self::PASS, 'disable')))[self::PASS], $itf);
+        }
+        $cfg = $this->cfg();                                       // the routing rule disabled: no effect
+        $add($cfg, str_replace('<enabled>1</enabled>', '<enabled>0</enabled>', sprintf($gw, 'lan')));
+        $this->assertSame('ok', $this->states($cfg, $this->plan($this->ch(self::PASS, 'disable')))[self::PASS]);
+        $cfg = $this->cfg();                                       // a legacy floating rule that routes
+        $f = dom_import_simplexml($cfg);
+        $f->appendChild($f->ownerDocument->importNode(dom_import_simplexml(new SimpleXMLElement(
+            '<filter><rule><type>pass</type><floating>yes</floating><interface>wan</interface>' .
+            '<gateway>WAN2_GW</gateway><descr>Float</descr></rule></filter>')), true));
+        $this->assertSame('behind', $this->states($cfg, $this->plan($this->ch(self::PASS, 'disable')))[self::PASS]);
+        $this->assertSame([], RuleChanges::apply($cfg, $this->plan($this->ch(self::PASS, 'disable')), [self::PASS])['applied']);
+        $cfg = $this->cfg();                                       // a disabled rule can still be deleted
+        $add($cfg, sprintf($gw, 'lan'));
+        $this->assertSame('ok', $this->states($cfg, $this->plan($this->ch(self::OFF, 'delete')))[self::OFF]);
+    }
+
     public function testChangedSinceTheAnalysis()
     {
         $s = $this->states($this->cfg(), $this->plan($this->ch(self::PASS, 'disable', 'block')));
