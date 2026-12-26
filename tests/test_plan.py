@@ -144,7 +144,7 @@ class Plan(unittest.TestCase):
         self.assertIn("cannot be read", json.loads(self._out(k))["error"])
 
     def test_packaged_keys_well_formed(self):
-        with open(os.path.join(os.path.dirname(SCRIPT), "plan_keys.json")) as fh:
+        with open(os.path.join(os.path.dirname(HERE), "security", "kashef", "src", "etc", "kashef", "plan_keys.json")) as fh:
             keys = json.load(fh)
         self.assertTrue(keys and all(len(x["kid"]) == 16 and x["ed25519"] and x["ml_dsa_65"] for x in keys))
 

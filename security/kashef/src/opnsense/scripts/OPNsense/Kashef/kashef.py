@@ -49,7 +49,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.15.0"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.15.1"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
@@ -1091,7 +1091,7 @@ PLAN = os.path.join(STATE_DIR, "plan.json")      # the last change plan fetched,
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 MAX_PLAN_ITEMS = 200
 # 0.15.0: the public keys of the Kashef server that signs change plans (Ed25519 + ML-DSA-65), shipped in the package
-PLAN_KEYS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "plan_keys.json")
+PLAN_KEYS = "/usr/local/etc/kashef/plan_keys.json"     # src/etc/kashef/ of the package (scripts/ must be executables)
 PLAN_DOMAIN = b"kashef-change-plan-v1\x00"
 PLAN_ALG = "ed25519+ml-dsa-65"
 

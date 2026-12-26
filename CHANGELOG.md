@@ -11,6 +11,13 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 - README : section des réglages recommandés décrite, captures de la licence gratuite et de l'abonnement côte à côte, version 0.11.0.
 - Captures refaites pour la 0.11.0 (section fusionnée, réglages Zenarmor grisés sans licence ; `abonnement.png` : la même section sur un pare-feu avec abonnement) ; le banc vérifie aussi le refus de l'API Zenarmor sans le privilège.
 
+## [0.15.1] — 2026-12-26
+
+### Corrigé
+
+- `make lint` : le fichier des clés épinglées est installé dans `/usr/local/etc/kashef/plan_keys.json` (un fichier non
+  exécutable sous `scripts/` est refusé). La 0.15.0 n'a pas été publiée ; la 0.15.1 en est la première publication.
+
 ## [0.15.0] — 2026-12-26
 
 ### Sécurité
