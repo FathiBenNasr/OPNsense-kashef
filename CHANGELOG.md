@@ -11,6 +11,17 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 - README : section des réglages recommandés décrite, captures de la licence gratuite et de l'abonnement côte à côte, version 0.11.0.
 - Captures refaites pour la 0.11.0 (section fusionnée, réglages Zenarmor grisés sans licence ; `abonnement.png` : la même section sur un pare-feu avec abonnement) ; le banc vérifie aussi le refus de l'API Zenarmor sans le privilège.
 
+## [0.15.0] — 2026-12-26
+
+### Sécurité
+
+- **Plans de changements signés** (Kashef 1.210.0, contrat 0.3.87) : le plan reçu n'est gardé que s'il porte une
+  signature **Ed25519 et ML-DSA-65** valide d'une clé épinglée dans le paquet (`plan_keys.json`), et s'il est encore
+  dans sa période de validité (24 h). Un plan non signé, altéré, signé par une autre clé ou expiré est refusé avant
+  toute relecture : un serveur Kashef compromis ou un intermédiaire ne peut plus faire appliquer de plan. Sans module
+  `cryptography` ou sans fichier de clés, tout plan est refusé (échec fermé). Première amélioration de la revue
+  contradictoire du 26 décembre 2026.
+
 ## [0.14.0] — 2026-12-26
 
 ### Sécurité

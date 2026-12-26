@@ -49,7 +49,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
-VERSION = "0.14.0"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
+VERSION = "0.15.0"                               # = PLUGIN_VERSION of the Makefile (tests/test_version.py)
 CONFIG = "/conf/config.xml"
 STATE_DIR = "/var/db/kashef"
 PENDING = os.path.join(STATE_DIR, "pending.xml")
@@ -1090,6 +1090,51 @@ def keep():
 PLAN = os.path.join(STATE_DIR, "plan.json")      # the last change plan fetched, read by the rule changes page
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 MAX_PLAN_ITEMS = 200
+# 0.15.0: the public keys of the Kashef server that signs change plans (Ed25519 + ML-DSA-65), shipped in the package
+PLAN_KEYS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "plan_keys.json")
+PLAN_DOMAIN = b"kashef-change-plan-v1\x00"
+PLAN_ALG = "ed25519+ml-dsa-65"
+
+
+def plan_verify(res, now=None):
+    """Refuses (ValueError) a plan that is not signed by a pinned Kashef key with both Ed25519 and ML-DSA-65, or whose
+    validity is over. A compromised server or anyone in between cannot have a plan applied here. Fails closed: no key
+    file, no cryptography module, an unknown algorithm: refused."""
+    import base64
+    import datetime
+    try:
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives.asymmetric import ed25519, mldsa
+    except ImportError:
+        raise ValueError("the change plan cannot be verified on this firewall (cryptography module missing)")
+    sig = res.get("signature") if isinstance(res, dict) else None
+    if not isinstance(sig, dict) or sig.get("v") != 1 or sig.get("alg") != PLAN_ALG:
+        raise ValueError("the change plan is not signed by Kashef: refused")
+    try:
+        with open(PLAN_KEYS) as fh:
+            pinned = json.load(fh)
+    except (OSError, ValueError):
+        raise ValueError("the Kashef signing keys of this package cannot be read: plan refused")
+    key = next((x for x in pinned if isinstance(x, dict) and x.get("kid") == sig.get("kid")), None)
+    if key is None:
+        raise ValueError("the change plan is signed by an unknown key: refused")
+    body = {k: v for k, v in res.items() if k != "signature"}
+    msg = PLAN_DOMAIN + json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
+    try:
+        ed25519.Ed25519PublicKey.from_public_bytes(base64.b64decode(key["ed25519"])).verify(
+            base64.b64decode(sig["ed25519"]), msg)
+        mldsa.MLDSA65PublicKey.from_public_bytes(base64.b64decode(key["ml_dsa_65"])).verify(
+            base64.b64decode(sig["ml_dsa_65"]), msg)
+    except (InvalidSignature, ValueError, KeyError, TypeError):
+        raise ValueError("the change plan's signature is not valid: refused")
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    try:
+        exp = datetime.datetime.fromisoformat(str(res["expires_at"]).replace("Z", "+00:00"))
+        iss = datetime.datetime.fromisoformat(str(res["issued_at"]).replace("Z", "+00:00"))
+    except (KeyError, ValueError):
+        raise ValueError("the change plan has no validity period: refused")
+    if now > exp or iss > now + datetime.timedelta(minutes=10):
+        raise ValueError("the change plan has expired (or this firewall's clock is wrong): fetch it again")
 
 
 def plan_clean(res, dev):
@@ -1130,6 +1175,7 @@ def plan():
         if e.code == 403:
             return {"error": "this API key cannot fetch change plans: request a key from this page"}
         raise
+    plan_verify(res)                                  # 0.15.0: signed by Kashef, both halves, still valid
     out = plan_clean(res, dev)
     _write(PLAN, json.dumps(out))
     return {"status": "ok", "items": len(out["items"])}

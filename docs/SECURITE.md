@@ -110,3 +110,10 @@ Reste : la restauration remet toute la configuration du moment de la copie — u
 - **Dépôt de paquets** : l'ajouter, c'est faire confiance à notre clé de signature, car un paquet s'installe en root. Sa
   priorité est inférieure à celle d'OPNsense et sa clé privée n'est ni sur un pare-feu ni dans les fichiers du serveur web
   ([décision 0002](adr/0002-depot-de-paquets.md)).
+
+## Plans de changements signés (0.15.0)
+
+Le greffon ne garde un plan reçu de Kashef que s'il est signé à la fois en Ed25519 et en ML-DSA-65 (FIPS 204) par une
+clé épinglée dans le paquet (`src/opnsense/scripts/OPNsense/Kashef/plan_keys.json`), sur
+`kashef-change-plan-v1\0` suivi du JSON canonique du plan sans sa signature, et s'il n'a pas expiré (24 h). Changer la
+clé de Kashef impose une version du greffon qui épingle l'ancienne et la nouvelle le temps de la transition.
